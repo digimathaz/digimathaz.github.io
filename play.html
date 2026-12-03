@@ -20,7 +20,7 @@
 (function(){
 var API='https://script.google.com/macros/s/AKfycbxfvQyCjaIIEAXpivAZnE019Kzxjywi59ZlFEDXOQnfKQtic1r9AUwsoFYWYZ-FPaf_DQ/exec';
 var q=new URLSearchParams(location.search),GROUP=q.get('g')||'ALGEBRA',t=q.get('t')||'';
-var sat=GROUP.indexOf('SAT-')==0||/^S[PAMGD]/.test(t),g11=GROUP=='PP11'||GROUP=='PPT11'||GROUP=='OTK11'||/^(P11-|U\d|QV?-)/.test(t);
+var sat=GROUP.indexOf('SAT-')==0||/^S[PAMGD]/.test(t),g11=GROUP=='PP11'||GROUP=='PPT11'||GROUP=='OTK11'||GROUP=='OTKT11'||/^(P11-|U\d|QV?-|W\d)/.test(t);
 document.getElementById('menu').href='index.html#'+(sat?'sat':g11?'dim11':'dim9');
 fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'player',args:[]})})
 .then(function(r){return r.json()}).then(function(j){var s=document.createElement('style');s.textContent=j.data.css;document.head.appendChild(s);(new Function('API','GROUP',j.data.js))(API,GROUP)})

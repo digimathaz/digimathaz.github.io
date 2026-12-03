@@ -48,7 +48,7 @@ function render(){
   $('back').style.visibility=r=='home'?'hidden':'visible';
   if(r=='dim9')h='<h1>'+t.dim9+'</h1><p class="sub">'+t.pw+'</p>'+lst([[t.alg,'ALGEBRA'],[t.geo,'GEOMETRY'],[t.pp,'PP'],[t.ppt,'PPT'],[t.otk,'OTK'],[t.otkt,'OTKT']]);
   else if(r=='sat')h='<h1>'+t.sat+'</h1><p class="sub">'+t.pw+'</p>'+lst([[t.alg,'SAT-ALG'],[t.sadv,'SAT-ADV'],[t.spsd,'SAT-PSD'],[t.sgeo,'SAT-GEO'],[t.spp,'SAT-PP']]);
-  else if(r=='dim11')h='<h1>'+t.dim11+'</h1><p class="sub">'+t.pw+'</p>'+lst([[t.pp,'PP11'],[t.ppt,'PPT11'],[t.otk,'OTK11']]);
+  else if(r=='dim11')h='<h1>'+t.dim11+'</h1><p class="sub">'+t.pw+'</p>'+lst([[t.pp,'PP11'],[t.ppt,'PPT11'],[t.otk,'OTK11'],[t.otkt,'OTKT11']]);
   else if(r=='books')h='<h1>'+t.books+'</h1><p class="sub">'+t.booksSub+'</p><div class="books">'+BOOKS.map(function(b){
     return '<div class="bk"><img src="img/'+b.img+'" alt=""><b>'+b.t[L]+'</b><p>'+b.d[L]+'</p><div class="os">'+t.onsale+'</div><a class="btn o" href="'+FORM+'" target="_blank" rel="noopener">'+t.order+'</a></div>'}).join('')+'</div>';
   else if(r=='calc')h='<iframe class="calc" src="calc.html?lang='+L+'" title="calc"></iframe>';
