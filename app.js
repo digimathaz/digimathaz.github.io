@@ -34,7 +34,10 @@ var SITE={en:'https://sites.google.com/view/digimath-az/home',az:'https://sites.
 var L='az';try{L=localStorage.getItem('dm_lang')||(navigator.language||'').slice(0,2);if(!T[L])L='az'}catch(e){}
 function $(i){return document.getElementById(i)}
 function play(g){location.href='play.html?g='+g}
-function tile(ic,t,s,h,c){return '<a class="tile'+(c?' '+c:'')+'" href="'+h+'"><span class="ic">'+ic+'</span>'+t+(s?'<small>'+s+'</small>':'')+'</a>'}
+var SV={book:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+calc:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg>',
+chat:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'};
+function tile(ic,t,s,h,c){return '<a class="tile'+(c?' '+c:'')+'" href="'+h+'"><span class="pic"><img src="st/'+ic+'.png" alt=""></span><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</a>'}
 function lst(a){return '<div class="list">'+a.map(function(x){return '<a href="play.html?g='+x[1]+'">'+x[0]+'</a>'}).join('')+'</div>'}
 function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone}
 function render(){
@@ -56,10 +59,11 @@ function render(){
     '<a href="https://www.youtube.com/@tellyteachesmath" target="_blank" rel="noopener">YouTube · @tellyteachesmath</a>'+
     '<a href="'+SITE[L]+'" target="_blank" rel="noopener">'+t.site+' · digimath-az</a></div>';
   else {
-    h=(standalone()?'':'<div class="inst"><b>'+t.inst+'</b><ol><li>'+t.ios+'</li><li>'+t.and+'</li></ol></div>')+
-     '<p class="sub">'+t.tag+'</p><div class="tiles">'+
-     tile('9️⃣',t.dim9,t.tests,'#dim9','big')+tile('📘',t.sat,t.tests,'#sat')+tile('🎓',t.dim11,t.soon,'#dim11')+
-     tile('📚',t.books,'','#books')+tile('🧮',t.calc,'','#calc')+tile('💬',t.contact,'','#contact','wide')+'</div>';
+    h='<div class="hero"><img src="st/hero.png" alt=""><div><h1>'+t.pick+'</h1><p>'+t.tag+'</p></div></div><div class="tiles">'+
+     tile('dim9',t.dim9,t.tests,'#dim9')+tile('dim11',t.dim11,t.soon,'#dim11')+
+     tile('sat',t.sat,t.tests,'#sat','o')+tile('books',t.books,t.onsale,'#books','o')+
+     tile('calc',t.calc,'DİM','#calc')+tile('contact',t.contact,'WhatsApp · Telegram','#contact')+'</div>'+
+     (standalone()?'':'<details class="inst"><summary>📲 '+t.inst+'</summary><ol><li>'+t.ios+'</li><li>'+t.and+'</li></ol></details>');
   }
   $('m').innerHTML=h;window.scrollTo(0,0);
 }
