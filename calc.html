@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#1C1C1C;background:#fff}
+.w{max-width:620px;margin:0 auto;padding:16px}
+h2{margin:0 0 4px;color:#13277A;text-align:center;font-size:24px}
+.sub{color:#FF9900;text-align:center;font-weight:bold;margin:0 0 16px;font-size:15px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:12px;border:2px solid #1C4587;background:#fff;color:#1C4587;font-weight:bold;font-size:16px;border-radius:4px;cursor:pointer}
+.tabs button.on{background:#1C4587;color:#fff}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #d6dff0;border-radius:8px;margin-bottom:10px}
+.row b{display:block;color:#13277A;font-size:15px}
+.row small{color:#666;font-size:13px}
+.num{display:flex;align-items:center;gap:6px}
+.num button{width:38px;height:38px;border:2px solid #1C4587;background:#fff;color:#1C4587;border-radius:4px;font-size:20px;font-weight:bold;cursor:pointer;line-height:1}
+.num input{width:76px;height:38px;text-align:center;font-size:18px;font-weight:bold;border:1px solid #9fb3d9;border-radius:4px;color:#13277A}
+.res{margin-top:16px;border-radius:10px;background:#13277A;color:#fff;text-align:center;padding:18px}
+.res .big{font-size:44px;font-weight:bold;color:#FF9900;line-height:1.1}
+.res .lbl{font-size:14px;opacity:.9}
+.bar{height:10px;background:rgba(255,255,255,.2);border-radius:5px;margin:12px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#FF9900;width:0}
+.f{font-size:13px;color:#555;text-align:center;margin-top:12px;line-height:1.5}
+.reset{display:block;margin:12px auto 0;background:none;border:none;color:#1C4587;text-decoration:underline;cursor:pointer;font-size:14px}
+</style></head><body>
+<div class="w">
+<h2 id="t"></h2><p class="sub" id="s"></p>
+<div class="tabs"><button id="g9"></button><button id="g11"></button></div>
+<div id="rows"></div>
+<div class="res"><div class="lbl" id="rl"></div><div class="big" id="score">0</div><div class="bar"><i id="bar"></i></div><div class="lbl" id="raw"></div></div>
+<p class="f" id="formula"></p>
+<button class="reset" id="reset"></button>
+</div>
+<script>
+var LANG=(new URLSearchParams(location.search).get('lang'))||'az';if(['az','en','ru'].indexOf(LANG)<0)LANG='az';
+var T={
+az:{t:'Bal hesablama',s:'DİM buraxılış imtahanı – Riyaziyyat',g9:'9-cu sinif',g11:'11-ci sinif',
+ q:'Qapalı tapşırıqlar',c:'Kodlaşdırılan açıq tapşırıqlar',w:'Yazılı açıq tapşırıqlar',
+ of:'Düzgün cavabların sayı (maks. {n})',wh:'Nisbi balların cəmi (maks. {n}). Məs.: 2 1/3 və ya 2,5',
+ rl:'Sizin balınız (100 üzərindən)',raw:'Xam bal: {r} / {m}',reset:'Sıfırla',
+ f:'Bal = {k} × (2 × yazılı + kodlaşdırılan + qapalı). Yazılı tapşırıq 0, 1/3, 1/2, 2/3 və ya 1 nisbi balla qiymətləndirilir. Səhv cavab bal aparmır.'},
+en:{t:'Score Calculator',s:'DİM Final Exam – Mathematics',g9:'9th Grade',g11:'11th Grade',
+ q:'Multiple-choice tasks',c:'Coded open-answer tasks',w:'Written open-answer tasks',
+ of:'Number of correct answers (max {n})',wh:'Sum of partial scores (max {n}). E.g. 2 1/3 or 2.5',
+ rl:'Your score (out of 100)',raw:'Raw score: {r} / {m}',reset:'Reset',
+ f:'Score = {k} × (2 × written + coded + multiple-choice). Each written task is graded 0, 1/3, 1/2, 2/3 or 1. Wrong answers do not reduce your score.'},
+ru:{t:'Калькулятор баллов',s:'Выпускной экзамен DİM – Математика',g9:'9 класс',g11:'11 класс',
+ q:'Закрытые задания',c:'Открытые кодируемые задания',w:'Открытые письменные задания',
+ of:'Количество правильных ответов (макс. {n})',wh:'Сумма баллов (макс. {n}). Напр.: 2 1/3 или 2,5',
+ rl:'Ваш балл (из 100)',raw:'Первичный балл: {r} / {m}',reset:'Сбросить',
+ f:'Балл = {k} × (2 × письменные + кодируемые + закрытые). Каждое письменное задание оценивается в 0, 1/3, 1/2, 2/3 или 1. Неправильный ответ не снижает балл.'}
+}[LANG];
+var G={9:{q:15,c:6,w:4,num:100,den:29,k:'100/29'},11:{q:13,c:5,w:7,num:25,den:8,k:'25/8'}};
+var g=9,v;
+function $(i){return document.getElementById(i)}
+function fmt(x){var s=(Math.round(x*10)/10).toString();return LANG==='en'?s:s.replace('.',',')}
+function fr(six){var w=Math.floor(six/6),r=six%6,F=['','1/6','1/3','1/2','2/3','5/6'];return (w||!r?w:'')+(w&&r?' ':'')+F[r]}
+function parse(s){s=String(s).trim().replace(',','.');var m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);if(m)return +m[1]+m[2]/m[3];
+ m=s.match(/^(\d+)\/(\d+)$/);if(m)return m[1]/m[2];var x=parseFloat(s);return isNaN(x)?0:x}
+function rowsHtml(){var p=G[g],h='';
+ ['q','c','w'].forEach(function(k){
+  h+='<div class="row"><div><b>'+T[k]+'</b><small>'+(k==='w'?T.wh:T.of).replace('{n}',p[k])+'</small></div>'+
+  '<div class="num"><button data-k="'+k+'" data-d="-1">−</button><input id="i'+k+'" value="0"><button data-k="'+k+'" data-d="1">+</button></div></div>';});
+ $('rows').innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll('.num button'),function(b){b.onclick=function(){set(b.dataset.k,v[b.dataset.k]+parseInt(b.dataset.d))}});
+ ['q','c','w'].forEach(function(k){var i=$('i'+k);i.onchange=function(){var x=parse(i.value);set(k,k==='w'?Math.round(x*6):Math.round(x))};i.onfocus=function(){i.select()}});
+}
+function set(k,x){var p=G[g],mx=k==='w'?p.w*6:p[k];x=Math.max(0,Math.min(mx,Math.round(x)));v[k]=x;$('i'+k).value=k==='w'?fr(x):x;calc()}
+function calc(){var p=G[g],raw=2*v.w/6+v.c+v.q,max=p.q+p.c+2*p.w,sc=p.num/p.den*raw;
+ $('score').textContent=fmt(sc);$('bar').style.width=sc+'%';
+ $('raw').textContent=T.raw.replace('{r}',fmt(raw)).replace('{m}',max);}
+function grade(n){g=n;v={q:0,c:0,w:0};
+ $('g9').className=n===9?'on':'';$('g11').className=n===11?'on':'';
+ $('formula').textContent=T.f.replace('{k}',G[n].k);rowsHtml();calc();}
+$('t').textContent=T.t;$('s').textContent=T.s;$('g9').textContent=T.g9;$('g11').textContent=T.g11;
+$('rl').textContent=T.rl;$('reset').textContent=T.reset;
+$('g9').onclick=function(){grade(9)};$('g11').onclick=function(){grade(11)};$('reset').onclick=function(){grade(g)};
+grade(9);
+</script></body></html>

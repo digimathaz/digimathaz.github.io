@@ -1,0 +1,68 @@
+var FORM='https://docs.google.com/forms/d/e/1FAIpQLSe4tGLHq6RBabler1M50Ppu2AMBuawMaqRjcaF_1Pophlc5PQ/viewform';
+var T={
+en:{tag:'Where math meets the digital age',dim9:'DİM 9th Grade',dim11:'DİM 11th Grade',sat:'SAT Math',books:'Books',calc:'Score Calculator',contact:'Contact',
+ tests:'Tests',soon:'Coming soon.',pick:'Choose a section',pw:'The password for each test is given by your teacher.',
+ alg:'Algebra',geo:'Geometry',pp:'Past Papers',ppt:'Past Papers by Topics',otk:'OTK Trial Exams',otkt:'OTK Trial Exams Sorted by Topic',
+ sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Geometry & Trigonometry',spp:'Past Papers (real exam mode)',
+ onsale:'On sale',order:'Order now',booksSub:'All our books are on sale. Press "Order now" under a book.',
+ inst:'Install the DIGIMATH app',ios:'iPhone: open this page in Safari, press the Share button (square with an arrow) and choose "Add to Home Screen".',
+ and:'Android: open the Chrome menu (three dots) and choose "Install app" or "Add to Home screen".',site:'Website'},
+az:{tag:'Riyaziyyat rəqəmsal dövrdə',dim9:'DİM 9-cu sinif',dim11:'DİM 11-ci sinif',sat:'SAT Riyaziyyat',books:'Kitablar',calc:'Bal hesablama',contact:'Əlaqə',
+ tests:'Testlər',soon:'Tezliklə.',pick:'Bölməni seçin',pw:'Hər testin parolunu müəlliminiz verir.',
+ alg:'Cəbr',geo:'Həndəsə',pp:'Buraxılış imtahanları',ppt:'Buraxılış imtahanları – mövzular üzrə',otk:'OTK sınaq imtahanları',otkt:'OTK sınaqları – mövzular üzrə',
+ sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Həndəsə və triqonometriya',spp:'Past Papers (real imtahan rejimi)',
+ onsale:'Satışdadır',order:'Sifariş et',booksSub:'Bütün kitablarımız satışdadır. Kitabın altındakı "Sifariş et" düyməsinə basın.',
+ inst:'DIGIMATH proqramını telefona yükləyin',ios:'iPhone: bu səhifəni Safari-də açın, Paylaş düyməsinə (oxlu kvadrat) basın və "Ana ekrana əlavə et" (Add to Home Screen) seçin.',
+ and:'Android: Chrome menyusunu (üç nöqtə) açın və "Tətbiqi quraşdır" və ya "Ana ekrana əlavə et" seçin.',site:'Sayt'},
+ru:{tag:'Математика в цифровую эпоху',dim9:'DİM 9 класс',dim11:'DİM 11 класс',sat:'SAT Математика',books:'Книги',calc:'Калькулятор баллов',contact:'Контакты',
+ tests:'Тесты',soon:'Скоро.',pick:'Выберите раздел',pw:'Пароль к каждому тесту даёт ваш преподаватель.',
+ alg:'Алгебра',geo:'Геометрия',pp:'Выпускные экзамены',ppt:'Выпускные экзамены по темам',otk:'Пробные экзамены OTK',otkt:'Пробные экзамены OTK по темам',
+ sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Геометрия и тригонометрия',spp:'Past Papers (режим реального экзамена)',
+ onsale:'В продаже',order:'Заказать',booksSub:'Все наши книги в продаже. Нажмите «Заказать» под книгой.',
+ inst:'Установите приложение DIGIMATH',ios:'iPhone: откройте эту страницу в Safari, нажмите «Поделиться» (квадрат со стрелкой) и выберите «На экран Домой».',
+ and:'Android: откройте меню Chrome (три точки) и выберите «Установить приложение» или «Добавить на главный экран».',site:'Сайт'}};
+var BOOKS=[
+ {img:'book-course.jpg',t:{en:'Mathematics – Grade 9 Course Book (2026 Edition)',az:'Riyaziyyat – 9-cu sinif kurs kitabı (2026 nəşri)',ru:'Математика – учебник для 9 класса (издание 2026)'},
+  d:{en:'25 topics with explanations, worked examples, exam tips and practice questions with answers.',az:'25 mövzu: izahlar, həll olunmuş nümunələr, imtahan məsləhətləri və cavablı tapşırıqlar.',ru:'25 тем: объяснения, разобранные примеры, советы к экзамену и задания с ответами.'}},
+ {img:'book-pp.jpg',t:{en:'Mathematics – Grade 9 DİM Past Papers 2020–2026',az:'Riyaziyyat – 9-cu sinif DİM buraxılış imtahanları 2020–2026',ru:'Математика – выпускные экзамены DİM 9 класс 2020–2026'},
+  d:{en:'22 real DİM exams, 553 questions sorted into 22 topics, full answer key.',az:'22 real DİM imtahanı, 22 mövzu üzrə 553 sual, tam cavab açarı.',ru:'22 реальных экзамена DİM, 553 задания по 22 темам, полный ключ ответов.'}},
+ {img:'book-otk.jpg',t:{en:'Mathematics – Grade 9 OTK Trial Exams 2019–2026',az:'Riyaziyyat – 9-cu sinif OTK sınaq imtahanları 2019–2026',ru:'Математика – пробные экзамены OTK 9 класс 2019–2026'},
+  d:{en:'58 OTK trial exams, 1463 questions sorted by topic, full answer key.',az:'58 OTK sınağı, mövzular üzrə 1463 sual, tam cavab açarı.',ru:'58 пробных экзаменов OTK, 1463 задания по темам, полный ключ ответов.'}},
+ {img:'book-sat.jpg',t:{en:'SAT Math – Questions by Topic (2026 Edition)',az:'SAT Math – Mövzular üzrə suallar (2026 nəşri)',ru:'SAT Math – задания по темам (издание 2026)'},
+  d:{en:'All real SAT Math questions 2019–2026 – 3,537 questions from 89 past papers in 21 topics, formula sheets, Desmos QR solutions, full answer key.',az:'2019–2026 bütün real SAT Math sualları – 89 imtahandan 3537 sual, 21 mövzu, düstur vərəqləri, Desmos QR həlləri, tam cavab açarı.',ru:'Все реальные задания SAT Math 2019–2026 – 3537 заданий из 89 экзаменов по 21 теме, формулы, решения Desmos по QR, полный ключ ответов.'}}];
+var SITE={en:'https://sites.google.com/view/digimath-az/home',az:'https://sites.google.com/view/digimath-az/az-home',ru:'https://sites.google.com/view/digimath-az/ru-home'};
+var L='az';try{L=localStorage.getItem('dm_lang')||(navigator.language||'').slice(0,2);if(!T[L])L='az'}catch(e){}
+function $(i){return document.getElementById(i)}
+function play(g){location.href='play.html?g='+g}
+function tile(ic,t,s,h,c){return '<a class="tile'+(c?' '+c:'')+'" href="'+h+'"><span class="ic">'+ic+'</span>'+t+(s?'<small>'+s+'</small>':'')+'</a>'}
+function lst(a){return '<div class="list">'+a.map(function(x){return '<a href="play.html?g='+x[1]+'">'+x[0]+'</a>'}).join('')+'</div>'}
+function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone}
+function render(){
+  var t=T[L],r=(location.hash||'#home').slice(1),h='';
+  document.documentElement.lang=L;
+  $('lang').innerHTML=['az','en','ru'].map(function(k){return '<button data-l="'+k+'" class="'+(k==L?'on':'')+'">'+k.toUpperCase()+'</button>'}).join('');
+  Array.prototype.forEach.call($('lang').querySelectorAll('button'),function(b){b.onclick=function(){L=b.getAttribute('data-l');try{localStorage.setItem('dm_lang',L)}catch(e){}render()}});
+  $('back').style.visibility=r=='home'?'hidden':'visible';
+  if(r=='dim9')h='<h1>'+t.dim9+'</h1><p class="sub">'+t.pw+'</p>'+lst([[t.alg,'ALGEBRA'],[t.geo,'GEOMETRY'],[t.pp,'PP'],[t.ppt,'PPT'],[t.otk,'OTK'],[t.otkt,'OTKT']]);
+  else if(r=='sat')h='<h1>'+t.sat+'</h1><p class="sub">'+t.pw+'</p>'+lst([[t.alg,'SAT-ALG'],[t.sadv,'SAT-ADV'],[t.spsd,'SAT-PSD'],[t.sgeo,'SAT-GEO'],[t.spp,'SAT-PP']]);
+  else if(r=='dim11')h='<h1>'+t.dim11+'</h1><p class="soon">'+t.soon+'</p>';
+  else if(r=='books')h='<h1>'+t.books+'</h1><p class="sub">'+t.booksSub+'</p><div class="books">'+BOOKS.map(function(b){
+    return '<div class="bk"><img src="img/'+b.img+'" alt=""><b>'+b.t[L]+'</b><p>'+b.d[L]+'</p><div class="os">'+t.onsale+'</div><a class="btn o" href="'+FORM+'" target="_blank" rel="noopener">'+t.order+'</a></div>'}).join('')+'</div>';
+  else if(r=='calc')h='<iframe class="calc" src="calc.html?lang='+L+'" title="calc"></iframe>';
+  else if(r=='contact')h='<h1>'+t.contact+'</h1><div class="list">'+
+    '<a href="https://wa.me/994508332337" target="_blank" rel="noopener">WhatsApp · +994 50 833 23 37</a>'+
+    '<a href="https://t.me/Digi_MATH" target="_blank" rel="noopener">Telegram · DigiMATH</a>'+
+    '<a href="https://instagram.com/digimath.az" target="_blank" rel="noopener">Instagram · @digimath.az</a>'+
+    '<a href="https://www.youtube.com/@tellyteachesmath" target="_blank" rel="noopener">YouTube · @tellyteachesmath</a>'+
+    '<a href="'+SITE[L]+'" target="_blank" rel="noopener">'+t.site+' · digimath-az</a></div>';
+  else {
+    h=(standalone()?'':'<div class="inst"><b>'+t.inst+'</b><ol><li>'+t.ios+'</li><li>'+t.and+'</li></ol></div>')+
+     '<p class="sub">'+t.tag+'</p><div class="tiles">'+
+     tile('9️⃣',t.dim9,t.tests,'#dim9','big')+tile('📘',t.sat,t.tests,'#sat')+tile('🎓',t.dim11,t.soon,'#dim11')+
+     tile('📚',t.books,'','#books')+tile('🧮',t.calc,'','#calc')+tile('💬',t.contact,'','#contact','wide')+'</div>';
+  }
+  $('m').innerHTML=h;window.scrollTo(0,0);
+}
+$('back').onclick=function(){location.hash='#home'};$('lg').onclick=function(){location.hash='#home'};
+window.addEventListener('hashchange',render);render();
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DIGIMATH Tests</title>
+<meta name="theme-color" content="#13277A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+.dmtop{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;background:#0b1530;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px}
+.dmtop a{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-size:22px;text-decoration:none}
+.dmtop img{height:44px}
+</style>
+</head><body>
+<div class="dmtop"><a id="menu" href="index.html#home" aria-label="Menu">&#8592;</a><img src="img/logo.jpg" alt="DIGIMATH"></div>
+<div class="w"><div id="v"><p style="text-align:center;color:#555;font:15px Arial;padding:30px 0">Loading…</p></div></div>
+<script>
+(function(){
+var API='https://script.google.com/macros/s/AKfycbxfvQyCjaIIEAXpivAZnE019Kzxjywi59ZlFEDXOQnfKQtic1r9AUwsoFYWYZ-FPaf_DQ/exec';
+var q=new URLSearchParams(location.search),GROUP=q.get('g')||'ALGEBRA',t=q.get('t')||'';
+var sat=GROUP.indexOf('SAT-')==0||/^S[PAMGD]/.test(t);
+document.getElementById('menu').href='index.html#'+(sat?'sat':'dim9');
+fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'player',args:[]})})
+.then(function(r){return r.json()}).then(function(j){var s=document.createElement('style');s.textContent=j.data.css;document.head.appendChild(s);(new Function('API','GROUP',j.data.js))(API,GROUP)})
+.catch(function(){document.getElementById('v').innerHTML='<p style="text-align:center;padding:30px 0">Could not load. Check the internet connection and try again.</p>'});
+})();
+</script>
+</body></html>
