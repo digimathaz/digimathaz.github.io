@@ -62,9 +62,11 @@ function rowsHtml(){var p=G[g],h='';
   h+='<div class="row"><div><b>'+T[k]+'</b><small>'+(k==='w'?T.wh:T.of).replace('{n}',p[k])+'</small></div>'+
   '<div class="num"><button data-k="'+k+'" data-d="-1">−</button><input id="i'+k+'" value="0"><button data-k="'+k+'" data-d="1">+</button></div></div>';});
  $('rows').innerHTML=h;
- Array.prototype.forEach.call(document.querySelectorAll('.num button'),function(b){b.onclick=function(){set(b.dataset.k,v[b.dataset.k]+parseInt(b.dataset.d))}});
- ['q','c','w'].forEach(function(k){var i=$('i'+k);i.onchange=function(){var x=parse(i.value);set(k,k==='w'?Math.round(x*6):Math.round(x))};i.onfocus=function(){i.select()}});
+ Array.prototype.forEach.call(document.querySelectorAll('.num button'),function(b){b.onclick=function(){var k=b.dataset.k,d=parseInt(b.dataset.d);if(k==='w'){var L=WL(),i=L.indexOf(v.w);set('w',L[Math.max(0,Math.min(L.length-1,i+d))])}else set(k,v[k]+d)}});
+ ['q','c','w'].forEach(function(k){var i=$('i'+k);i.onchange=function(){var x=parse(i.value);set(k,k==='w'?snap(x*6):Math.round(x))};i.onfocus=function(){i.select()}});
 }
+function WL(){var W=G[g].w*6,L=[];for(var n=0;n*6<=W;n++)[0,2,3,4].forEach(function(f){if(n*6+f<=W)L.push(n*6+f)});return L}
+function snap(x){var L=WL(),b=L[0];L.forEach(function(y){if(Math.abs(y-x)<Math.abs(b-x))b=y});return b}
 function set(k,x){var p=G[g],mx=k==='w'?p.w*6:p[k];x=Math.max(0,Math.min(mx,Math.round(x)));v[k]=x;$('i'+k).value=k==='w'?fr(x):x;calc()}
 function calc(){var p=G[g],raw=2*v.w/6+v.c+v.q,max=p.q+p.c+2*p.w,sc=p.num/p.den*raw;
  $('score').textContent=fmt(sc);$('bar').style.width=sc+'%';
