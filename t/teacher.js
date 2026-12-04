@@ -70,11 +70,16 @@ var ICO = { BYT: '📚', ALGEBRA: '➗', GEOMETRY: '📐', ALG11: '➗', GEO11: 
   'SAT-ALG': '➗', 'SAT-ADV': '📈', 'SAT-PSD': '📊', 'SAT-GEO': '📐', 'SAT-PP': '📝' };
 var STK = { BYT: 'books', ALGEBRA: 'calc', ALG11: 'calc', GEOMETRY: 'dim9', GEO11: 'dim9', PP: 'hero', PP11: 'hero', PPT: 'dim11', PPT11: 'dim11', OTK: 'contact', OTK11: 'contact', OTKT: 'sat', OTKT11: 'sat',
   'SAT-ALG': 'calc', 'SAT-ADV': 'dim11', 'SAT-PSD': 'books', 'SAT-GEO': 'dim9', 'SAT-PP': 'hero' };
+// Algebra / Geometry heading for a topic (by its first test ID), as on the website
+function tsec(r) {
+  var g = r[2], n = +String(r[1]).replace(/^[A-Z]+/, '').split('-')[0];
+  if (g == 'ALGEBRA' || g == 'ALG11') return 'Algebra'; if (g == 'GEOMETRY' || g == 'GEO11') return 'Geometry';
+  if (g == 'OTKT') return r[1].charAt(1) == 'A' ? 'Algebra' : 'Geometry';
+  if (g == 'PPT') return n <= 14 ? 'Algebra' : 'Geometry'; if (g == 'PPT11' || g == 'OTKT11') return n <= 15 ? 'Algebra' : 'Geometry';
+  return '';
+}
 function vg(g) { return BYT[g] ? 'BYT' : g; }
 function gord(g) { return g == 'BYT' ? '1' : (GRP[g] || g); }
-// topic lists split into Algebra / Geometry (By Topics, Past Papers by Topics, OTK by Topic)
-var SPLIT = { BYT: 1, PPT: 1, PPT11: 1, OTKT: 1, OTKT11: 1 };
-function secOf(g, id) { var k = String(id).split('-')[0], n = +k.replace(/\D/g, ''); if (g == 'OTKT') return k.charAt(1) == 'A' ? 'Algebra' : 'Geometry'; if (g == 'BYT') return /^[AX]/.test(k) ? 'Algebra' : 'Geometry'; if (g == 'PPT') return n <= 14 ? 'Algebra' : 'Geometry'; if (g == 'PPT11' || g == 'OTKT11') return n <= 15 ? 'Algebra' : 'Geometry'; return ''; }
 function keyFns() { var k = [function (r) { return r[0]; }, function (r) { return vg(r[2]); }]; k.push(function (r) { return r[3]; }); return k; }
 function lab(i, k) { if (i == 0) return secName(k); if (k == 'BYT') return t().byt; if (i <= 2 && GRP[k]) return gname(k).replace(/^By Topics · /, ''); return k; }
 function hero() {
@@ -100,7 +105,7 @@ function tests() {
     if (lv) h += '<div class="crumb"><a href="#" data-p="0">' + t().all + '</a>' + path.map(function (p, i) { return ' › <a href="#" data-p="' + (i + 1) + '">' + esc(lab(i, p)) + '</a>'; }).join('') + '</div>';
     if (lv == kf.length) { SHOWN = rows.sort(cmpId); h += SHOWN.map(card).join(''); }
     else {
-      var cnt = {}, order = [], first = {}, SG = lv == kf.length - 1 && SPLIT[path[1]], cs = '', sc = 0;
+      var cnt = {}, order = [], first = {}, lastSec = '';
       rows.forEach(function (r) { var k = kf[lv](r); if (!(k in cnt)) { cnt[k] = 0; order.push(k); } cnt[k]++; if (!(k in first) || cmpId(r, first[k]) < 0) first[k] = r; });
       if (lv == 0) order.sort(function (a, b) { return SECO.indexOf(a) - SECO.indexOf(b); });
       else if (lv == 1 || false) order.sort(function (a, b) { return gord(a) < gord(b) ? -1 : 1; });
@@ -109,8 +114,8 @@ function tests() {
         var c = lv == 0 ? (SECC[k] || 'c1') : ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'][i % 6];
         if (lv == 0) return '<div class="it sec ' + c + '" data-k="' + esc(k) + '" style="animation-delay:' + i * 70 + 'ms"><div><b>' + esc(secName(k)) + '</b><small>' + cnt[k] + ' ' + t().test + '</small></div><img src="st/' + (SECI[k] || 'hero') + '.png" alt=""></div>';
         if (lv == 1 || false) return '<div class="it grp ' + c + '" data-k="' + esc(k) + '" style="animation-delay:' + i * 50 + 'ms"><img src="st/' + (STK[k] || 'hero') + '.png" alt=""><b>' + esc(lab(lv, k)) + '</b><small>' + cnt[k] + ' ' + t().test + '</small></div>';
-        var hd = '', s = SG ? secOf(path[1], first[k][1]) : ''; if (s) { if (s != cs) { cs = s; sc = 0; hd = '<h3 style="text-align:center;color:#FF9900;font-size:18px;margin:18px 0 8px">' + s + '</h3>'; } sc++; }
-        return hd + '<div class="it tp" data-k="' + esc(k) + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms"><span class="dot ' + c + '"></span>' + (s ? ('0' + sc).slice(-2) + ': ' : '') + esc(k) + ' <small>' + cnt[k] + '</small></div>';
+        var sh = tsec(first[k]), hd = ''; if (sh && sh != lastSec) { lastSec = sh; hd = '<div class="sh">' + sh + '</div>'; }
+        return hd + '<div class="it tp" data-k="' + esc(k) + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms"><span class="dot ' + c + '"></span>' + esc(k) + ' <small>' + cnt[k] + '</small></div>';
       }).join('') + '</div>';
     }
   }
