@@ -3,11 +3,11 @@ var KEY = '', ROWS = null, RES = null, path = [], tab = 1, seen = 0, seenAt = 0,
 var TX = {
   az: { tests: 'Testlər və parollar', res: 'Nəticələr', key: 'Müəllim açarını daxil edin', enter: 'Daxil ol', wrong: 'Açar səhvdir.', err: 'Xəta: ', load: 'Yüklənir…', rload: 'Nəticələr yüklənir…',
     search: 'Axtar: mövzu, test, ID…', all: 'Hamısı', none: 'Tapılmadı', copy: 'Kopyala', open: 'Aç', copied: 'Kopyalandı', copyMan: 'Kopyalayın:', test: 'test',
-    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', byt: 'By Topics', rep: 'Valideynə hesabat', prog: 'İnkişaf', up: 'yaxşılaşır', down: 'pisləşir', flat: 'sabitdir', weak: 'Zəif mövzular', strong: 'Güclü mövzular', noTopic: 'Mövzu üzrə məlumat hələ azdır', noWeak: 'Zəif mövzu yoxdur — bütün mövzularda 70%-dən yuxarı', few: 'Qrafik üçün ən azı 2 nəticə lazımdır', rTitle: 'DIGIMATH — şagird hesabatı', rStu: 'Şagird', rDate: 'Tarix', rLast: 'Son nəticələr', rAvg: 'Orta nəticə', rTr: 'İnkişaf', rWeak: 'Diqqət tələb edən mövzular', rStrong: 'Güclü mövzular', rTests: 'test', hi: 'Salam, müəllim! 👋', today: 'bu gün', tTests: 'test bazada', newR: 'baxılmamış nəticə', resW: 'nəticə', sub: 'Bu gün nə göndəririk?', stats: 'Nəticələr', tvStu: 'Şagirdlər', tvMiss: 'Ən çox səhv edilən suallar', q: 'Sual', of: 'şagird', att: 'cəhd', noMiss: 'Səhv yoxdur', merge: 'Birləşdir / adı düzəlt', mergeT: 'Hansı qovluqla birləşsin?', mergeH: 'Düzgün adı yazın və ya aşağıdan qovluq seçin', newName: 'Yeni ad', mergeQ: 'Birləşdirilsin?', mergeS: 'Sheet-də də ad dəyişəcək.', mergeY: 'Bəli, birləşdir', merged: 'Birləşdirildi', cancel: 'Ləğv et', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
+    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', byt: 'By Topics', rep: 'Valideynə hesabat', prog: 'İnkişaf', up: 'yaxşılaşır', down: 'pisləşir', flat: 'sabitdir', weak: 'Zəif mövzular', strong: 'Güclü mövzular', noTopic: 'Mövzu üzrə məlumat hələ azdır', noWeak: 'Zəif mövzu yoxdur — bütün mövzularda 70%-dən yuxarı', few: 'Qrafik üçün ən azı 2 nəticə lazımdır', rTitle: 'DIGIMATH — şagird hesabatı', rStu: 'Şagird', rDate: 'Tarix', rLast: 'Son nəticələr', rAvg: 'Orta nəticə', rTr: 'İnkişaf', rWeak: 'Diqqət tələb edən mövzular', rStrong: 'Güclü mövzular', rTests: 'test', hi: 'Salam, müəllim! 👋', today: 'bu gün', tTests: 'test bazada', newR: 'baxılmamış nəticə', resW: 'nəticə', sub: 'Bu gün nə göndəririk?', qAns: 'Düzgün cavab', qSol: 'Həll', qDz: 'Desmos həlli', qLoad: 'Sual yüklənir…', qClose: 'Bağla', qNo: 'Sual tapılmadı', stats: 'Nəticələr', tvStu: 'Şagirdlər', tvMiss: 'Ən çox səhv edilən suallar', q: 'Sual', of: 'şagird', att: 'cəhd', noMiss: 'Səhv yoxdur', merge: 'Birləşdir / adı düzəlt', mergeT: 'Hansı qovluqla birləşsin?', mergeH: 'Düzgün adı yazın və ya aşağıdan qovluq seçin', newName: 'Yeni ad', mergeQ: 'Birləşdirilsin?', mergeS: 'Sheet-də də ad dəyişəcək.', mergeY: 'Bəli, birləşdir', merged: 'Birləşdirildi', cancel: 'Ləğv et', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
     mLink: 'Link', mPw: 'Parol', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9-cu sinif', '11th Grade DIM': 'DİM 11-ci sinif', 'SAT': 'SAT' } },
   en: { tests: 'Tests & passwords', res: 'Results', key: 'Enter the teacher key', enter: 'Sign in', wrong: 'Wrong key.', err: 'Error: ', load: 'Loading…', rload: 'Loading results…',
     search: 'Search: topic, test, ID…', all: 'All', none: 'Nothing found', copy: 'Copy', open: 'Open', copied: 'Copied', copyMan: 'Copy this:', test: 'tests',
-    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', byt: 'By Topics', rep: 'Report for parents', prog: 'Progress', up: 'improving', down: 'declining', flat: 'steady', weak: 'Weak topics', strong: 'Strong topics', noTopic: 'Not enough topic data yet', noWeak: 'No weak topics — all topics above 70%', few: 'At least 2 results are needed for the chart', rTitle: 'DIGIMATH — student report', rStu: 'Student', rDate: 'Date', rLast: 'Latest results', rAvg: 'Average', rTr: 'Progress', rWeak: 'Topics that need attention', rStrong: 'Strong topics', rTests: 'tests', hi: 'Hello, teacher! 👋', today: 'today', tTests: 'tests in total', newR: 'unseen results', resW: 'results', sub: 'What are we sending today?', stats: 'Results', tvStu: 'Students', tvMiss: 'Most missed questions', q: 'Question', of: 'students', att: 'attempts', noMiss: 'No mistakes', merge: 'Merge / fix name', mergeT: 'Merge with which folder?', mergeH: 'Type the correct name or pick a folder below', newName: 'New name', mergeQ: 'Merge?', mergeS: 'The name will also change in the Sheet.', mergeY: 'Yes, merge', merged: 'Merged', cancel: 'Cancel', photo: 'photo', isnew: 'new', back: 'Back',
+    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', byt: 'By Topics', rep: 'Report for parents', prog: 'Progress', up: 'improving', down: 'declining', flat: 'steady', weak: 'Weak topics', strong: 'Strong topics', noTopic: 'Not enough topic data yet', noWeak: 'No weak topics — all topics above 70%', few: 'At least 2 results are needed for the chart', rTitle: 'DIGIMATH — student report', rStu: 'Student', rDate: 'Date', rLast: 'Latest results', rAvg: 'Average', rTr: 'Progress', rWeak: 'Topics that need attention', rStrong: 'Strong topics', rTests: 'tests', hi: 'Hello, teacher! 👋', today: 'today', tTests: 'tests in total', newR: 'unseen results', resW: 'results', sub: 'What are we sending today?', qAns: 'Correct answer', qSol: 'Solution', qDz: 'Desmos solution', qLoad: 'Loading question…', qClose: 'Close', qNo: 'Question not found', stats: 'Results', tvStu: 'Students', tvMiss: 'Most missed questions', q: 'Question', of: 'students', att: 'attempts', noMiss: 'No mistakes', merge: 'Merge / fix name', mergeT: 'Merge with which folder?', mergeH: 'Type the correct name or pick a folder below', newName: 'New name', mergeQ: 'Merge?', mergeS: 'The name will also change in the Sheet.', mergeY: 'Yes, merge', merged: 'Merged', cancel: 'Cancel', photo: 'photo', isnew: 'new', back: 'Back',
     mLink: 'Link', mPw: 'Password', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9th Grade', '11th Grade DIM': 'DİM 11th Grade', 'SAT': 'SAT' } }
 };
 var GRP = { ALGEBRA: '1 · By Topics · Algebra', GEOMETRY: '2 · By Topics · Geometry', PP: '3 · Past Papers', PPT: '4 · Past Papers by Topics', OTK: '5 · OTK Trial Exams', OTKT: '6 · OTK Sorted by Topic',
@@ -144,11 +144,11 @@ function results() {
     var ph = String(r[9] || '').match(/https?:\/\/\S+/g) || [];
     return '<div class="r ' + cl + '"><span class="sc">' + esc(r[5]) + ' / ' + esc(r[6]) + '</span><div class="n">' + esc(r[4]) + (r[0] > seenAt ? '<span class="new">' + t().isnew + '</span>' : '') + '</div>' +
       '<div class="d">' + esc(secName(r[1])) + ' · <a href="#" data-tv="' + esc(r[2]) + '">' + esc(top[r[2]] || '') + ' · ' + esc(r[3]) + ' 📊</a></div>' +
-      '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + esc(r[8]) : '') + '</div>' +
+      '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + qchips(r[2], r[8]) : '') + '</div>' +
       (ph.length ? '<div class="d">📷 ' + ph.map(function (u, i) { return '<a target="_blank" rel="noopener" href="' + esc(u) + '">' + t().photo + ' ' + (i + 1) + '</a>'; }).join(' · ') + '</div>' : '') +
       '<button class="del" data-del="' + j + '">🗑 ' + t().del + '</button></div>';
   }).join('') || '<p class="msg">' + t().noRes + '</p>';
-  $('m').innerHTML = h; $('allst').onclick = function (ev) { ev.preventDefault(); stu = null; window._rf = ''; results(); };
+  $('m').innerHTML = h; qLinks(); $('allst').onclick = function (ev) { ev.preventDefault(); stu = null; window._rf = ''; results(); };
   $('mg').onclick = mergeDlg; $('rep').onclick = report; tvLinks();
   var ri = $('rf'); ri.oninput = function () { window._rf = ri.value; var p = ri.selectionStart; results(); var n = $('rf'); n.focus(); n.setSelectionRange(p, p); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function (e) { e.onclick = function () {
@@ -194,14 +194,15 @@ function testView(id) {
     h += '<div class="sum"><b>' + ns + '</b> ' + t().of + ' · <b>' + n + '</b> ' + t().att + ' · ' + t().avg + ' <b>' + Math.round(sum / n) + '%</b></div>';
     var qs = Object.keys(miss).map(Number).sort(function (a, b) { return miss[b] - miss[a] || a - b; });
     h += '<h3>' + t().tvMiss + '</h3>' + (qs.length ? qs.map(function (q) { var p = Math.round(miss[q] / n * 100);
-      return '<div class="bar"><span class="bq">' + t().q + ' ' + q + '</span><span class="bb"><i style="width:' + p + '%"></i></span><span class="bn">' + miss[q] + ' / ' + n + '</span></div>'; }).join('') : '<p class="msg">' + t().noMiss + '</p>');
+      return '<div class="bar qbar" data-qid="' + esc(id) + '" data-qn="' + q + '"><span class="bq">' + t().q + ' ' + q + ' 🔍</span><span class="bb"><i style="width:' + p + '%"></i></span><span class="bn">' + miss[q] + ' / ' + n + '</span></div>'; }).join('') : '<p class="msg">' + t().noMiss + '</p>');
     h += '<h3>' + t().tvStu + '</h3>' + list.slice().sort(function (a, b) { return (b[6] ? b[5] / b[6] : 0) - (a[6] ? a[5] / a[6] : 0) || b[0] - a[0]; }).map(function (r) {
       var pc = r[6] ? Math.round(r[5] / r[6] * 100) : 0, cl = pc >= 80 ? 'g' : pc >= 50 ? 'y' : 'bad';
       return '<div class="r ' + cl + '" data-st="' + esc(nk(r[4])) + '"><span class="sc">' + esc(r[5]) + ' / ' + esc(r[6]) + '</span><div class="n">' + esc(r[4]) + '</div>' +
-        '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + esc(r[8]) : '') + '</div></div>'; }).join('');
+        '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + qchips(r[2], r[8]) : '') + '</div></div>'; }).join('');
   }
   $('m').innerHTML = h;
   $('tvb').onclick = function (ev) { ev.preventDefault(); tv = null; tests(); };
+  qLinks();
   Array.prototype.forEach.call(document.querySelectorAll('[data-st]'), function (e) { e.onclick = function () { tab = 2; stu = e.getAttribute('data-st'); window._rf = ''; show(); window.scrollTo(0, 0); }; });
 }
 // ---------- merge / rename a student folder (changes the Name column in the Sheet) ----------
@@ -277,6 +278,33 @@ function report() {
   dl.querySelector('.wa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank'); };
 }
 // folder key: same student even if typed with/without Azerbaijani letters (ə/e/a, ı/i, ü/u, ö/o, ş/s, ç/c, ğ/g), capitals, dots or extra spaces
+// ---------- open a question from its number (mistakes / most-missed) ----------
+function qchips(id, w) {
+  return (String(w).match(/\d+/g) || []).map(function (n) { return '<a href="#" class="qc" data-qid="' + esc(id) + '" data-qn="' + n + '">' + n + '</a>'; }).join(' ');
+}
+function qLinks() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-qn]'), function (e) { e.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); showQ(e.getAttribute('data-qid'), +e.getAttribute('data-qn')); }; });
+}
+var QC = {};
+function tbh(x) { if (!x || !x.h) return ''; return '<div class="tbw">' + (x.c ? '<div class="tbc">' + esc(x.c) + '</div>' : '') + '<table class="tbx"><tr>' + x.h.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + (x.r || []).map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>'; }
+function qhtml(q) {
+  var h = '<div class="qv">' + (q.pre || []).filter(Boolean).map(function (s) { return '<img src="' + s + '">'; }).join('') +
+    '<div class="qtx">' + esc(q.t) + '</div>' + (q.d ? '<div class="qds">' + esc(q.d) + '</div>' : '') + tbh(q.tb) + tbh(q.tb2) + (q.fig ? '<img src="' + q.fig + '">' : '') + (q.img ? '<img src="' + q.img + '">' : '');
+  if (q.o && q.o.length) h += '<div class="qo">' + q.o.map(function (o) { var ok = (q.a || []).indexOf(o.v) >= 0;
+    return '<div class="qop' + (ok ? ' ok' : '') + '">' + (ok ? '✔ ' : '') + (o.tb || o.fig ? esc(o.dv || '') + tbh(o.tb) + (o.fig ? '<img src="' + o.fig + '">' : '') : esc(o.v)) + (o.img ? '<img src="' + o.img + '">' : '') + '</div>'; }).join('') + '</div>';
+  if (q.a && q.a.length) h += '<div class="qa">' + t().qAns + ': <b>' + esc(q.a.join(' / ')) + '</b></div>';
+  if (q.s) h += '<div class="qs"><b>' + t().qSol + ':</b> ' + esc(q.s) + '</div>';
+  if (q.dz) h += '<a class="b b3" target="_blank" rel="noopener" href="' + esc(q.dz) + '">📈 ' + t().qDz + '</a>';
+  return h + '</div>';
+}
+function showQ(id, n) {
+  var row = (ROWS || []).filter(function (r) { return r[1] == id; })[0];
+  var d = modal('<div class="q2">' + t().q + ' ' + n + '</div><div class="ia">' + esc(row ? row[3] + ' · ' + row[4] : id) + '</div><div id="qbody" class="qbody"><p class="msg small">' + t().qLoad + '</p></div><div class="bt"><button class="no">' + t().qClose + '</button></div>');
+  d.querySelector('.dlg').classList.add('wide');
+  var k = id + '#' + n, put = function (q) { var b = d.querySelector('#qbody'); if (b) b.innerHTML = q ? qhtml(q) : '<p class="msg small">' + t().qNo + '</p>'; };
+  if (QC[k]) return put(QC[k]);
+  api('tq', [KEY, id, [n]]).then(function (r) { var q = (r.q || [])[0]; if (q) QC[k] = q; put(q); }).catch(function (e) { var b = d.querySelector('#qbody'); if (b) b.innerHTML = '<p class="msg small">' + t().err + esc(e.message) + '</p>'; });
+}
 function nk(n) {
   var cy = { 'а': 'a', 'е': 'e', 'ә': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y', 'х': 'x', 'к': 'k', 'м': 'm', 'т': 't', 'н': 'h', 'в': 'b', 'і': 'i', 'ј': 'j', 'ү': 'u', 'һ': 'h', 'ө': 'o' };
   return String(n || '').toLowerCase().replace(/[аеәорсухкмтнвіјүһө]/g, function (c) { return cy[c]; }).replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '').replace(/[əƏ]/g, 'e').replace(/[ıIİ]/g, 'i')
