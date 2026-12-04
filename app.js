@@ -1,21 +1,21 @@
 var FORM='https://docs.google.com/forms/d/e/1FAIpQLSe4tGLHq6RBabler1M50Ppu2AMBuawMaqRjcaF_1Pophlc5PQ/viewform';
 var T={
 en:{tag:'Where math meets the digital age',dim9:'DİM 9th Grade',dim11:'DİM 11th Grade',sat:'SAT Math',books:'Books',calc:'Score Calculator',scalc:'SAT Math Score Calculator',contact:'Contact',
- tests:'Tests',soon:'Coming soon.',li:'Sign in with your personal code',lph:'e.g. AYS-4821',lgo:'Sign in',lerr:'Code not found. Check it with your teacher.',lhi:'Hi',lout:'Sign out',lnote:'Your teacher gives you the code.',pick:'Choose a section',pw:'The password for each test is given by your teacher.',
+ tests:'Tests',soon:'Coming soon.',bt:'This week\'s leaderboard',bs:'Points = correct answers this week. Resets every Monday.',bme:'Your place',bpts:'pts',btests:'tests',bin:'Sign in with your code to see your place.',bnone:'No results this week yet. Be the first!',li:'Sign in with your personal code',lph:'e.g. AYS-4821',lgo:'Sign in',lerr:'Code not found. Check it with your teacher.',lhi:'Hi',lout:'Sign out',lnote:'Your teacher gives you the code.',pick:'Choose a section',pw:'The password for each test is given by your teacher.',
  alg:'Algebra',geo:'Geometry',byt:'By Topics',pp:'Past Papers',ppt:'Past Papers by Topics',otk:'OTK Trial Exams',otkt:'OTK Trial Exams Sorted by Topic',
  sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Geometry & Trigonometry',spp:'Past Papers (real exam mode)',
  onsale:'On sale',order:'Order now',booksSub:'All our books are on sale. Press "Order now" under a book.',
  inst:'Install the DIGIMATH app',ios:'iPhone: open this page in Safari, press the Share button (square with an arrow) and choose "Add to Home Screen".',
  and:'Android: open the Chrome menu (three dots) and choose "Install app" or "Add to Home screen".',site:'Website'},
 az:{tag:'Riyaziyyat rəqəmsal dövrdə',dim9:'DİM 9-cu sinif',dim11:'DİM 11-ci sinif',sat:'SAT Riyaziyyat',books:'Kitablar',calc:'Bal hesablama',scalc:'SAT Math bal hesablama',contact:'Əlaqə',
- tests:'Testlər',soon:'Tezliklə.',li:'Şəxsi kodunla daxil ol',lph:'məs. AYS-4821',lgo:'Daxil ol',lerr:'Kod tapılmadı. Müəllimindən yoxla.',lhi:'Salam',lout:'Çıxış',lnote:'Kodu müəllimin verir.',pick:'Bölməni seçin',pw:'Hər testin parolunu müəlliminiz verir.',
+ tests:'Testlər',soon:'Tezliklə.',bt:'Həftənin reytinqi',bs:'Xal = bu həftə düzgün cavabların sayı. Hər bazar ertəsi sıfırlanır.',bme:'Sənin yerin',bpts:'xal',btests:'test',bin:'Öz yerini görmək üçün kodunla daxil ol.',bnone:'Bu həftə hələ nəticə yoxdur. Birinci sən ol!',li:'Şəxsi kodunla daxil ol',lph:'məs. AYS-4821',lgo:'Daxil ol',lerr:'Kod tapılmadı. Müəllimindən yoxla.',lhi:'Salam',lout:'Çıxış',lnote:'Kodu müəllimin verir.',pick:'Bölməni seçin',pw:'Hər testin parolunu müəlliminiz verir.',
  alg:'Cəbr',geo:'Həndəsə',byt:'Mövzular üzrə',pp:'Buraxılış imtahanları',ppt:'Buraxılış imtahanları – mövzular üzrə',otk:'OTK sınaq imtahanları',otkt:'OTK sınaqları – mövzular üzrə',
  sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Həndəsə və triqonometriya',spp:'Past Papers (real imtahan rejimi)',
  onsale:'Satışdadır',order:'Sifariş et',booksSub:'Bütün kitablarımız satışdadır. Kitabın altındakı "Sifariş et" düyməsinə basın.',
  inst:'DIGIMATH proqramını telefona yükləyin',ios:'iPhone: bu səhifəni Safari-də açın, Paylaş düyməsinə (oxlu kvadrat) basın və "Ana ekrana əlavə et" (Add to Home Screen) seçin.',
  and:'Android: Chrome menyusunu (üç nöqtə) açın və "Tətbiqi quraşdır" və ya "Ana ekrana əlavə et" seçin.',site:'Sayt'},
 ru:{tag:'Математика в цифровую эпоху',dim9:'DİM 9 класс',dim11:'DİM 11 класс',sat:'SAT Математика',books:'Книги',calc:'Калькулятор баллов',scalc:'Калькулятор баллов SAT Math',contact:'Контакты',
- tests:'Тесты',soon:'Скоро.',li:'Войди с личным кодом',lph:'напр. AYS-4821',lgo:'Войти',lerr:'Код не найден. Уточни у учителя.',lhi:'Привет',lout:'Выйти',lnote:'Код даёт учитель.',pick:'Выберите раздел',pw:'Пароль к каждому тесту даёт ваш преподаватель.',
+ tests:'Тесты',soon:'Скоро.',bt:'Рейтинг недели',bs:'Баллы = правильные ответы за неделю. Обнуляется каждый понедельник.',bme:'Твоё место',bpts:'балл.',btests:'тест.',bin:'Войди с кодом, чтобы увидеть своё место.',bnone:'На этой неделе ещё нет результатов. Будь первым!',li:'Войди с личным кодом',lph:'напр. AYS-4821',lgo:'Войти',lerr:'Код не найден. Уточни у учителя.',lhi:'Привет',lout:'Выйти',lnote:'Код даёт учитель.',pick:'Выберите раздел',pw:'Пароль к каждому тесту даёт ваш преподаватель.',
  alg:'Алгебра',geo:'Геометрия',byt:'По темам',pp:'Выпускные экзамены',ppt:'Выпускные экзамены по темам',otk:'Пробные экзамены OTK',otkt:'Пробные экзамены OTK по темам',
  sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Геометрия и тригонометрия',spp:'Past Papers (режим реального экзамена)',
  onsale:'В продаже',order:'Заказать',booksSub:'Все наши книги в продаже. Нажмите «Заказать» под книгой.',
@@ -69,6 +69,12 @@ function meBind(t){
     .then(function(r){return r.json()}).then(function(j){if(!j.ok||!j.data||j.data.err)throw 0;
       try{localStorage.setItem('dm_scode',j.data.code);localStorage.setItem('dm_sname',j.data.name)}catch(e){}render()})
     .catch(function(){g.disabled=false;g.textContent=t.lgo;var e=document.getElementById('lerr');e.textContent=t.lerr;e.className='bad'})}}
+function loadBoard(t){var m=me();
+  fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'board',args:[m?m.name:'']})})
+  .then(function(r){return r.json()}).then(function(j){var b=j.data,el=document.getElementById('bd');if(!el)return;
+    var md=['🥇','🥈','🥉'],h=(m&&b.me?'<div class="bme">'+t.bme+': <b>#'+b.me.pos+'</b> · '+b.me.x+' '+t.bpts+' · '+b.me.c+' '+t.btests+'</div>':(m?'':'<div class="bme">'+t.bin+'</div>'));
+    h+=b.top.length?'<div class="bl">'+b.top.map(function(x,i){return '<div class="br'+(x[3]?' mine':'')+'"><span class="bp">'+(md[i]||'#'+(i+1))+'</span><span class="bn">'+x[0]+'</span><span class="bx"><b>'+x[1]+'</b> '+t.bpts+'<small>'+x[2]+' '+t.btests+'</small></span></div>'}).join('')+'</div>':'<p class="sub">'+t.bnone+'</p>';
+    el.innerHTML=h}).catch(function(){var el=document.getElementById('bd');if(el)el.innerHTML='<p class="sub">⚠️</p>'})}
 function render(){
   var t=T[L],r=(location.hash||'#home').slice(1),h='';
   document.documentElement.lang=L;
@@ -81,6 +87,7 @@ function render(){
   else if(r=='books')h='<h1>'+t.books+'</h1><p class="sub">'+t.booksSub+'</p><div class="books">'+BOOKS.map(function(b){
     return '<div class="bk"><img src="img/'+b.img+'" alt=""><b>'+b.t[L]+'</b><p>'+b.d[L]+'</p><div class="os">'+t.onsale+'</div><a class="btn o" href="'+FORM+'" target="_blank" rel="noopener">'+t.order+'</a></div>'}).join('')+'</div>';
   else if(r=='satcalc')h='<iframe class="calc" src="satcalc/'+L+'.html" title="SAT calc"></iframe>';
+  else if(r=='board'){h='<h1>🏆 '+t.bt+'</h1><p class="sub">'+t.bs+'</p><div id="bd"><p class="sub">…</p></div>';setTimeout(function(){loadBoard(t)},0)}
   else if(r=='calc')h='<h1>'+t.calc+'</h1><div class="list"><a href="#dimcalc">DİM</a><a href="#satcalc">SAT Math</a></div>';
   else if(r=='dimcalc')h='<iframe class="calc" src="calc.html?lang='+L+'" title="calc"></iframe>';
   else if(r=='contact')h='<h1>'+t.contact+'</h1><div class="list">'+
@@ -90,7 +97,7 @@ function render(){
     '<a href="https://www.youtube.com/@tellyteachesmath" target="_blank" rel="noopener">YouTube · @tellyteachesmath</a>'+
     '<a href="'+SITE[L]+'" target="_blank" rel="noopener">'+t.site+' · digimath-az</a></div>';
   else {
-    h='<div class="hero"><img src="st/hero.png" alt=""><div><h1>'+t.pick+'</h1><p>'+t.tag+'</p></div></div>'+meHtml(t)+cdHtml(t)+'<div class="tiles">'+
+    h='<div class="hero"><img src="st/hero.png" alt=""><div><h1>'+t.pick+'</h1><p>'+t.tag+'</p></div></div>'+meHtml(t)+cdHtml(t)+'<a class="bdb" href="#board">🏆 '+t.bt+' <span>›</span></a><div class="tiles">'+
      tile('dim9',t.dim9,t.tests,'#dim9')+tile('dim11',t.dim11,t.tests,'#dim11')+
      tile('sat',t.sat,t.tests,'#sat','o')+tile('books',t.books,t.onsale,'#books','o')+
      tile('calc',t.calc,'','#calc')+tile('contact',t.contact,'WhatsApp · Telegram','#contact')+'</div>'+

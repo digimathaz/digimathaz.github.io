@@ -57,3 +57,9 @@ details.inst{margin:16px 0 0}details.inst summary{cursor:pointer;font-weight:bol
 .me button{border:1px solid #1C4587;background:#fff;color:#1C4587;border-radius:8px;padding:6px 10px;font-weight:bold;cursor:pointer}
 .me.in{display:block}.me.in b{display:block;margin-bottom:8px}.lr{display:flex;gap:8px}.lr input{flex:1;min-width:0;padding:10px;border:1px solid #c9d3ea;border-radius:10px;font:bold 16px monospace;text-transform:uppercase;letter-spacing:1px}
 .lr button{border:0;background:#FF9900;color:#fff;font-size:15px}.me.in small{display:block;margin-top:6px;color:#778;font:12px Arial,sans-serif;background:none;padding:0}.me.in small.bad{color:#c62828}
+
+.bdb{display:flex;justify-content:space-between;align-items:center;background:#13277A;color:#fff;border-radius:14px;padding:13px 16px;margin:0 0 16px;font-weight:bold;font-size:16px;text-decoration:none;box-shadow:0 4px 12px rgba(19,39,122,.25)}.bdb span{color:#FF9900;font-size:22px}
+.bme{background:#fff4e0;border:2px solid #FF9900;border-radius:12px;padding:10px 12px;margin:0 0 12px;color:#13277A;text-align:center}
+.bl{display:flex;flex-direction:column;gap:6px}.br{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dde4f2;border-radius:12px;padding:10px 12px}
+.br.mine{border:2px solid #FF9900;background:#fffaf2}.bp{width:34px;text-align:center;font-weight:bold;color:#1C4587;font-size:18px}.bn{flex:1;font-weight:bold;color:#13277A}
+.bx{text-align:right;color:#13277A}.bx small{display:block;color:#778;font-size:11px}
