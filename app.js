@@ -1,21 +1,21 @@
 var FORM='https://docs.google.com/forms/d/e/1FAIpQLSe4tGLHq6RBabler1M50Ppu2AMBuawMaqRjcaF_1Pophlc5PQ/viewform';
 var T={
 en:{tag:'Where math meets the digital age',dim9:'DİM 9th Grade',dim11:'DİM 11th Grade',sat:'SAT Math',books:'Books',calc:'Score Calculator',scalc:'SAT Math Score Calculator',contact:'Contact',
- tests:'Tests',soon:'Coming soon.',stk:'days in a row',upm:'places up this week!',up1:'place up this week!',cmb:'in a row! 💪',mt:'My mistakes',ms:'Questions you got wrong in tests. Solve them again – this is only for your practice: it does not change your results or the leaderboard.',mq:'questions',mdone:'All fixed! 🎉',mnone:'No mistakes to practise. Great job!',mchk:'Check',mok:'Correct! ✔',mno:'Not yet – try again',msol:'Show solution',mnext:'Next',mans:'Correct answer',mw:'Written task – solve it in your notebook, then compare with the solution.',mof:'of',bt:'This week\'s leaderboard',bs:'Points = correct answers this week. Resets every Monday.',bme:'Your place',bpts:'pts',btests:'tests',bin:'Sign in with your code to see your place.',bnone:'No results this week yet. Be the first!',li:'Sign in with your personal code',lph:'e.g. AYS-4821',lgo:'Sign in',lerr:'Code not found. Check it with your teacher.',lhi:'Hi',lout:'Sign out',lnote:'Your teacher gives you the code.',pick:'Choose a section',pw:'The password for each test is given by your teacher.',
+ tests:'Tests',soon:'Coming soon.',stk:'days in a row',upm:'places up this week!',up1:'place up this week!',cmb:'in a row! 💪',mini:'Mini-test',miniS:'10 questions · 15 minutes, from tests you have already done. Practice only – it does not change your results or the leaderboard.',mix:'Mixed (all topics)',fin:'Finish',mtime:'Time used',again:'New mini-test',mempty:'Do a few tests first – the mini-test uses questions from tests you have done.',bdg:'My badges',bnew:'New badge!',mt:'My mistakes',ms:'Questions you got wrong in tests. Solve them again – this is only for your practice: it does not change your results or the leaderboard.',mq:'questions',mdone:'All fixed! 🎉',mnone:'No mistakes to practise. Great job!',mchk:'Check',mok:'Correct! ✔',mno:'Not yet – try again',msol:'Show solution',mnext:'Next',mans:'Correct answer',mw:'Written task – solve it in your notebook, then compare with the solution.',mof:'of',bt:'This week\'s leaderboard',bs:'Points = correct answers this week. Resets every Monday.',bme:'Your place',bpts:'pts',btests:'tests',bin:'Sign in with your code to see your place.',bnone:'No results this week yet. Be the first!',li:'Sign in with your personal code',lph:'e.g. AYS-4821',lgo:'Sign in',lerr:'Code not found. Check it with your teacher.',lhi:'Hi',lout:'Sign out',lnote:'Your teacher gives you the code.',pick:'Choose a section',pw:'The password for each test is given by your teacher.',
  alg:'Algebra',geo:'Geometry',byt:'By Topics',pp:'Past Papers',ppt:'Past Papers by Topics',otk:'OTK Trial Exams',otkt:'OTK Trial Exams Sorted by Topic',
  sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Geometry & Trigonometry',spp:'Past Papers (real exam mode)',
  onsale:'On sale',order:'Order now',booksSub:'All our books are on sale. Press "Order now" under a book.',
  inst:'Install the DIGIMATH app',ios:'iPhone: open this page in Safari, press the Share button (square with an arrow) and choose "Add to Home Screen".',
  and:'Android: open the Chrome menu (three dots) and choose "Install app" or "Add to Home screen".',site:'Website'},
 az:{tag:'Riyaziyyat rəqəmsal dövrdə',dim9:'DİM 9-cu sinif',dim11:'DİM 11-ci sinif',sat:'SAT Riyaziyyat',books:'Kitablar',calc:'Bal hesablama',scalc:'SAT Math bal hesablama',contact:'Əlaqə',
- tests:'Testlər',soon:'Tezliklə.',stk:'gün ardıcıl',upm:'pillə qalxdın!',up1:'pillə qalxdın!',cmb:'ardıcıl! 💪',mt:'Səhvlərim',ms:'Testlərdə səhv etdiyin suallar. Onları yenidən həll et – bu yalnız sənin məşqin üçündür: nəticələrinə və reytinqə təsir etmir.',mq:'sual',mdone:'Hamısı düzəldi! 🎉',mnone:'Məşq ediləcək səhv yoxdur. Əla!',mchk:'Yoxla',mok:'Düzdür! ✔',mno:'Hələ yox – yenə cəhd et',msol:'Həlli göstər',mnext:'Növbəti',mans:'Düzgün cavab',mw:'Yazılı tapşırıq – dəftərdə həll et, sonra həll ilə müqayisə et.',mof:'/',bt:'Həftənin reytinqi',bs:'Xal = bu həftə düzgün cavabların sayı. Hər bazar ertəsi sıfırlanır.',bme:'Sənin yerin',bpts:'xal',btests:'test',bin:'Öz yerini görmək üçün kodunla daxil ol.',bnone:'Bu həftə hələ nəticə yoxdur. Birinci sən ol!',li:'Şəxsi kodunla daxil ol',lph:'məs. AYS-4821',lgo:'Daxil ol',lerr:'Kod tapılmadı. Müəllimindən yoxla.',lhi:'Salam',lout:'Çıxış',lnote:'Kodu müəllimin verir.',pick:'Bölməni seçin',pw:'Hər testin parolunu müəlliminiz verir.',
+ tests:'Testlər',soon:'Tezliklə.',stk:'gün ardıcıl',upm:'pillə qalxdın!',up1:'pillə qalxdın!',cmb:'ardıcıl! 💪',mini:'Mini-test',miniS:'10 sual · 15 dəqiqə, artıq işlədiyin testlərdən. Yalnız məşqdir – nəticələrinə və reytinqə təsir etmir.',mix:'Qarışıq (bütün mövzular)',fin:'Bitir',mtime:'Sərf olunan vaxt',again:'Yeni mini-test',mempty:'Əvvəlcə bir neçə test işlə – mini-test işlədiyin testlərin suallarından yığılır.',bdg:'Nişanlarım',bnew:'Yeni nişan!',mt:'Səhvlərim',ms:'Testlərdə səhv etdiyin suallar. Onları yenidən həll et – bu yalnız sənin məşqin üçündür: nəticələrinə və reytinqə təsir etmir.',mq:'sual',mdone:'Hamısı düzəldi! 🎉',mnone:'Məşq ediləcək səhv yoxdur. Əla!',mchk:'Yoxla',mok:'Düzdür! ✔',mno:'Hələ yox – yenə cəhd et',msol:'Həlli göstər',mnext:'Növbəti',mans:'Düzgün cavab',mw:'Yazılı tapşırıq – dəftərdə həll et, sonra həll ilə müqayisə et.',mof:'/',bt:'Həftənin reytinqi',bs:'Xal = bu həftə düzgün cavabların sayı. Hər bazar ertəsi sıfırlanır.',bme:'Sənin yerin',bpts:'xal',btests:'test',bin:'Öz yerini görmək üçün kodunla daxil ol.',bnone:'Bu həftə hələ nəticə yoxdur. Birinci sən ol!',li:'Şəxsi kodunla daxil ol',lph:'məs. AYS-4821',lgo:'Daxil ol',lerr:'Kod tapılmadı. Müəllimindən yoxla.',lhi:'Salam',lout:'Çıxış',lnote:'Kodu müəllimin verir.',pick:'Bölməni seçin',pw:'Hər testin parolunu müəlliminiz verir.',
  alg:'Cəbr',geo:'Həndəsə',byt:'Mövzular üzrə',pp:'Buraxılış imtahanları',ppt:'Buraxılış imtahanları – mövzular üzrə',otk:'OTK sınaq imtahanları',otkt:'OTK sınaqları – mövzular üzrə',
  sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Həndəsə və triqonometriya',spp:'Past Papers (real imtahan rejimi)',
  onsale:'Satışdadır',order:'Sifariş et',booksSub:'Bütün kitablarımız satışdadır. Kitabın altındakı "Sifariş et" düyməsinə basın.',
  inst:'DIGIMATH proqramını telefona yükləyin',ios:'iPhone: bu səhifəni Safari-də açın, Paylaş düyməsinə (oxlu kvadrat) basın və "Ana ekrana əlavə et" (Add to Home Screen) seçin.',
  and:'Android: Chrome menyusunu (üç nöqtə) açın və "Tətbiqi quraşdır" və ya "Ana ekrana əlavə et" seçin.',site:'Sayt'},
 ru:{tag:'Математика в цифровую эпоху',dim9:'DİM 9 класс',dim11:'DİM 11 класс',sat:'SAT Математика',books:'Книги',calc:'Калькулятор баллов',scalc:'Калькулятор баллов SAT Math',contact:'Контакты',
- tests:'Тесты',soon:'Скоро.',stk:'дн. подряд',upm:'мест(а) выше!',up1:'место выше!',cmb:'подряд! 💪',mt:'Мои ошибки',ms:'Вопросы, в которых ты ошибся. Реши их снова – это только для твоей тренировки: на результаты и рейтинг не влияет.',mq:'вопр.',mdone:'Всё исправлено! 🎉',mnone:'Нет ошибок для тренировки. Отлично!',mchk:'Проверить',mok:'Верно! ✔',mno:'Пока нет – попробуй ещё',msol:'Показать решение',mnext:'Дальше',mans:'Правильный ответ',mw:'Письменное задание – реши в тетради и сравни с решением.',mof:'/',bt:'Рейтинг недели',bs:'Баллы = правильные ответы за неделю. Обнуляется каждый понедельник.',bme:'Твоё место',bpts:'балл.',btests:'тест.',bin:'Войди с кодом, чтобы увидеть своё место.',bnone:'На этой неделе ещё нет результатов. Будь первым!',li:'Войди с личным кодом',lph:'напр. AYS-4821',lgo:'Войти',lerr:'Код не найден. Уточни у учителя.',lhi:'Привет',lout:'Выйти',lnote:'Код даёт учитель.',pick:'Выберите раздел',pw:'Пароль к каждому тесту даёт ваш преподаватель.',
+ tests:'Тесты',soon:'Скоро.',stk:'дн. подряд',upm:'мест(а) выше!',up1:'место выше!',cmb:'подряд! 💪',mini:'Мини-тест',miniS:'10 вопросов · 15 минут, из тестов, которые ты уже решал. Только тренировка – на результаты и рейтинг не влияет.',mix:'Смешанный (все темы)',fin:'Завершить',mtime:'Затрачено',again:'Новый мини-тест',mempty:'Сначала реши несколько тестов – мини-тест собирается из них.',bdg:'Мои значки',bnew:'Новый значок!',mt:'Мои ошибки',ms:'Вопросы, в которых ты ошибся. Реши их снова – это только для твоей тренировки: на результаты и рейтинг не влияет.',mq:'вопр.',mdone:'Всё исправлено! 🎉',mnone:'Нет ошибок для тренировки. Отлично!',mchk:'Проверить',mok:'Верно! ✔',mno:'Пока нет – попробуй ещё',msol:'Показать решение',mnext:'Дальше',mans:'Правильный ответ',mw:'Письменное задание – реши в тетради и сравни с решением.',mof:'/',bt:'Рейтинг недели',bs:'Баллы = правильные ответы за неделю. Обнуляется каждый понедельник.',bme:'Твоё место',bpts:'балл.',btests:'тест.',bin:'Войди с кодом, чтобы увидеть своё место.',bnone:'На этой неделе ещё нет результатов. Будь первым!',li:'Войди с личным кодом',lph:'напр. AYS-4821',lgo:'Войти',lerr:'Код не найден. Уточни у учителя.',lhi:'Привет',lout:'Выйти',lnote:'Код даёт учитель.',pick:'Выберите раздел',pw:'Пароль к каждому тесту даёт ваш преподаватель.',
  alg:'Алгебра',geo:'Геометрия',byt:'По темам',pp:'Выпускные экзамены',ppt:'Выпускные экзамены по темам',otk:'Пробные экзамены OTK',otkt:'Пробные экзамены OTK по темам',
  sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Геометрия и тригонометрия',spp:'Past Papers (режим реального экзамена)',
  onsale:'В продаже',order:'Заказать',booksSub:'Все наши книги в продаже. Нажмите «Заказать» под книгой.',
@@ -118,7 +118,7 @@ function startMx(t,id){var m=me(),el=document.getElementById('mx');if(!m)return;
   if(MIST)go();else apiCall('smist',[m.code]).then(function(l){MIST=l||[];go()}).catch(function(){el.innerHTML='<p class="sub">⚠️</p>'})}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function onceToday(k){try{if(localStorage.getItem(k)==today())return false;localStorage.setItem(k,today());return true}catch(e){return false}}
-function homeFx(t){
+function homeFx(t){checkNewBadges(t);
   var ms=new Date(EXAM.at)-Date.now();if(ms>0&&ms<3*86400000&&onceToday('dm_cdw')&&window.dmSnd)dmSnd('warn');
   var m=me();if(!m)return;
   apiCall('sstats',[m.code]).then(function(r){var d={};(r.days||[]).forEach(function(x){d[x]=1});
@@ -126,6 +126,64 @@ function homeFx(t){
     while(true){var k=c.getFullYear()+'-'+('0'+(c.getMonth()+1)).slice(-2)+'-'+('0'+c.getDate()).slice(-2);if(!d[k])break;n++;c.setDate(c.getDate()-1)}
     var e=document.getElementById('stk');if(e&&n>=2)e.textContent=' 🔥 '+n+' '+t.stk;
     if(n>=3&&window.dmSnd&&onceToday('dm_stkd'))dmSnd('streak')}).catch(function(){})}
+// ---------- Mini-test (10 questions / 15 min, practice only) ----------
+var MINI=null;
+function miniStat(){var m=me();try{return (JSON.parse(localStorage.getItem('dm_mini')||'{}'))[m?m.code:'']||{c:0,p:0}}catch(e){return {c:0,p:0}}}
+function miniSave(ok,tot){var m=me();if(!m)return;try{var a=JSON.parse(localStorage.getItem('dm_mini')||'{}'),x=a[m.code]||{c:0,p:0};x.c++;if(ok==tot&&tot>=10)x.p++;a[m.code]=x;localStorage.setItem('dm_mini',JSON.stringify(a))}catch(e){}}
+function loadMini(t){var m=me(),el=document.getElementById('mn');if(!m){el.innerHTML='<p class="sub">'+t.bin+'</p>';return}
+  apiCall('smini',[m.code,'#list']).then(function(r){var tp=r.topics||[];
+    el.innerHTML='<div class="list mtp"><a href="#" data-tp="">🎲 '+t.mix+'</a>'+tp.map(function(x){return '<a href="#" data-tp="'+esc2(x[0])+'">'+esc2(x[0])+'</a>'}).join('')+'</div>';
+    [].forEach.call(el.querySelectorAll('[data-tp]'),function(a){a.onclick=function(ev){ev.preventDefault();runMini(t,a.getAttribute('data-tp'))}})}).catch(function(){el.innerHTML='<p class="sub">⚠️</p>'})}
+function runMini(t,topic){var m=me(),el=document.getElementById('mn');el.innerHTML='<p class="sub">…</p>';
+  apiCall('smini',[m.code,topic]).then(function(r){var Q=r.q||[];if(!Q.length){el.innerHTML='<p class="sub">'+t.mempty+'</p>';return}
+    var end=Date.now()+15*60000,warned=false,fin=false,h='<div class="mtm" id="mtm">15:00</div>';
+    Q.forEach(function(q,i){h+='<div class="mxq mq" id="mq'+i+'"><div class="mxh">'+(i+1)+' / '+Q.length+(q.topic?' · '+esc2(q.topic):'')+'</div>'+(q.pre||[]).filter(Boolean).map(function(s){return '<img src="'+s+'">'}).join('')+
+      '<div class="qt2">'+esc2(String(q.t).replace(/^\s*\d+\s*[.)]\s*/,''))+'</div>'+(q.d?'<div class="qd2">'+esc2(q.d)+'</div>':'')+tbh2(q.tb)+tbh2(q.tb2)+(q.fig?'<img src="'+q.fig+'">':'')+(q.img?'<img src="'+q.img+'">':'');
+      if(q.y=='mc'||q.y=='cb')h+='<div class="mo">'+(q.o||[]).map(function(o,j){return '<label class="mop"><input type="'+(q.y=='mc'?'radio':'checkbox')+'" name="q'+i+'" value="'+j+'"><span>'+(o.tb||o.fig?esc2(o.dv||'')+tbh2(o.tb)+(o.fig?'<img src="'+o.fig+'">':''):esc2(o.v))+(o.img?'<img src="'+o.img+'">':'')+'</span></label>'}).join('')+'</div>';
+      else h+='<input class="min" id="qi'+i+'" autocomplete="off">';
+      h+='<div class="mfb" id="qf'+i+'"></div></div>'});
+    h+='<button class="b1 mfin" id="mfin">'+t.fin+' ✔</button>';el.innerHTML=h;window.scrollTo(0,0);
+    var t0=Date.now(),tick=setInterval(function(){var e=document.getElementById('mtm');if(!e||fin){clearInterval(tick);return}var s=Math.max(0,Math.round((end-Date.now())/1000));
+      e.textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2);e.className='mtm'+(s<=60?' low':'');if(s<=60&&!warned){warned=true;if(window.dmSnd)dmSnd('warn')}if(s<=0)finish()},500);
+    function finish(){if(fin)return;fin=true;clearInterval(tick);var ok=0;
+      Q.forEach(function(q,i){var a=q.a||[],good=false;
+        if(q.y=='mc'){var c=document.querySelector('input[name=q'+i+']:checked');good=!!c&&a.indexOf(q.o[+c.value].v)>=0}
+        else if(q.y=='cb'){var v=[].map.call(document.querySelectorAll('input[name=q'+i+']:checked'),function(c){return q.o[+c.value].v}).sort().join('|');good=v!=''&&v==a.slice().sort().join('|')}
+        else{var w=(document.getElementById('qi'+i)||{}).value||'';good=w!==''&&a.some(function(c){return nrm(c)==nrm(w)})}
+        if(good)ok++;var f=document.getElementById('qf'+i);f.className='mfb '+(good?'ok':'no');f.innerHTML=good?t.mok:'✘ '+t.mans+': <b>'+esc2(a.join(' / '))+'</b>';
+        [].forEach.call(document.querySelectorAll('#mq'+i+' input'),function(x){x.disabled=true})});
+      var used=Math.round((Date.now()-t0)/1000),b=document.getElementById('mfin');b.outerHTML='<div class="mres"><div class="big">'+ok+' / '+Q.length+'</div><div>'+t.mtime+': '+Math.floor(used/60)+':'+('0'+used%60).slice(-2)+'</div><a href="#mini" class="b1 mag" onclick="location.reload()">🔄 '+t.again+'</a></div>';
+      miniSave(ok,Q.length);var e=document.getElementById('mtm');if(e)e.textContent='✔';
+      if(window.dmSnd){if(ok==Q.length){dmSnd('win');if(window.dmConfetti)dmConfetti()}else if(ok>=Q.length*.8)dmSnd('tada');else if(ok>=Q.length*.5)dmSnd('ok')}
+      setTimeout(function(){var r=document.querySelector('.mres');if(r)r.scrollIntoView({behavior:'smooth',block:'center'})},200)}
+    document.getElementById('mfin').onclick=finish}).catch(function(){el.innerHTML='<p class="sub">⚠️</p>'})}
+// ---------- Badges ----------
+var BADGES=[
+ ['t1','🎯',{az:'İlk test',en:'First test',ru:'Первый тест'},function(s){return [s.n,1]}],
+ ['t10','📚',{az:'10 test',en:'10 tests',ru:'10 тестов'},function(s){return [s.n,10]}],
+ ['t50','🏅',{az:'50 test',en:'50 tests',ru:'50 тестов'},function(s){return [s.n,50]}],
+ ['t100','🏆',{az:'100 test',en:'100 tests',ru:'100 тестов'},function(s){return [s.n,100]}],
+ ['p1','⭐',{az:'İlk 100%',en:'First 100%',ru:'Первые 100%'},function(s){return [s.perfect,1]}],
+ ['p5','🌟',{az:'5 dəfə 100%',en:'100% five times',ru:'5 раз 100%'},function(s){return [s.perfect,5]}],
+ ['s3','🔥',{az:'3 gün ardıcıl',en:'3 days in a row',ru:'3 дня подряд'},function(s){return [s.best,3]}],
+ ['s7','🚀',{az:'7 gün ardıcıl',en:'7 days in a row',ru:'7 дней подряд'},function(s){return [s.best,7]}],
+ ['f10','🔁',{az:'10 səhv düzəltdi',en:'10 mistakes fixed',ru:'10 ошибок исправлено'},function(s){return [s.fixed,10]}],
+ ['m1','⏱️',{az:'İlk mini-test',en:'First mini-test',ru:'Первый мини-тест'},function(s){return [s.mini,1]}],
+ ['m10','⚡',{az:'Mini-testdə 10/10',en:'10/10 in a mini-test',ru:'10/10 в мини-тесте'},function(s){return [s.miniP,1]}]];
+function bestRun(days){var b=0,c=0,prev=null;days.forEach(function(d){var t=new Date(d+'T12:00:00');c=(prev&&Math.round((t-prev)/864e5)==1)?c+1:1;prev=t;if(c>b)b=c});return b}
+function badgeState(r){var mi=miniStat(),s={n:r.n||0,perfect:r.perfect||0,best:bestRun(r.days||[]),fixed:Object.keys(fixes()).length,mini:mi.c||0,miniP:mi.p||0};
+  return BADGES.map(function(b){var v=b[3](s);return {k:b[0],i:b[1],n:b[2][L]||b[2].en,v:Math.min(v[0],v[1]),g:v[1],ok:v[0]>=v[1]}})}
+function loadBadges(t){var m=me(),el=document.getElementById('bg');if(!m){el.innerHTML='<p class="sub">'+t.bin+'</p>';return}
+  apiCall('sbadge',[m.code]).then(function(r){var B=badgeState(r);
+    el.innerHTML='<p class="sub">'+B.filter(function(b){return b.ok}).length+' / '+B.length+'</p><div class="bgs">'+B.map(function(b){return '<div class="bgi'+(b.ok?' on':'')+'"><span>'+b.i+'</span><b>'+b.n+'</b>'+(b.ok?'':'<small>'+b.v+' / '+b.g+'</small>')+'</div>'}).join('')+'</div>'}).catch(function(){el.innerHTML='<p class="sub">⚠️</p>'})}
+function checkNewBadges(t){var m=me();if(!m)return;
+  apiCall('sbadge',[m.code]).then(function(r){var B=badgeState(r),got=B.filter(function(b){return b.ok}).map(function(b){return b.k}),key='dm_bdg_'+m.code,old=null;
+    try{old=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+    try{localStorage.setItem(key,JSON.stringify(got))}catch(e){}
+    if(!old)return;var nw=B.filter(function(b){return b.ok&&old.indexOf(b.k)<0});if(!nw.length)return;
+    var d=document.createElement('div');d.className='bpop';d.innerHTML='<div><div class="bpi">'+nw.map(function(b){return b.i}).join(' ')+'</div><b>'+t.bnew+'</b><p>'+nw.map(function(b){return b.n}).join(' · ')+'</p><button>OK</button></div>';
+    document.body.appendChild(d);d.querySelector('button').onclick=function(){d.remove()};d.onclick=function(e){if(e.target==d)d.remove()};
+    if(window.dmSnd)dmSnd('win');if(window.dmConfetti)dmConfetti()}).catch(function(){})}
 function render(){
   var t=T[L],r=(location.hash||'#home').slice(1),h='';
   document.documentElement.lang=L;
@@ -140,6 +198,8 @@ function render(){
   else if(r=='satcalc')h='<iframe class="calc" src="satcalc/'+L+'.html" title="SAT calc"></iframe>';
   else if(r=='mist'){h='<h1>🔁 '+t.mt+'</h1><p class="sub">'+t.ms+'</p><div id="ml"><p class="sub">…</p></div>';setTimeout(function(){loadMist(t)},0)}
   else if(r.indexOf('mx/')==0){h='<div id="mx"><p class="sub">…</p></div>';setTimeout(function(){startMx(t,decodeURIComponent(r.slice(3)))},0)}
+  else if(r=='mini'){h='<h1>⏱️ '+t.mini+'</h1><p class="sub">'+t.miniS+'</p><div id="mn"><p class="sub">…</p></div>';setTimeout(function(){loadMini(t)},0)}
+  else if(r=='badges'){h='<h1>🏅 '+t.bdg+'</h1><div id="bg"><p class="sub">…</p></div>';setTimeout(function(){loadBadges(t)},0)}
   else if(r=='board'){h='<h1>🏆 '+t.bt+'</h1><p class="sub">'+t.bs+'</p><div id="bd"><p class="sub">…</p></div>';setTimeout(function(){loadBoard(t)},0)}
   else if(r=='calc')h='<h1>'+t.calc+'</h1><div class="list"><a href="#dimcalc">DİM</a><a href="#satcalc">SAT Math</a></div>';
   else if(r=='dimcalc')h='<iframe class="calc" src="calc.html?lang='+L+'" title="calc"></iframe>';
@@ -150,7 +210,7 @@ function render(){
     '<a href="https://www.youtube.com/@tellyteachesmath" target="_blank" rel="noopener">YouTube · @tellyteachesmath</a>'+
     '<a href="'+SITE[L]+'" target="_blank" rel="noopener">'+t.site+' · digimath-az</a></div>';
   else {
-    h='<div class="hero"><img src="st/hero.png" alt=""><div><h1>'+t.pick+'</h1><p>'+t.tag+'</p></div></div>'+meHtml(t)+cdHtml(t)+(me()?'<a class="bdb mt" href="#mist">🔁 '+t.mt+' <span>›</span></a>':'')+'<a class="bdb" href="#board">🏆 '+t.bt+' <span>›</span></a><div class="tiles">'+
+    h='<div class="hero"><img src="st/hero.png" alt=""><div><h1>'+t.pick+'</h1><p>'+t.tag+'</p></div></div>'+meHtml(t)+cdHtml(t)+(me()?'<div class="qa4"><a href="#mist">🔁<b>'+t.mt+'</b></a><a href="#mini">⏱️<b>'+t.mini+'</b></a><a href="#badges">🏅<b>'+t.bdg+'</b></a><a href="#board">🏆<b>'+t.bt+'</b></a></div>':'<a class="bdb" href="#board">🏆 '+t.bt+' <span>›</span></a>')+'<div class="tiles">'+
      tile('dim9',t.dim9,t.tests,'#dim9')+tile('dim11',t.dim11,t.tests,'#dim11')+
      tile('sat',t.sat,t.tests,'#sat','o')+tile('books',t.books,t.onsale,'#books','o')+
      tile('calc',t.calc,'','#calc')+tile('contact',t.contact,'WhatsApp · Telegram','#contact')+'</div>'+
