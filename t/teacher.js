@@ -3,11 +3,11 @@ var KEY = '', ROWS = null, RES = null, path = [], tab = 1, seen = 0, seenAt = 0,
 var TX = {
   az: { tests: 'Testlər və parollar', res: 'Nəticələr', key: 'Müəllim açarını daxil edin', enter: 'Daxil ol', wrong: 'Açar səhvdir.', err: 'Xəta: ', load: 'Yüklənir…', rload: 'Nəticələr yüklənir…',
     search: 'Axtar: mövzu, test, ID…', all: 'Hamısı', none: 'Tapılmadı', copy: 'Kopyala', open: 'Aç', copied: 'Kopyalandı', copyMan: 'Kopyalayın:', test: 'test',
-    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', stats: 'Nəticələr', tvStu: 'Şagirdlər', tvMiss: 'Ən çox səhv edilən suallar', q: 'Sual', of: 'şagird', att: 'cəhd', noMiss: 'Səhv yoxdur', merge: 'Birləşdir / adı düzəlt', mergeT: 'Hansı qovluqla birləşsin?', mergeH: 'Düzgün adı yazın və ya aşağıdan qovluq seçin', newName: 'Yeni ad', mergeQ: 'Birləşdirilsin?', mergeS: 'Sheet-də də ad dəyişəcək.', mergeY: 'Bəli, birləşdir', merged: 'Birləşdirildi', cancel: 'Ləğv et', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
+    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', byt: 'By Topics', hi: 'Salam, müəllim! 👋', today: 'bu gün', tTests: 'test bazada', newR: 'baxılmamış nəticə', resW: 'nəticə', sub: 'Bu gün nə göndəririk?', stats: 'Nəticələr', tvStu: 'Şagirdlər', tvMiss: 'Ən çox səhv edilən suallar', q: 'Sual', of: 'şagird', att: 'cəhd', noMiss: 'Səhv yoxdur', merge: 'Birləşdir / adı düzəlt', mergeT: 'Hansı qovluqla birləşsin?', mergeH: 'Düzgün adı yazın və ya aşağıdan qovluq seçin', newName: 'Yeni ad', mergeQ: 'Birləşdirilsin?', mergeS: 'Sheet-də də ad dəyişəcək.', mergeY: 'Bəli, birləşdir', merged: 'Birləşdirildi', cancel: 'Ləğv et', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
     mLink: 'Link', mPw: 'Parol', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9-cu sinif', '11th Grade DIM': 'DİM 11-ci sinif', 'SAT': 'SAT' } },
   en: { tests: 'Tests & passwords', res: 'Results', key: 'Enter the teacher key', enter: 'Sign in', wrong: 'Wrong key.', err: 'Error: ', load: 'Loading…', rload: 'Loading results…',
     search: 'Search: topic, test, ID…', all: 'All', none: 'Nothing found', copy: 'Copy', open: 'Open', copied: 'Copied', copyMan: 'Copy this:', test: 'tests',
-    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', stats: 'Results', tvStu: 'Students', tvMiss: 'Most missed questions', q: 'Question', of: 'students', att: 'attempts', noMiss: 'No mistakes', merge: 'Merge / fix name', mergeT: 'Merge with which folder?', mergeH: 'Type the correct name or pick a folder below', newName: 'New name', mergeQ: 'Merge?', mergeS: 'The name will also change in the Sheet.', mergeY: 'Yes, merge', merged: 'Merged', cancel: 'Cancel', photo: 'photo', isnew: 'new', back: 'Back',
+    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', byt: 'By Topics', hi: 'Hello, teacher! 👋', today: 'today', tTests: 'tests in total', newR: 'unseen results', resW: 'results', sub: 'What are we sending today?', stats: 'Results', tvStu: 'Students', tvMiss: 'Most missed questions', q: 'Question', of: 'students', att: 'attempts', noMiss: 'No mistakes', merge: 'Merge / fix name', mergeT: 'Merge with which folder?', mergeH: 'Type the correct name or pick a folder below', newName: 'New name', mergeQ: 'Merge?', mergeS: 'The name will also change in the Sheet.', mergeY: 'Yes, merge', merged: 'Merged', cancel: 'Cancel', photo: 'photo', isnew: 'new', back: 'Back',
     mLink: 'Link', mPw: 'Password', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9th Grade', '11th Grade DIM': 'DİM 11th Grade', 'SAT': 'SAT' } }
 };
 var GRP = { ALGEBRA: '1 · By Topics · Algebra', GEOMETRY: '2 · By Topics · Geometry', PP: '3 · Past Papers', PPT: '4 · Past Papers by Topics', OTK: '5 · OTK Trial Exams', OTKT: '6 · OTK Sorted by Topic',
@@ -38,14 +38,14 @@ $('back').onclick = function () { if (tab == 1 && tv) { tv = null; tests(); wind
 
 function login(err) {
   $('tabs').style.display = 'none'; header();
-  $('m').innerHTML = '<div class="login"><p>' + t().key + '</p><input id="k" autocomplete="off" autocapitalize="characters"><p style="color:#c62828">' + esc(err || '') + '</p><button id="go">' + t().enter + '</button></div>';
+  $('m').innerHTML = '<div class="login"><img src="st/dim11.png" alt=""><p>' + t().key + '</p><input id="k" autocomplete="off" autocapitalize="characters"><p style="color:#c62828">' + esc(err || '') + '</p><button id="go">' + t().enter + '</button></div>';
   $('go').onclick = function () { KEY = $('k').value.trim().toUpperCase(); load(); };
 }
 function load() {
   $('m').innerHTML = '<p class="msg">' + t().load + '</p>';
   retry('tlist', [KEY]).then(function (r) {
     ROWS = r; try { localStorage.setItem('dm_tkey', KEY); } catch (e) {}
-    $('tabs').style.display = 'flex'; show();
+    $('tabs').style.display = 'flex'; show(); fetchRes();
   }).catch(function (e) { try { localStorage.removeItem('dm_tkey'); } catch (x) {} login(/Wrong key/.test(e.message) ? t().wrong : t().err + e.message); });
 }
 function show() { $('tb1').className = tab == 1 ? 'on' : ''; $('tb2').className = tab == 2 ? 'on' : ''; if (tab == 1) tests(); else results(); }
@@ -63,6 +63,24 @@ function card(r, i) {
     '<a class="b b3" target="_blank" rel="noopener" href="' + esc(r[6]) + '">' + t().open + '</a>' +
     '<button class="b b4" data-tv="' + esc(r[1]) + '">📊 ' + t().stats + '</button></div>';
 }
+// browse levels: section → group (By Topics joins Algebra + Geometry) → [Algebra/Geometry] → topic → tests
+var BYT = { ALGEBRA: 1, GEOMETRY: 1, ALG11: 1, GEO11: 1 };
+var SECO = ['9th Grade DIM', '11th Grade DIM', 'SAT'], SECC = { '9th Grade DIM': 'c1', '11th Grade DIM': 'c2', 'SAT': 'c3' }, SECI = { '9th Grade DIM': 'dim9', '11th Grade DIM': 'hero', 'SAT': 'sat' };
+var ICO = { BYT: '📚', ALGEBRA: '➗', GEOMETRY: '📐', ALG11: '➗', GEO11: '📐', PP: '📝', PP11: '📝', PPT: '🧩', PPT11: '🧩', OTK: '🎯', OTK11: '🎯', OTKT: '🗂️', OTKT11: '🗂️',
+  'SAT-ALG': '➗', 'SAT-ADV': '📈', 'SAT-PSD': '📊', 'SAT-GEO': '📐', 'SAT-PP': '📝' };
+var STK = { BYT: 'books', ALGEBRA: 'calc', ALG11: 'calc', GEOMETRY: 'dim9', GEO11: 'dim9', PP: 'hero', PP11: 'hero', PPT: 'dim11', PPT11: 'dim11', OTK: 'contact', OTK11: 'contact', OTKT: 'sat', OTKT11: 'sat',
+  'SAT-ALG': 'calc', 'SAT-ADV': 'dim11', 'SAT-PSD': 'books', 'SAT-GEO': 'dim9', 'SAT-PP': 'hero' };
+function vg(g) { return BYT[g] ? 'BYT' : g; }
+function gord(g) { return g == 'BYT' ? '1' : (GRP[g] || g); }
+function keyFns() { var k = [function (r) { return r[0]; }, function (r) { return vg(r[2]); }]; if (path[1] == 'BYT') k.push(function (r) { return r[2]; }); k.push(function (r) { return r[3]; }); return k; }
+function lab(i, k) { if (i == 0) return secName(k); if (k == 'BYT') return t().byt; if (i <= 2 && GRP[k]) return gname(k).replace(/^By Topics · /, ''); return k; }
+function hero() {
+  var td = new Date(); td.setHours(0, 0, 0, 0);
+  var nT = RES ? RES.filter(function (r) { return r[0] >= +td; }).length : '…', nN = RES ? RES.filter(function (r) { return r[0] > seen; }).length : '…';
+  return '<div class="hero"><div class="ht"><div class="h1">' + t().hi + '</div><div class="h2">' + t().sub + '</div>' +
+    '<div class="chips"><span>📚 ' + ROWS.length + ' ' + t().tTests + '</span><span>✅ ' + t().today + ' ' + nT + ' ' + t().resW + '</span><span class="nw">🔔 ' + nN + ' ' + t().newR + '</span></div></div>' +
+    '<img src="st/dim11.png" alt=""></div>';
+}
 function cmpId(a, b) { var x = a[1].split('-'), y = b[1].split('-'); for (var i = 0; i < Math.max(x.length, y.length); i++) { var u = x[i] || '', v = y[i] || ''; if (u == v) continue; if (u !== '' && v !== '' && !isNaN(+u) && !isNaN(+v)) return +u - +v; return u < v ? -1 : 1; } return 0; }
 var SHOWN = [];
 function tests() {
@@ -74,16 +92,22 @@ function tests() {
     SHOWN = ROWS.filter(function (r) { return (r[1] + ' ' + r[3] + ' ' + r[4] + ' ' + gname(r[2])).toLowerCase().indexOf(ql) >= 0; }).slice(0, 80);
     h += SHOWN.map(card).join('') || '<p class="msg">' + t().none + '</p>';
   } else {
-    var lv = path.length;
-    h += '<div class="crumb"><a href="#" data-p="0">' + t().all + '</a>' + path.map(function (p, i) { return ' › <a href="#" data-p="' + (i + 1) + '">' + esc(i == 0 ? secName(p) : i == 1 ? gname(p) : p) + '</a>'; }).join('') + '</div>';
-    var rows = ROWS.filter(function (r) { return (lv < 1 || r[0] == path[0]) && (lv < 2 || r[2] == path[1]) && (lv < 3 || r[3] == path[2]); });
-    if (lv == 3) { SHOWN = rows.sort(cmpId); h += SHOWN.map(card).join(''); }
+    var lv = path.length, kf = keyFns(), rows = ROWS.filter(function (r) { for (var i = 0; i < lv; i++) if (kf[i](r) != path[i]) return false; return true; });
+    if (lv == 0) h = hero() + h;
+    if (lv) h += '<div class="crumb"><a href="#" data-p="0">' + t().all + '</a>' + path.map(function (p, i) { return ' › <a href="#" data-p="' + (i + 1) + '">' + esc(lab(i, p)) + '</a>'; }).join('') + '</div>';
+    if (lv == kf.length) { SHOWN = rows.sort(cmpId); h += SHOWN.map(card).join(''); }
     else {
-      var col = lv == 0 ? 0 : lv == 1 ? 2 : 3, cnt = {}, order = [];
-      rows.forEach(function (r) { var k = r[col]; if (!(k in cnt)) { cnt[k] = 0; order.push(k); } cnt[k]++; });
-      if (lv == 1) order.sort(function (a, b) { return (GRP[a] || a) < (GRP[b] || b) ? -1 : 1; });
-      if (lv == 2) { var first = {}; rows.forEach(function (r) { if (!(r[3] in first) || cmpId(r, first[r[3]]) < 0) first[r[3]] = r; }); order.sort(function (a, b) { return cmpId(first[a], first[b]); }); }
-      h += order.map(function (k) { return '<div class="it" data-k="' + esc(k) + '">' + esc(lv == 0 ? secName(k) : lv == 1 ? gname(k) : k) + ' <small>' + cnt[k] + ' ' + t().test + '</small></div>'; }).join('');
+      var cnt = {}, order = [], first = {};
+      rows.forEach(function (r) { var k = kf[lv](r); if (!(k in cnt)) { cnt[k] = 0; order.push(k); } cnt[k]++; if (!(k in first) || cmpId(r, first[k]) < 0) first[k] = r; });
+      if (lv == 0) order.sort(function (a, b) { return SECO.indexOf(a) - SECO.indexOf(b); });
+      else if (lv == 1 || (lv == 2 && path[1] == 'BYT')) order.sort(function (a, b) { return gord(a) < gord(b) ? -1 : 1; });
+      else order.sort(function (a, b) { return cmpId(first[a], first[b]); });
+      h += '<div class="' + (lv == 0 ? 'secs' : lv == 1 || (lv == 2 && path[1] == 'BYT') ? 'grps' : 'tops') + '">' + order.map(function (k, i) {
+        var c = lv == 0 ? (SECC[k] || 'c1') : ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'][i % 6];
+        if (lv == 0) return '<div class="it sec ' + c + '" data-k="' + esc(k) + '" style="animation-delay:' + i * 70 + 'ms"><div><b>' + esc(secName(k)) + '</b><small>' + cnt[k] + ' ' + t().test + '</small></div><img src="st/' + (SECI[k] || 'hero') + '.png" alt=""></div>';
+        if (lv == 1 || (lv == 2 && path[1] == 'BYT')) return '<div class="it grp ' + c + '" data-k="' + esc(k) + '" style="animation-delay:' + i * 50 + 'ms"><img src="st/' + (STK[k] || 'hero') + '.png" alt=""><b>' + esc(lab(lv, k)) + '</b><small>' + cnt[k] + ' ' + t().test + '</small></div>';
+        return '<div class="it tp" data-k="' + esc(k) + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms"><span class="dot ' + c + '"></span>' + esc(k) + ' <small>' + cnt[k] + '</small></div>';
+      }).join('') + '</div>';
     }
   }
   $('m').innerHTML = h; header();
@@ -205,19 +229,20 @@ function folders(h, fl) {
     var x = g[k]; x.n++; if (r[6]) { x.sum += r[5] / r[6] * 100; x.cnt++; } if (r[0] > seenAt) x.nw++; });
   order = order.filter(function (k) { return !fl || g[k].name.toLowerCase().indexOf(fl) >= 0; });
   h += order.map(function (k) { var x = g[k];
-    return '<div class="it" data-s="' + esc(k) + '"><span>📁 ' + esc(x.name) + (x.nw ? '<span class="new">' + x.nw + ' ' + t().isnew + '</span>' : '') +
-      '<br><small>' + x.n + ' ' + t().res1 + ' · ' + t().avg + ' ' + (x.cnt ? Math.round(x.sum / x.cnt) : 0) + '% · ' + t().last + ' ' + fmtT(x.last) + '</small></span></div>'; }).join('') || '<p class="msg">' + t().noRes + '</p>';
+    var ini = x.name.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(), ci = 0; for (var z = 0; z < k.length; z++) ci = (ci + k.charCodeAt(z)) % 6;
+    return '<div class="it stu" data-s="' + esc(k) + '"><span class="av c' + (ci + 1) + '">' + esc(ini) + '</span><span class="sn">' + esc(x.name) + (x.nw ? '<span class="new">' + x.nw + ' ' + t().isnew + '</span>' : '') +
+      '<br><small>' + x.n + ' ' + t().res1 + ' · ' + t().avg + ' ' + (x.cnt ? Math.round(x.sum / x.cnt) : 0) + '% · ' + t().last + ' ' + fmtT(x.last) + '</small></span></div>'; }).join('') || '<div class="empty"><img src="st/books.png" alt=""><p>' + t().noRes + '</p></div>';
   $('m').innerHTML = h;
   var ri = $('rf'); ri.oninput = function () { window._rf = ri.value; var p = ri.selectionStart; results(); var n = $('rf'); n.focus(); n.setSelectionRange(p, p); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-s]'), function (e) { e.onclick = function () { stu = e.getAttribute('data-s'); window._rf = ''; results(); window.scrollTo(0, 0); }; });
   if (RES.length) { seen = Math.max(seen, RES[0][0]); try { localStorage.setItem('dm_seen', seen); } catch (e) {} }
 }
 function fetchRes() {
-  return retry('tres', [KEY, 1000]).then(function (r) { RES = r; if (tab == 2) results(); else if (tv) tests(); }).catch(function (e) { $('m').innerHTML = '<p class="msg">' + t().err + esc(e.message) + '</p>'; });
+  return retry('tres', [KEY, 1000]).then(function (r) { RES = r; if (tab == 2) results(); else if (tv || (!path.length && document.activeElement !== $('q'))) tests(); }).catch(function (e) { $('m').innerHTML = '<p class="msg">' + t().err + esc(e.message) + '</p>'; });
 }
 $('tb1').onclick = function () { tab = 1; tv = null; show(); };
-$('tb2').onclick = function () { tab = 2; RES = null; stu = null; window._rf = ''; seenAt = seen; show(); };
-setInterval(function () { if (tab == 2 && KEY && !document.hidden) fetchRes(); }, 60000);
+$('tb2').onclick = function () { tab = 2; stu = null; window._rf = ''; seenAt = seen; show(); if (RES) fetchRes(); };
+setInterval(function () { if (KEY && ROWS && !document.hidden) fetchRes(); }, 60000);
 try { seen = seenAt = +localStorage.getItem('dm_seen') || 0; KEY = localStorage.getItem('dm_tkey') || ''; L = localStorage.getItem('dm_tlang') || 'az'; if (!TX[L]) L = 'az'; } catch (e) {}
 document.documentElement.lang = L;
 if (KEY) load(); else login();

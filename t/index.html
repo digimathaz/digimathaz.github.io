@@ -49,6 +49,39 @@ main h3{font-size:15px;color:#13277A;margin:16px 0 8px}
 .login{max-width:360px;margin:60px auto;text-align:center}.login input{width:100%;padding:12px;font-size:17px;border:1px solid #c9d3ea;border-radius:10px;text-align:center;letter-spacing:2px}
 .login button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#FF9900;color:#fff;font-size:16px;font-weight:bold}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#13277A;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;display:none}
+
+/* ---- colourful theme: white cards, colour comes from the stickers ---- */
+body{background:#f4f6fb}
+.top{background:#13277A}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.it,.t,.r,.hero,.bar,.sum{animation:pop .35s ease both}
+.it:active,.b:active,.hero:active{transform:scale(.97)}
+.card0{background:#fff;border:0;box-shadow:0 3px 12px rgba(19,39,122,.10)}
+.hero{display:flex;align-items:center;gap:6px;background:#fff;border-radius:18px;padding:14px 10px 14px 16px;margin-bottom:12px;color:#13277A;box-shadow:0 3px 12px rgba(19,39,122,.10);border-bottom:4px solid #FF9900;overflow:hidden}
+.hero .ht{flex:1;min-width:0}.hero .h1{font-size:20px;font-weight:bold}.hero .h2{font-size:13px;margin:3px 0 10px;color:#667}
+.hero img{width:105px;flex:none;animation:bob 3s ease-in-out infinite}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips span{background:#eef2fa;color:#13277A;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:bold}.chips .nw{background:#FF9900;color:#fff}
+.secs .sec{position:relative;min-height:104px;border:0;border-radius:18px;padding:16px;background:#fff;color:#13277A;overflow:hidden;box-shadow:0 3px 12px rgba(19,39,122,.10)}
+.secs .sec:after{display:none}.secs .sec b{display:block;font-size:20px}.secs .sec small{color:#778;font-size:13px}
+.secs .sec img{position:absolute;right:12px;bottom:12px;width:44%;height:80px;object-fit:contain;object-position:center;animation:bob 3.4s ease-in-out infinite}
+.secs .sec img.fb{bottom:0;height:88px;object-position:center bottom;animation:none}
+.secs .sec>div{position:relative;z-index:1;max-width:56%}
+.sec.c1{border-left:6px solid #13277A}.sec.c2{border-left:6px solid #FF9900}.sec.c3{border-left:6px solid #1C4587}
+.grps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grps .grp{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:150px;border:0;border-radius:16px;padding:12px 10px;background:#fff;color:#13277A;margin:0;box-shadow:0 3px 12px rgba(19,39,122,.10);border-bottom:4px solid #13277A}
+.grps .grp:nth-child(even){border-bottom-color:#FF9900}
+.grps .grp:after{display:none}.grp img{height:74px;max-width:100%;object-fit:contain;margin-bottom:6px;animation:bob 3.6s ease-in-out infinite}
+.grp b{display:block;font-size:15px;line-height:1.2}.grp small{color:#778;margin-top:2px}
+.tops .tp{justify-content:flex-start;gap:10px;border:0;box-shadow:0 2px 8px rgba(19,39,122,.08)}.tops .tp small{margin-left:auto;background:#eef2fa;border-radius:12px;padding:2px 8px;color:#1C4587;font-weight:bold}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.c1,.dot.c3,.dot.c5{background:#1C4587}.dot.c2,.dot.c4,.dot.c6{background:#FF9900}
+.t{border:0;box-shadow:0 2px 10px rgba(19,39,122,.08);border-left:5px solid #FF9900}
+.stu{justify-content:flex-start;gap:12px;border:0;box-shadow:0 2px 8px rgba(19,39,122,.08)}.stu .sn{flex:1}
+.av{width:42px;height:42px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.av.c1,.av.c3,.av.c5{background:#1C4587}.av.c2,.av.c4,.av.c6{background:#FF9900}
+.r{box-shadow:0 2px 8px rgba(19,39,122,.08)}
+.empty{text-align:center;color:#667;padding:20px 0}.empty img{width:200px;animation:bob 3s ease-in-out infinite}
+.login img{width:160px;animation:bob 3s ease-in-out infinite}
 </style></head><body>
 <div class="top"><div class="hd"><button id="back" style="visibility:hidden" aria-label="Back">&#8592;</button><h1>DIGI<b>MATH</b> · Teacher</h1><div id="lang"></div></div><div class="tabs" id="tabs" style="display:none"><button id="tb1" class="on">Testlər və parollar</button><button id="tb2">Nəticələr</button></div></div>
 <main id="m"><p class="msg">Yüklənir…</p></main>
