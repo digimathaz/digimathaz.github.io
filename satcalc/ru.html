@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#1C1C1C;background:#fff}
+.w{max-width:620px;margin:0 auto;padding:16px}
+h2{margin:0 0 4px;color:#13277A;text-align:center;font-size:24px}
+.sub{color:#FF9900;text-align:center;font-weight:bold;margin:0 0 16px;font-size:15px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #d6dff0;border-radius:8px;margin-bottom:10px}
+.row b{display:block;color:#13277A;font-size:15px}
+.row small{color:#666;font-size:13px}
+.num{display:flex;align-items:center;gap:6px;flex:none}
+.num button{width:38px;height:38px;border:2px solid #1C4587;background:#fff;color:#1C4587;border-radius:4px;font-size:20px;font-weight:bold;cursor:pointer;line-height:1}
+.num button:active{background:#1C4587;color:#fff}
+.num input{width:64px;height:38px;text-align:center;font-size:18px;font-weight:bold;border:1px solid #9fb3d9;border-radius:4px;color:#13277A}
+.res{margin-top:16px;border-radius:10px;background:#13277A;color:#fff;text-align:center;padding:18px}
+.res .big{font-size:44px;font-weight:bold;color:#FF9900;line-height:1.1}
+.res .lbl{font-size:14px;opacity:.9}
+.bar{position:relative;height:10px;background:rgba(255,255,255,.2);border-radius:5px;margin:12px 0 6px;overflow:hidden}
+.bar i{position:absolute;top:0;height:100%;background:#FF9900;border-radius:5px;transition:all .25s}
+.sc{display:flex;justify-content:space-between;font-size:11px;opacity:.7}
+.f{font-size:13px;color:#555;text-align:center;margin-top:12px;line-height:1.5}
+.reset{display:block;margin:12px auto 0;background:none;border:none;color:#1C4587;text-decoration:underline;cursor:pointer;font-size:14px}
+</style></head><body>
+<div class="w">
+<h2 id="t"></h2><p class="sub" id="s"></p>
+<div id="rows"></div>
+<div class="res"><div class="lbl" id="rl"></div><div class="big" id="score">200</div><div class="bar"><i id="bar"></i></div><div class="sc"><span>200</span><span>800</span></div><div class="lbl" id="raw"></div></div>
+<p class="f" id="formula"></p>
+<button class="reset" id="reset"></button>
+</div>
+<script>
+var LANG='ru';
+var T={
+az:{t:'SAT Math bal hesablama',s:'Digital SAT – Riyaziyyat bölməsi (200–800)',m1:'Module 1',m2:'Module 2',of:'Düzgün cavabların sayı (maks. 22)',
+ rl:'Sizin Math balınız',raw:'Düzgün cavablar: {r} / 44',reset:'Sıfırla',
+ f:'Xam bal = Module 1 + Module 2 düzgün cavablarının cəmi. Səhv cavab bal aparmır. Bal College Board-un rəsmi sınaq testlərinin cədvəlinə əsasən hesablanır; real imtahanda nəticə sualların çətinliyindən asılı olaraq bir qədər fərqli ola bilər.'},
+en:{t:'SAT Math Score Calculator',s:'Digital SAT – Math section (200–800)',m1:'Module 1',m2:'Module 2',of:'Number of correct answers (max. 22)',
+ rl:'Your Math score',raw:'Correct answers: {r} / 44',reset:'Reset',
+ f:'Raw score = correct answers in Module 1 + Module 2. Wrong answers are not penalised. The score is calculated from the College Board’s official practice test tables; on the real test it may differ slightly depending on question difficulty.'},
+ru:{t:'Калькулятор баллов SAT Math',s:'Digital SAT – раздел Математика (200–800)',m1:'Модуль 1',m2:'Модуль 2',of:'Количество правильных ответов (макс. 22)',
+ rl:'Ваш балл по Math',raw:'Правильные ответы: {r} / 44',reset:'Сбросить',
+ f:'Сырой балл = правильные ответы в Модуле 1 + Модуле 2. За неправильные ответы баллы не снимаются. Балл рассчитывается по официальным таблицам пробных тестов College Board; на реальном экзамене он может немного отличаться в зависимости от сложности вопросов.'}
+}[LANG];
+// College Board official practice test conversion (Math raw 0–54 → lower, upper), rescaled to the 44-question adaptive test
+var LO=[200,200,200,200,200,200,210,220,230,270,290,300,310,320,330,340,340,350,350,360,370,380,380,390,400,410,420,430,440,450,460,470,480,490,510,520,530,540,550,560,570,580,600,610,630,640,660,680,700,720,750,760,780,790,790];
+var HI=[200,200,200,210,220,240,260,270,290,330,330,340,350,360,370,380,380,390,390,400,410,420,420,430,440,450,460,470,480,510,520,530,540,550,570,580,590,600,610,620,630,640,660,670,690,700,720,740,760,780,790,800,800,800,800];
+function ip(a,x){var i=Math.floor(x),f=x-i;if(i>=a.length-1)return a[a.length-1];return a[i]+(a[i+1]-a[i])*f}
+function r10(v){return Math.round(v/10)*10}
+var V=[0,0];
+function $(i){return document.getElementById(i)}
+function draw(){
+  var r=V[0]+V[1],x=r*54/44,lo=r10(ip(LO,x)),hi=r10(ip(HI,x));if(r==44){lo=790;hi=800}if(hi<lo)hi=lo;
+  $('score').textContent=lo==hi?lo:lo+'–'+hi;
+  $('bar').style.left=((lo-200)/6)+'%';$('bar').style.width=Math.max(2,(hi-lo)/6)+'%';
+  $('raw').textContent=T.raw.replace('{r}',r);
+  for(var k=0;k<2;k++)$('in'+k).value=V[k];
+}
+function set(k,v){v=parseInt(v,10);if(isNaN(v))v=0;V[k]=Math.max(0,Math.min(22,v));draw()}
+$('t').textContent=T.t;$('s').textContent=T.s;$('rl').textContent=T.rl;$('formula').textContent=T.f;$('reset').textContent=T.reset;
+$('rows').innerHTML=[T.m1,T.m2].map(function(n,k){return '<div class="row"><div><b>'+n+'</b><small>'+T.of+'</small></div><div class="num"><button data-k="'+k+'" data-d="-1">−</button><input id="in'+k+'" type="number" inputmode="numeric" min="0" max="22" value="0"><button data-k="'+k+'" data-d="1">+</button></div></div>'}).join('');
+Array.prototype.forEach.call(document.querySelectorAll('.num button'),function(b){b.onclick=function(){var k=+b.getAttribute('data-k');set(k,V[k]+ +b.getAttribute('data-d'))}});
+for(var k=0;k<2;k++)(function(k){$('in'+k).oninput=function(){set(k,this.value)};$('in'+k).onfocus=function(){this.select()}})(k);
+$('reset').onclick=function(){V=[0,0];draw()};
+draw();
+</script>
+</body></html>
