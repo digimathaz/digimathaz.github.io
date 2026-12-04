@@ -1,13 +1,13 @@
 var API = 'https://script.google.com/macros/s/AKfycbxfvQyCjaIIEAXpivAZnE019Kzxjywi59ZlFEDXOQnfKQtic1r9AUwsoFYWYZ-FPaf_DQ/exec';
-var KEY = '', ROWS = null, RES = null, path = [], tab = 1, seen = 0, seenAt = 0, stu = null, L = 'az';
+var KEY = '', ROWS = null, RES = null, path = [], tab = 1, seen = 0, seenAt = 0, stu = null, tv = null, L = 'az';
 var TX = {
   az: { tests: 'Testlər və parollar', res: 'Nəticələr', key: 'Müəllim açarını daxil edin', enter: 'Daxil ol', wrong: 'Açar səhvdir.', err: 'Xəta: ', load: 'Yüklənir…', rload: 'Nəticələr yüklənir…',
     search: 'Axtar: mövzu, test, ID…', all: 'Hamısı', none: 'Tapılmadı', copy: 'Kopyala', open: 'Aç', copied: 'Kopyalandı', copyMan: 'Kopyalayın:', test: 'test',
-    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', delF: 'Qovluğu sil', delFQ: 'Bu şagirdin BÜTÜN nəticələri silinsin? (Sheet-dən də silinəcək)', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
+    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', stats: 'Nəticələr', tvStu: 'Şagirdlər', tvMiss: 'Ən çox səhv edilən suallar', q: 'Sual', of: 'şagird', att: 'cəhd', noMiss: 'Səhv yoxdur', merge: 'Birləşdir / adı düzəlt', mergeT: 'Hansı qovluqla birləşsin?', mergeH: 'Düzgün adı yazın və ya aşağıdan qovluq seçin', newName: 'Yeni ad', mergeQ: 'Birləşdirilsin?', mergeS: 'Sheet-də də ad dəyişəcək.', mergeY: 'Bəli, birləşdir', merged: 'Birləşdirildi', cancel: 'Ləğv et', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
     mLink: 'Link', mPw: 'Parol', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9-cu sinif', '11th Grade DIM': 'DİM 11-ci sinif', 'SAT': 'SAT' } },
   en: { tests: 'Tests & passwords', res: 'Results', key: 'Enter the teacher key', enter: 'Sign in', wrong: 'Wrong key.', err: 'Error: ', load: 'Loading…', rload: 'Loading results…',
     search: 'Search: topic, test, ID…', all: 'All', none: 'Nothing found', copy: 'Copy', open: 'Open', copied: 'Copied', copyMan: 'Copy this:', test: 'tests',
-    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', delF: 'Delete folder', delFQ: 'Delete ALL results of this student? (They will also be removed from the Sheet)', photo: 'photo', isnew: 'new', back: 'Back',
+    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', stats: 'Results', tvStu: 'Students', tvMiss: 'Most missed questions', q: 'Question', of: 'students', att: 'attempts', noMiss: 'No mistakes', merge: 'Merge / fix name', mergeT: 'Merge with which folder?', mergeH: 'Type the correct name or pick a folder below', newName: 'New name', mergeQ: 'Merge?', mergeS: 'The name will also change in the Sheet.', mergeY: 'Yes, merge', merged: 'Merged', cancel: 'Cancel', photo: 'photo', isnew: 'new', back: 'Back',
     mLink: 'Link', mPw: 'Password', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9th Grade', '11th Grade DIM': 'DİM 11th Grade', 'SAT': 'SAT' } }
 };
 var GRP = { ALGEBRA: '1 · By Topics · Algebra', GEOMETRY: '2 · By Topics · Geometry', PP: '3 · Past Papers', PPT: '4 · Past Papers by Topics', OTK: '5 · OTK Trial Exams', OTKT: '6 · OTK Sorted by Topic',
@@ -31,10 +31,10 @@ function header() {
   $('lang').innerHTML = ['az', 'en'].map(function (k) { return '<button data-l="' + k + '" class="' + (k == L ? 'on' : '') + '">' + k.toUpperCase() + '</button>'; }).join('');
   Array.prototype.forEach.call($('lang').querySelectorAll('button'), function (b) { b.onclick = function () { L = b.getAttribute('data-l'); try { localStorage.setItem('dm_tlang', L); } catch (e) {} document.documentElement.lang = L; if (ROWS) show(); else login(); }; });
   $('tb1').textContent = t().tests; $('tb2').textContent = t().res;
-  var canBack = (tab == 1 && ROWS && (path.length || (window._q || '').length >= 2)) || (tab == 2 && stu);
+  var canBack = (tab == 1 && ROWS && (tv || path.length || (window._q || '').length >= 2)) || (tab == 2 && stu);
   $('back').style.visibility = canBack ? 'visible' : 'hidden'; $('back').title = t().back;
 }
-$('back').onclick = function () { if (tab == 2) { stu = null; window._rf = ''; results(); window.scrollTo(0, 0); return; } if ((window._q || '').length >= 2) window._q = ''; else path.pop(); tests(); window.scrollTo(0, 0); };
+$('back').onclick = function () { if (tab == 1 && tv) { tv = null; tests(); window.scrollTo(0, 0); return; } if (tab == 2) { stu = null; window._rf = ''; results(); window.scrollTo(0, 0); return; } if ((window._q || '').length >= 2) window._q = ''; else path.pop(); tests(); window.scrollTo(0, 0); };
 
 function login(err) {
   $('tabs').style.display = 'none'; header();
@@ -60,11 +60,13 @@ function card(r, i) {
     '<span class="pw">' + esc(r[5]) + '</span><br>' +
     '<button class="b b1" data-cp="' + i + '">' + t().copy + '</button>' +
     '<a class="b b2" href="#" data-wa="' + i + '">WhatsApp</a>' +
-    '<a class="b b3" target="_blank" rel="noopener" href="' + esc(r[6]) + '">' + t().open + '</a></div>';
+    '<a class="b b3" target="_blank" rel="noopener" href="' + esc(r[6]) + '">' + t().open + '</a>' +
+    '<button class="b b4" data-tv="' + esc(r[1]) + '">📊 ' + t().stats + '</button></div>';
 }
 function cmpId(a, b) { var x = a[1].split('-'), y = b[1].split('-'); for (var i = 0; i < Math.max(x.length, y.length); i++) { var u = x[i] || '', v = y[i] || ''; if (u == v) continue; if (u !== '' && v !== '' && !isNaN(+u) && !isNaN(+v)) return +u - +v; return u < v ? -1 : 1; } return 0; }
 var SHOWN = [];
 function tests() {
+  if (tv) return testView(tv);
   var q = (window._q || ''), h = '<input class="s" id="q" placeholder="' + t().search + '" value="' + esc(q) + '">';
   SHOWN = [];
   if (q.length >= 2) {
@@ -89,6 +91,7 @@ function tests() {
   Array.prototype.forEach.call(document.querySelectorAll('.it'), function (e) { e.onclick = function () { path.push(e.getAttribute('data-k')); tests(); window.scrollTo(0, 0); }; });
   Array.prototype.forEach.call(document.querySelectorAll('.crumb a'), function (e) { e.onclick = function (ev) { ev.preventDefault(); path = path.slice(0, +e.getAttribute('data-p')); tests(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-cp]'), function (e) { e.onclick = function () { var m = message(SHOWN[+e.getAttribute('data-cp')]); (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(function () { toast(t().copied); }).catch(function () { prompt(t().copyMan, m); }); }; });
+  tvLinks();
   Array.prototype.forEach.call(document.querySelectorAll('[data-wa]'), function (e) { e.onclick = function (ev) { ev.preventDefault(); window.open('https://wa.me/?text=' + encodeURIComponent(message(SHOWN[+e.getAttribute('data-wa')])), '_blank'); }; });
 }
 
@@ -102,16 +105,18 @@ function results() {
   h += '<div class="crumb"><a href="#" id="allst">' + t().res + '</a> › ' + esc(stuName(stu)) + '</div>';
   var list = RES.filter(function (r) { return nk(r[4]) == stu && (!fl || (r[3] + ' ' + r[2] + ' ' + (top0()[r[2]] || '')).toLowerCase().indexOf(fl) >= 0); });
   var top = top0();
+  h += '<button class="b b3 mg" id="mg">🔗 ' + t().merge + '</button>';
   h += list.map(function (r, j) {
     var pc = r[6] ? Math.round(r[5] / r[6] * 100) : 0, cl = pc >= 80 ? 'g' : pc >= 50 ? 'y' : 'bad';
     var ph = String(r[9] || '').match(/https?:\/\/\S+/g) || [];
     return '<div class="r ' + cl + '"><span class="sc">' + esc(r[5]) + ' / ' + esc(r[6]) + '</span><div class="n">' + esc(r[4]) + (r[0] > seenAt ? '<span class="new">' + t().isnew + '</span>' : '') + '</div>' +
-      '<div class="d">' + esc(secName(r[1])) + ' · ' + esc(top[r[2]] || '') + ' · ' + esc(r[3]) + '</div>' +
+      '<div class="d">' + esc(secName(r[1])) + ' · <a href="#" data-tv="' + esc(r[2]) + '">' + esc(top[r[2]] || '') + ' · ' + esc(r[3]) + ' 📊</a></div>' +
       '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + esc(r[8]) : '') + '</div>' +
       (ph.length ? '<div class="d">📷 ' + ph.map(function (u, i) { return '<a target="_blank" rel="noopener" href="' + esc(u) + '">' + t().photo + ' ' + (i + 1) + '</a>'; }).join(' · ') + '</div>' : '') +
       '<button class="del" data-del="' + j + '">🗑 ' + t().del + '</button></div>';
   }).join('') || '<p class="msg">' + t().noRes + '</p>';
   $('m').innerHTML = h; $('allst').onclick = function (ev) { ev.preventDefault(); stu = null; window._rf = ''; results(); };
+  $('mg').onclick = mergeDlg; tvLinks();
   var ri = $('rf'); ri.oninput = function () { window._rf = ri.value; var p = ri.selectionStart; results(); var n = $('rf'); n.focus(); n.setSelectionRange(p, p); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function (e) { e.onclick = function () {
     var r = list[+e.getAttribute('data-del')];
@@ -125,14 +130,71 @@ function results() {
 }
 // one "folder" per student (same name = same folder; spaces and capital letters are ignored)
 // in-app confirmation window (two clear buttons, so a stray tap does not delete)
-function ask(info, ok) {
-  var d = document.createElement('div'); d.className = 'ov';
-  d.innerHTML = '<div class="dlg"><div class="q">' + t().delQ + '</div><div class="i">' + esc(info) + '</div><div class="w">' + t().delS + '</div>' +
-    '<div class="bt"><button class="no">' + t().no + '</button><button class="yes">' + t().yes + '</button></div></div>';
-  document.body.appendChild(d);
-  d.querySelector('.no').onclick = function () { d.remove(); };
-  d.onclick = function (ev) { if (ev.target === d) d.remove(); };
-  d.querySelector('.yes').onclick = function () { d.remove(); ok(); };
+function modal(html) {
+  var d = document.createElement('div'); d.className = 'ov'; d.innerHTML = '<div class="dlg">' + html + '</div>';
+  document.body.appendChild(d); d.onclick = function (ev) { if (ev.target === d) d.remove(); };
+  var no = d.querySelector('.no'); if (no) no.onclick = function () { d.remove(); };
+  return d;
+}
+function ask(info, ok, Q, S, Y, cls) {
+  var d = modal('<div class="q' + (cls || '') + '">' + (Q || t().delQ) + '</div><div class="i">' + esc(info) + '</div><div class="w">' + (S || t().delS) + '</div>' +
+    '<div class="bt"><button class="no">' + t().no + '</button><button class="yes' + (cls || '') + '">' + (Y || t().yes) + '</button></div>');
+  d.querySelector('.bt button:last-child').onclick = function () { d.remove(); ok(); };
+}
+// ---------- one test: all students' scores + most missed questions ----------
+function tvLinks() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tv]'), function (e) { e.onclick = function (ev) { ev.preventDefault(); tv = e.getAttribute('data-tv'); tab = 1; show(); window.scrollTo(0, 0); }; });
+}
+function testView(id) {
+  header();
+  var row = (ROWS || []).filter(function (r) { return r[1] == id; })[0];
+  var h = '<div class="crumb"><a href="#" id="tvb">' + t().tests + '</a> › ' + esc(id) + '</div>' +
+    '<div class="t"><div class="l">' + esc(row ? row[3] + ' · ' + row[4] : id) + '</div><div class="m">' + esc(row ? secName(row[0]) + ' · ' + gname(row[2]) + ' · ' : '') + esc(id) + '</div></div>';
+  if (!RES) { $('m').innerHTML = h + '<p class="msg">' + t().rload + '</p>'; $('tvb').onclick = function (ev) { ev.preventDefault(); tv = null; tests(); }; fetchRes(); return; }
+  var list = RES.filter(function (r) { return r[2] == id; });
+  if (!list.length) h += '<p class="msg">' + t().noRes + '</p>';
+  else {
+    var sum = 0, miss = {}, who = {};
+    list.forEach(function (r) { sum += r[6] ? r[5] / r[6] * 100 : 0; who[nk(r[4])] = 1;
+      (String(r[8] || '').match(/\d+/g) || []).forEach(function (q) { q = +q; miss[q] = (miss[q] || 0) + 1; }); });
+    var n = list.length, ns = Object.keys(who).length;
+    h += '<div class="sum"><b>' + ns + '</b> ' + t().of + ' · <b>' + n + '</b> ' + t().att + ' · ' + t().avg + ' <b>' + Math.round(sum / n) + '%</b></div>';
+    var qs = Object.keys(miss).map(Number).sort(function (a, b) { return miss[b] - miss[a] || a - b; });
+    h += '<h3>' + t().tvMiss + '</h3>' + (qs.length ? qs.map(function (q) { var p = Math.round(miss[q] / n * 100);
+      return '<div class="bar"><span class="bq">' + t().q + ' ' + q + '</span><span class="bb"><i style="width:' + p + '%"></i></span><span class="bn">' + miss[q] + ' / ' + n + '</span></div>'; }).join('') : '<p class="msg">' + t().noMiss + '</p>');
+    h += '<h3>' + t().tvStu + '</h3>' + list.slice().sort(function (a, b) { return (b[6] ? b[5] / b[6] : 0) - (a[6] ? a[5] / a[6] : 0) || b[0] - a[0]; }).map(function (r) {
+      var pc = r[6] ? Math.round(r[5] / r[6] * 100) : 0, cl = pc >= 80 ? 'g' : pc >= 50 ? 'y' : 'bad';
+      return '<div class="r ' + cl + '" data-st="' + esc(nk(r[4])) + '"><span class="sc">' + esc(r[5]) + ' / ' + esc(r[6]) + '</span><div class="n">' + esc(r[4]) + '</div>' +
+        '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + esc(r[8]) : '') + '</div></div>'; }).join('');
+  }
+  $('m').innerHTML = h;
+  $('tvb').onclick = function (ev) { ev.preventDefault(); tv = null; tests(); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-st]'), function (e) { e.onclick = function () { tab = 2; stu = e.getAttribute('data-st'); window._rf = ''; show(); window.scrollTo(0, 0); }; });
+}
+// ---------- merge / rename a student folder (changes the Name column in the Sheet) ----------
+function mergeDlg() {
+  var from = stuName(stu), raw = {}; RES.forEach(function (r) { if (nk(r[4]) == stu) raw[r[4]] = 1; });
+  var others = {}, order = []; RES.forEach(function (r) { var k = nk(r[4]); if (k && k != stu && !(k in others)) { others[k] = stuName(k); order.push(k); } });
+  order.sort(function (a, b) { return others[a].localeCompare(others[b], 'az'); });
+  var d = modal('<div class="q2">' + t().mergeT + '</div><div class="i">📁 ' + esc(from) + '</div><div class="w">' + t().mergeH + '</div>' +
+    '<input class="s" id="mgq" value="' + esc(from) + '"><div class="ml" id="ml"></div><div class="bt"><button class="no">' + t().cancel + '</button></div>');
+  function pick(name) {
+    name = String(name).trim().replace(/\s+/g, ' '); if (!name) return; d.remove();
+    ask(from + '  →  ' + name, function () {
+      toast('…');
+      api('tren', [KEY, Object.keys(raw), name]).then(function () {
+        RES.forEach(function (r) { if (raw[r[4]]) r[4] = name; }); stu = nk(name); toast(t().merged); results();
+      }).catch(function (er) { alert(t().err + er.message); });
+    }, t().mergeQ, t().mergeS, t().mergeY, '2');
+  }
+  function draw() {
+    var v = $('mgq').value.trim(), vl = v.toLocaleLowerCase('az'), h = '';
+    if (v && nk(v) != stu && !(nk(v) in others)) h += '<button class="mi nw" data-n="' + esc(v) + '">✏️ ' + t().newName + ': <b>' + esc(v) + '</b></button>';
+    h += order.filter(function (k) { return !vl || k.indexOf(vl) >= 0 || v == from; }).slice(0, 40).map(function (k) { return '<button class="mi" data-n="' + esc(others[k]) + '">📁 ' + esc(others[k]) + '</button>'; }).join('');
+    $('ml').innerHTML = h;
+    Array.prototype.forEach.call(d.querySelectorAll('.mi'), function (b) { b.onclick = function () { pick(b.getAttribute('data-n')); }; });
+  }
+  $('mgq').oninput = draw; draw(); $('mgq').select();
 }
 function nk(n) { return String(n || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('az'); }
 function stuName(k) { for (var i = 0; i < RES.length; i++) if (nk(RES[i][4]) == k) return String(RES[i][4]).trim().replace(/\s+/g, ' '); return k; }
@@ -151,9 +213,9 @@ function folders(h, fl) {
   if (RES.length) { seen = Math.max(seen, RES[0][0]); try { localStorage.setItem('dm_seen', seen); } catch (e) {} }
 }
 function fetchRes() {
-  return retry('tres', [KEY, 1000]).then(function (r) { RES = r; if (tab == 2) results(); }).catch(function (e) { $('m').innerHTML = '<p class="msg">' + t().err + esc(e.message) + '</p>'; });
+  return retry('tres', [KEY, 1000]).then(function (r) { RES = r; if (tab == 2) results(); else if (tv) tests(); }).catch(function (e) { $('m').innerHTML = '<p class="msg">' + t().err + esc(e.message) + '</p>'; });
 }
-$('tb1').onclick = function () { tab = 1; show(); };
+$('tb1').onclick = function () { tab = 1; tv = null; show(); };
 $('tb2').onclick = function () { tab = 2; RES = null; stu = null; window._rf = ''; seenAt = seen; show(); };
 setInterval(function () { if (tab == 2 && KEY && !document.hidden) fetchRes(); }, 60000);
 try { seen = seenAt = +localStorage.getItem('dm_seen') || 0; KEY = localStorage.getItem('dm_tkey') || ''; L = localStorage.getItem('dm_tlang') || 'az'; if (!TX[L]) L = 'az'; } catch (e) {}
