@@ -69,14 +69,15 @@ function meBind(t){
     .then(function(r){return r.json()}).then(function(j){if(!j.ok||!j.data||j.data.err)throw 0;
       try{localStorage.setItem('dm_scode',j.data.code);localStorage.setItem('dm_sname',j.data.name)}catch(e){}if(window.dmSnd)dmSnd('hello');render()})
     .catch(function(){g.disabled=false;g.textContent=t.lgo;var e=document.getElementById('lerr');e.textContent=t.lerr;e.className='bad'})}}
-function loadBoard(t){var m=me();
-  fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'board',args:[m?m.name:'']})})
+var BSEC=[['9th Grade DIM','DİM 9'],['11th Grade DIM','DİM 11'],['SAT','SAT']];
+function loadBoard(t,sec){var m=me(),el0=document.getElementById('bd');if(sec&&el0)el0.innerHTML='<p class="sub">…</p>';
+  fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'board',args:[m?m.name:'',sec||'']})})
   .then(function(r){return r.json()}).then(function(j){var b=j.data,el=document.getElementById('bd');if(!el)return;
-    var md=['🥇','🥈','🥉'],h=(m&&b.me?'<div class="bme">'+t.bme+': <b>#'+b.me.pos+'</b> · '+b.me.x+' '+t.bpts+' · '+b.me.c+' '+t.btests+'</div>':(m?'':'<div class="bme">'+t.bin+'</div>'));
+    var md=['🥇','🥈','🥉'],tabs='<div class="btab">'+BSEC.map(function(x){return '<button data-bs="'+x[0]+'" class="'+(x[0]==b.sec?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>',h=(m&&b.me?'<div class="bme">'+t.bme+': <b>#'+b.me.pos+'</b> · '+b.me.x+' '+t.bpts+' · '+b.me.c+' '+t.btests+'</div>':(m?'':'<div class="bme">'+t.bin+'</div>'));
     h+=b.top.length?'<div class="bl">'+b.top.map(function(x,i){return '<div class="br'+(x[3]?' mine':'')+'"><span class="bp">'+(md[i]||'#'+(i+1))+'</span><span class="bn">'+x[0]+'</span><span class="bx"><b>'+x[1]+'</b> '+t.bpts+'<small>'+x[2]+' '+t.btests+'</small></span></div>'}).join('')+'</div>':'<p class="sub">'+t.bnone+'</p>';
-    var up=0;try{var lp=JSON.parse(localStorage.getItem('dm_lastpos')||'{}');if(m&&b.me){if(lp.s==b.since&&lp.c==m.code&&b.me.pos<lp.p)up=lp.p-b.me.pos;localStorage.setItem('dm_lastpos',JSON.stringify({s:b.since,c:m.code,p:b.me.pos}))}}catch(e){}
+    var up=0;try{var lp=JSON.parse(localStorage.getItem('dm_lastpos')||'{}');if(m&&b.me){if(lp.s==b.since&&lp.c==m.code&&lp.q==b.sec&&b.me.pos<lp.p)up=lp.p-b.me.pos;localStorage.setItem('dm_lastpos',JSON.stringify({s:b.since,c:m.code,q:b.sec,p:b.me.pos}))}}catch(e){}
     if(up)h='<div class="bup">⬆️ '+up+' '+(up==1?t.up1:t.upm)+'</div>'+h;
-    el.innerHTML=h;if(window.dmSnd&&b.me){if(b.me.pos<=3)dmSnd('win');else if(up)dmSnd('up')}}).catch(function(){var el=document.getElementById('bd');if(el)el.innerHTML='<p class="sub">⚠️</p>'})}
+    el.innerHTML=tabs+h;[].forEach.call(el.querySelectorAll('[data-bs]'),function(x){x.onclick=function(){loadBoard(t,x.getAttribute('data-bs'))}});if(window.dmSnd&&b.me){if(b.me.pos<=3)dmSnd('win');else if(up)dmSnd('up')}}).catch(function(){var el=document.getElementById('bd');if(el)el.innerHTML='<p class="sub">⚠️</p>'})}
 // ---------- My mistakes: practice only (stored on this phone, never sent as a result) ----------
 function apiCall(fn,args){return fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.data})}
 function fixes(){var m=me();try{return (JSON.parse(localStorage.getItem('dm_fix')||'{}'))[m?m.code:'']||{}}catch(e){return {}}}

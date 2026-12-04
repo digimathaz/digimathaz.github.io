@@ -80,3 +80,5 @@ details.inst{margin:16px 0 0}details.inst summary{cursor:pointer;font-weight:bol
 
 .me em{font-style:normal;color:#e8590c;font-weight:bold;font-size:13px;margin-left:4px}
 .bup{background:#e6f4ea;border:2px solid #2e7d32;color:#1b5e20;border-radius:12px;padding:10px;text-align:center;font-weight:bold;margin:0 0 10px}
+
+.btab{display:flex;gap:6px;margin:0 0 12px}.btab button{flex:1;border:2px solid #13277A;background:#fff;color:#13277A;border-radius:10px;padding:9px 4px;font-weight:bold;font-size:14px;cursor:pointer}.btab button.on{background:#13277A;color:#fff}
