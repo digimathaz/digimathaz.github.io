@@ -47,12 +47,13 @@ function render(){
   Array.prototype.forEach.call($('lang').querySelectorAll('button'),function(b){b.onclick=function(){L=b.getAttribute('data-l');try{localStorage.setItem('dm_lang',L)}catch(e){}render()}});
   $('back').style.visibility=r=='home'?'hidden':'visible';
   if(r=='dim9')h='<h1>'+t.dim9+'</h1><p class="sub">'+t.pw+'</p>'+lst([[t.byt,'BYT9'],[t.pp,'PP'],[t.ppt,'PPT'],[t.otk,'OTK'],[t.otkt,'OTKT']]);
-  else if(r=='sat')h='<h1>'+t.sat+'</h1><p class="sub">'+t.pw+'</p>'+lst([[t.alg,'SAT-ALG'],[t.sadv,'SAT-ADV'],[t.spsd,'SAT-PSD'],[t.sgeo,'SAT-GEO'],[t.spp,'SAT-PP']])+'<div class="list"><a href="#satcalc">'+t.scalc+'</a></div>';
+  else if(r=='sat')h='<h1>'+t.sat+'</h1><p class="sub">'+t.pw+'</p>'+lst([[t.alg,'SAT-ALG'],[t.sadv,'SAT-ADV'],[t.spsd,'SAT-PSD'],[t.sgeo,'SAT-GEO'],[t.spp,'SAT-PP']]);
   else if(r=='dim11')h='<h1>'+t.dim11+'</h1><p class="sub">'+t.pw+'</p>'+lst([[t.byt,'BYT11'],[t.pp,'PP11'],[t.ppt,'PPT11'],[t.otk,'OTK11'],[t.otkt,'OTKT11']]);
   else if(r=='books')h='<h1>'+t.books+'</h1><p class="sub">'+t.booksSub+'</p><div class="books">'+BOOKS.map(function(b){
     return '<div class="bk"><img src="img/'+b.img+'" alt=""><b>'+b.t[L]+'</b><p>'+b.d[L]+'</p><div class="os">'+t.onsale+'</div><a class="btn o" href="'+FORM+'" target="_blank" rel="noopener">'+t.order+'</a></div>'}).join('')+'</div>';
   else if(r=='satcalc')h='<iframe class="calc" src="satcalc/'+L+'.html" title="SAT calc"></iframe>';
-  else if(r=='calc')h='<iframe class="calc" src="calc.html?lang='+L+'" title="calc"></iframe>';
+  else if(r=='calc')h='<h1>'+t.calc+'</h1><div class="list"><a href="#dimcalc">DİM</a><a href="#satcalc">SAT Math</a></div>';
+  else if(r=='dimcalc')h='<iframe class="calc" src="calc.html?lang='+L+'" title="calc"></iframe>';
   else if(r=='contact')h='<h1>'+t.contact+'</h1><div class="list">'+
     '<a href="https://wa.me/994508332337" target="_blank" rel="noopener">WhatsApp · +994 50 833 23 37</a>'+
     '<a href="https://t.me/Digi_MATH" target="_blank" rel="noopener">Telegram · DigiMATH</a>'+
@@ -63,11 +64,11 @@ function render(){
     h='<div class="hero"><img src="st/hero.png" alt=""><div><h1>'+t.pick+'</h1><p>'+t.tag+'</p></div></div><div class="tiles">'+
      tile('dim9',t.dim9,t.tests,'#dim9')+tile('dim11',t.dim11,t.tests,'#dim11')+
      tile('sat',t.sat,t.tests,'#sat','o')+tile('books',t.books,t.onsale,'#books','o')+
-     tile('calc',t.calc,'DİM','#calc')+tile('contact',t.contact,'WhatsApp · Telegram','#contact')+'</div>'+
+     tile('calc',t.calc,'','#calc')+tile('contact',t.contact,'WhatsApp · Telegram','#contact')+'</div>'+
      (standalone()?'':'<details class="inst"><summary>📲 '+t.inst+'</summary><ol><li>'+t.ios+'</li><li>'+t.and+'</li></ol></details>');
   }
   $('m').innerHTML=h;window.scrollTo(0,0);
 }
-$('back').onclick=function(){location.hash='#home'};$('lg').onclick=function(){location.hash='#home'};
+$('back').onclick=function(){location.hash=/^#(dim|sat)calc$/.test(location.hash)?'#calc':'#home'};$('lg').onclick=function(){location.hash='#home'};
 window.addEventListener('hashchange',render);render();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
