@@ -3,11 +3,11 @@ var KEY = '', ROWS = null, RES = null, path = [], tab = 1, seen = 0, seenAt = 0,
 var TX = {
   az: { tests: 'Testlər və parollar', res: 'Nəticələr', key: 'Müəllim açarını daxil edin', enter: 'Daxil ol', wrong: 'Açar səhvdir.', err: 'Xəta: ', load: 'Yüklənir…', rload: 'Nəticələr yüklənir…',
     search: 'Axtar: mövzu, test, ID…', all: 'Hamısı', none: 'Tapılmadı', copy: 'Kopyala', open: 'Aç', copied: 'Kopyalandı', copyMan: 'Kopyalayın:', test: 'test',
-    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Bu nəticə silinsin? (Sheet-dən də silinəcək)', deleted: 'Silindi', delF: 'Qovluğu sil', delFQ: 'Bu şagirdin BÜTÜN nəticələri silinsin? (Sheet-dən də silinəcək)', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
+    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', delF: 'Qovluğu sil', delFQ: 'Bu şagirdin BÜTÜN nəticələri silinsin? (Sheet-dən də silinəcək)', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
     mLink: 'Link', mPw: 'Parol', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9-cu sinif', '11th Grade DIM': 'DİM 11-ci sinif', 'SAT': 'SAT' } },
   en: { tests: 'Tests & passwords', res: 'Results', key: 'Enter the teacher key', enter: 'Sign in', wrong: 'Wrong key.', err: 'Error: ', load: 'Loading…', rload: 'Loading results…',
     search: 'Search: topic, test, ID…', all: 'All', none: 'Nothing found', copy: 'Copy', open: 'Open', copied: 'Copied', copyMan: 'Copy this:', test: 'tests',
-    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete this result? (It will also be removed from the Sheet)', deleted: 'Deleted', delF: 'Delete folder', delFQ: 'Delete ALL results of this student? (They will also be removed from the Sheet)', photo: 'photo', isnew: 'new', back: 'Back',
+    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', delF: 'Delete folder', delFQ: 'Delete ALL results of this student? (They will also be removed from the Sheet)', photo: 'photo', isnew: 'new', back: 'Back',
     mLink: 'Link', mPw: 'Password', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9th Grade', '11th Grade DIM': 'DİM 11th Grade', 'SAT': 'SAT' } }
 };
 var GRP = { ALGEBRA: '1 · By Topics · Algebra', GEOMETRY: '2 · By Topics · Geometry', PP: '3 · Past Papers', PPT: '4 · Past Papers by Topics', OTK: '5 · OTK Trial Exams', OTKT: '6 · OTK Sorted by Topic',
@@ -111,27 +111,28 @@ function results() {
       (ph.length ? '<div class="d">📷 ' + ph.map(function (u, i) { return '<a target="_blank" rel="noopener" href="' + esc(u) + '">' + t().photo + ' ' + (i + 1) + '</a>'; }).join(' · ') + '</div>' : '') +
       '<button class="del" data-del="' + j + '">🗑 ' + t().del + '</button></div>';
   }).join('') || '<p class="msg">' + t().noRes + '</p>';
-  if (list.length && !fl) h += '<button class="del delf" id="delf">🗑 ' + t().delF + ' (' + list.length + ')</button>';
-  $('m').innerHTML = h; if ($('delf')) $('delf').onclick = function () { delFolder(list); }; $('allst').onclick = function (ev) { ev.preventDefault(); stu = null; window._rf = ''; results(); };
+  $('m').innerHTML = h; $('allst').onclick = function (ev) { ev.preventDefault(); stu = null; window._rf = ''; results(); };
   var ri = $('rf'); ri.oninput = function () { window._rf = ri.value; var p = ri.selectionStart; results(); var n = $('rf'); n.focus(); n.setSelectionRange(p, p); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function (e) { e.onclick = function () {
-    var r = list[+e.getAttribute('data-del')]; if (!confirm(t().delQ + '\n\n' + r[4] + ' · ' + r[3])) return;
+    var r = list[+e.getAttribute('data-del')];
+    ask(r[4] + ' · ' + r[3] + ' · ' + r[5] + ' / ' + r[6], function () {
     e.disabled = true; e.textContent = '…';
     api('tdel', [KEY, r[1], r[0], r[2], r[4]]).then(function () { RES = RES.filter(function (x) { return x !== r; }); toast(t().deleted); results(); })
       .catch(function (er) { e.disabled = false; e.textContent = '🗑 ' + t().del; alert(t().err + er.message); });
+    });
   }; });
   if (RES.length) { seen = Math.max(seen, RES[0][0]); try { localStorage.setItem('dm_seen', seen); } catch (e) {} }
 }
 // one "folder" per student (same name = same folder; spaces and capital letters are ignored)
-function delFolder(list) {
-  if (!confirm(t().delFQ + '\n\n' + stuName(stu) + ' · ' + list.length)) return;
-  var b = $('delf'), i = 0; b.disabled = true;
-  (function next() {
-    if (i >= list.length) { stu = null; toast(t().deleted); results(); return; }
-    var r = list[i]; b.textContent = '… ' + (i + 1) + ' / ' + list.length;
-    api('tdel', [KEY, r[1], r[0], r[2], r[4]]).then(function () { RES = RES.filter(function (x) { return x !== r; }); i++; next(); })
-      .catch(function (er) { alert(t().err + er.message); results(); });
-  })();
+// in-app confirmation window (two clear buttons, so a stray tap does not delete)
+function ask(info, ok) {
+  var d = document.createElement('div'); d.className = 'ov';
+  d.innerHTML = '<div class="dlg"><div class="q">' + t().delQ + '</div><div class="i">' + esc(info) + '</div><div class="w">' + t().delS + '</div>' +
+    '<div class="bt"><button class="no">' + t().no + '</button><button class="yes">' + t().yes + '</button></div></div>';
+  document.body.appendChild(d);
+  d.querySelector('.no').onclick = function () { d.remove(); };
+  d.onclick = function (ev) { if (ev.target === d) d.remove(); };
+  d.querySelector('.yes').onclick = function () { d.remove(); ok(); };
 }
 function nk(n) { return String(n || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('az'); }
 function stuName(k) { for (var i = 0; i < RES.length; i++) if (nk(RES[i][4]) == k) return String(RES[i][4]).trim().replace(/\s+/g, ' '); return k; }
