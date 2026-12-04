@@ -51,3 +51,9 @@ details.inst{margin:16px 0 0}details.inst summary{cursor:pointer;font-weight:bol
 .cdt{font-weight:bold;font-size:17px;margin-bottom:8px}.cdt span{font-weight:normal;font-size:14px}
 .cdg{display:flex;gap:8px;justify-content:center}.cdg div{flex:1;max-width:80px;background:#fff;border-radius:12px;padding:8px 0}
 .cdg b{display:block;font-size:26px;line-height:1.1;color:#13277A;font-variant-numeric:tabular-nums}.cdg small{font-size:12px;color:#667}
+
+.me{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dde4f2;border-radius:14px;padding:10px 12px;margin:0 0 14px;color:#13277A;box-shadow:0 2px 8px rgba(19,39,122,.08)}
+.me span{flex:1}.me small{color:#b35c00;font:bold 13px monospace;background:#fff4e0;border-radius:6px;padding:2px 6px}
+.me button{border:1px solid #1C4587;background:#fff;color:#1C4587;border-radius:8px;padding:6px 10px;font-weight:bold;cursor:pointer}
+.me.in{display:block}.me.in b{display:block;margin-bottom:8px}.lr{display:flex;gap:8px}.lr input{flex:1;min-width:0;padding:10px;border:1px solid #c9d3ea;border-radius:10px;font:bold 16px monospace;text-transform:uppercase;letter-spacing:1px}
+.lr button{border:0;background:#FF9900;color:#fff;font-size:15px}.me.in small{display:block;margin-top:6px;color:#778;font:12px Arial,sans-serif;background:none;padding:0}.me.in small.bad{color:#c62828}

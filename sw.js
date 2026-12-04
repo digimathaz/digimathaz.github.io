@@ -1,4 +1,4 @@
-var C='dm-v13',SHELL=['./','index.html','app.css','app.js','play.html','calc.html','manifest.webmanifest','img/logo-h.png','img/icon-192.png','img/icon-512.png','img/apple-touch-icon.png','img/book-course.jpg','img/book-pp.jpg','img/book-otk.jpg','img/book-sat.jpg','img/book11-course.jpg','img/book11-pp.jpg','img/book11-otk.jpg'];
+var C='dm-v14',SHELL=['./','index.html','app.css','app.js','play.html','calc.html','manifest.webmanifest','img/logo-h.png','img/icon-192.png','img/icon-512.png','img/apple-touch-icon.png','img/book-course.jpg','img/book-pp.jpg','img/book-otk.jpg','img/book-sat.jpg','img/book11-course.jpg','img/book11-pp.jpg','img/book11-otk.jpg'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!=C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){
