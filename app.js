@@ -1,21 +1,21 @@
 var FORM='https://docs.google.com/forms/d/e/1FAIpQLSe4tGLHq6RBabler1M50Ppu2AMBuawMaqRjcaF_1Pophlc5PQ/viewform';
 var T={
 en:{tag:'Where math meets the digital age',dim9:'DİM 9th Grade',dim11:'DİM 11th Grade',sat:'SAT Math',books:'Books',calc:'Score Calculator',scalc:'SAT Math Score Calculator',contact:'Contact',
- tests:'Tests',soon:'Coming soon.',bt:'This week\'s leaderboard',bs:'Points = correct answers this week. Resets every Monday.',bme:'Your place',bpts:'pts',btests:'tests',bin:'Sign in with your code to see your place.',bnone:'No results this week yet. Be the first!',li:'Sign in with your personal code',lph:'e.g. AYS-4821',lgo:'Sign in',lerr:'Code not found. Check it with your teacher.',lhi:'Hi',lout:'Sign out',lnote:'Your teacher gives you the code.',pick:'Choose a section',pw:'The password for each test is given by your teacher.',
+ tests:'Tests',soon:'Coming soon.',stk:'days in a row',upm:'places up this week!',up1:'place up this week!',cmb:'in a row! 💪',mt:'My mistakes',ms:'Questions you got wrong in tests. Solve them again – this is only for your practice: it does not change your results or the leaderboard.',mq:'questions',mdone:'All fixed! 🎉',mnone:'No mistakes to practise. Great job!',mchk:'Check',mok:'Correct! ✔',mno:'Not yet – try again',msol:'Show solution',mnext:'Next',mans:'Correct answer',mw:'Written task – solve it in your notebook, then compare with the solution.',mof:'of',bt:'This week\'s leaderboard',bs:'Points = correct answers this week. Resets every Monday.',bme:'Your place',bpts:'pts',btests:'tests',bin:'Sign in with your code to see your place.',bnone:'No results this week yet. Be the first!',li:'Sign in with your personal code',lph:'e.g. AYS-4821',lgo:'Sign in',lerr:'Code not found. Check it with your teacher.',lhi:'Hi',lout:'Sign out',lnote:'Your teacher gives you the code.',pick:'Choose a section',pw:'The password for each test is given by your teacher.',
  alg:'Algebra',geo:'Geometry',byt:'By Topics',pp:'Past Papers',ppt:'Past Papers by Topics',otk:'OTK Trial Exams',otkt:'OTK Trial Exams Sorted by Topic',
  sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Geometry & Trigonometry',spp:'Past Papers (real exam mode)',
  onsale:'On sale',order:'Order now',booksSub:'All our books are on sale. Press "Order now" under a book.',
  inst:'Install the DIGIMATH app',ios:'iPhone: open this page in Safari, press the Share button (square with an arrow) and choose "Add to Home Screen".',
  and:'Android: open the Chrome menu (three dots) and choose "Install app" or "Add to Home screen".',site:'Website'},
 az:{tag:'Riyaziyyat rəqəmsal dövrdə',dim9:'DİM 9-cu sinif',dim11:'DİM 11-ci sinif',sat:'SAT Riyaziyyat',books:'Kitablar',calc:'Bal hesablama',scalc:'SAT Math bal hesablama',contact:'Əlaqə',
- tests:'Testlər',soon:'Tezliklə.',bt:'Həftənin reytinqi',bs:'Xal = bu həftə düzgün cavabların sayı. Hər bazar ertəsi sıfırlanır.',bme:'Sənin yerin',bpts:'xal',btests:'test',bin:'Öz yerini görmək üçün kodunla daxil ol.',bnone:'Bu həftə hələ nəticə yoxdur. Birinci sən ol!',li:'Şəxsi kodunla daxil ol',lph:'məs. AYS-4821',lgo:'Daxil ol',lerr:'Kod tapılmadı. Müəllimindən yoxla.',lhi:'Salam',lout:'Çıxış',lnote:'Kodu müəllimin verir.',pick:'Bölməni seçin',pw:'Hər testin parolunu müəlliminiz verir.',
+ tests:'Testlər',soon:'Tezliklə.',stk:'gün ardıcıl',upm:'pillə qalxdın!',up1:'pillə qalxdın!',cmb:'ardıcıl! 💪',mt:'Səhvlərim',ms:'Testlərdə səhv etdiyin suallar. Onları yenidən həll et – bu yalnız sənin məşqin üçündür: nəticələrinə və reytinqə təsir etmir.',mq:'sual',mdone:'Hamısı düzəldi! 🎉',mnone:'Məşq ediləcək səhv yoxdur. Əla!',mchk:'Yoxla',mok:'Düzdür! ✔',mno:'Hələ yox – yenə cəhd et',msol:'Həlli göstər',mnext:'Növbəti',mans:'Düzgün cavab',mw:'Yazılı tapşırıq – dəftərdə həll et, sonra həll ilə müqayisə et.',mof:'/',bt:'Həftənin reytinqi',bs:'Xal = bu həftə düzgün cavabların sayı. Hər bazar ertəsi sıfırlanır.',bme:'Sənin yerin',bpts:'xal',btests:'test',bin:'Öz yerini görmək üçün kodunla daxil ol.',bnone:'Bu həftə hələ nəticə yoxdur. Birinci sən ol!',li:'Şəxsi kodunla daxil ol',lph:'məs. AYS-4821',lgo:'Daxil ol',lerr:'Kod tapılmadı. Müəllimindən yoxla.',lhi:'Salam',lout:'Çıxış',lnote:'Kodu müəllimin verir.',pick:'Bölməni seçin',pw:'Hər testin parolunu müəlliminiz verir.',
  alg:'Cəbr',geo:'Həndəsə',byt:'Mövzular üzrə',pp:'Buraxılış imtahanları',ppt:'Buraxılış imtahanları – mövzular üzrə',otk:'OTK sınaq imtahanları',otkt:'OTK sınaqları – mövzular üzrə',
  sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Həndəsə və triqonometriya',spp:'Past Papers (real imtahan rejimi)',
  onsale:'Satışdadır',order:'Sifariş et',booksSub:'Bütün kitablarımız satışdadır. Kitabın altındakı "Sifariş et" düyməsinə basın.',
  inst:'DIGIMATH proqramını telefona yükləyin',ios:'iPhone: bu səhifəni Safari-də açın, Paylaş düyməsinə (oxlu kvadrat) basın və "Ana ekrana əlavə et" (Add to Home Screen) seçin.',
  and:'Android: Chrome menyusunu (üç nöqtə) açın və "Tətbiqi quraşdır" və ya "Ana ekrana əlavə et" seçin.',site:'Sayt'},
 ru:{tag:'Математика в цифровую эпоху',dim9:'DİM 9 класс',dim11:'DİM 11 класс',sat:'SAT Математика',books:'Книги',calc:'Калькулятор баллов',scalc:'Калькулятор баллов SAT Math',contact:'Контакты',
- tests:'Тесты',soon:'Скоро.',bt:'Рейтинг недели',bs:'Баллы = правильные ответы за неделю. Обнуляется каждый понедельник.',bme:'Твоё место',bpts:'балл.',btests:'тест.',bin:'Войди с кодом, чтобы увидеть своё место.',bnone:'На этой неделе ещё нет результатов. Будь первым!',li:'Войди с личным кодом',lph:'напр. AYS-4821',lgo:'Войти',lerr:'Код не найден. Уточни у учителя.',lhi:'Привет',lout:'Выйти',lnote:'Код даёт учитель.',pick:'Выберите раздел',pw:'Пароль к каждому тесту даёт ваш преподаватель.',
+ tests:'Тесты',soon:'Скоро.',stk:'дн. подряд',upm:'мест(а) выше!',up1:'место выше!',cmb:'подряд! 💪',mt:'Мои ошибки',ms:'Вопросы, в которых ты ошибся. Реши их снова – это только для твоей тренировки: на результаты и рейтинг не влияет.',mq:'вопр.',mdone:'Всё исправлено! 🎉',mnone:'Нет ошибок для тренировки. Отлично!',mchk:'Проверить',mok:'Верно! ✔',mno:'Пока нет – попробуй ещё',msol:'Показать решение',mnext:'Дальше',mans:'Правильный ответ',mw:'Письменное задание – реши в тетради и сравни с решением.',mof:'/',bt:'Рейтинг недели',bs:'Баллы = правильные ответы за неделю. Обнуляется каждый понедельник.',bme:'Твоё место',bpts:'балл.',btests:'тест.',bin:'Войди с кодом, чтобы увидеть своё место.',bnone:'На этой неделе ещё нет результатов. Будь первым!',li:'Войди с личным кодом',lph:'напр. AYS-4821',lgo:'Войти',lerr:'Код не найден. Уточни у учителя.',lhi:'Привет',lout:'Выйти',lnote:'Код даёт учитель.',pick:'Выберите раздел',pw:'Пароль к каждому тесту даёт ваш преподаватель.',
  alg:'Алгебра',geo:'Геометрия',byt:'По темам',pp:'Выпускные экзамены',ppt:'Выпускные экзамены по темам',otk:'Пробные экзамены OTK',otkt:'Пробные экзамены OTK по темам',
  sadv:'Advanced Math',spsd:'Problem Solving & Data',sgeo:'Геометрия и тригонометрия',spp:'Past Papers (режим реального экзамена)',
  onsale:'В продаже',order:'Заказать',booksSub:'Все наши книги в продаже. Нажмите «Заказать» под книгой.',
@@ -59,7 +59,7 @@ function cdTick(){var el=document.getElementById('cd_d');if(!el){clearInterval(c
 var API='https://script.google.com/macros/s/AKfycbxfvQyCjaIIEAXpivAZnE019Kzxjywi59ZlFEDXOQnfKQtic1r9AUwsoFYWYZ-FPaf_DQ/exec';
 function me(){try{var c=localStorage.getItem('dm_scode');return c?{code:c,name:localStorage.getItem('dm_sname')||''}:null}catch(e){return null}}
 function meHtml(t){var m=me();
-  if(m)return '<div class="me"><span>👤 '+t.lhi+', <b>'+m.name.split(' ')[0]+'</b>!</span><small>'+m.code+'</small><button id="lout">'+t.lout+'</button></div>';
+  if(m)return '<div class="me"><span>👤 '+t.lhi+', <b>'+m.name.split(' ')[0]+'</b>!<em id="stk"></em></span><small>'+m.code+'</small><button id="lout">'+t.lout+'</button></div>';
   return '<div class="me in"><b>👤 '+t.li+'</b><div class="lr"><input id="lcode" placeholder="'+t.lph+'" autocapitalize="characters" autocomplete="off"><button id="lgo">'+t.lgo+'</button></div><small id="lerr">'+t.lnote+'</small></div>'}
 function meBind(t){
   var o=document.getElementById('lout');if(o)o.onclick=function(){try{localStorage.removeItem('dm_scode');localStorage.removeItem('dm_sname')}catch(e){}render()};
@@ -67,14 +67,64 @@ function meBind(t){
   g.onclick=function(){var c=document.getElementById('lcode').value.trim();if(!c)return;g.disabled=true;g.textContent='…';
     fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'slogin',args:[c]})})
     .then(function(r){return r.json()}).then(function(j){if(!j.ok||!j.data||j.data.err)throw 0;
-      try{localStorage.setItem('dm_scode',j.data.code);localStorage.setItem('dm_sname',j.data.name)}catch(e){}render()})
+      try{localStorage.setItem('dm_scode',j.data.code);localStorage.setItem('dm_sname',j.data.name)}catch(e){}if(window.dmSnd)dmSnd('hello');render()})
     .catch(function(){g.disabled=false;g.textContent=t.lgo;var e=document.getElementById('lerr');e.textContent=t.lerr;e.className='bad'})}}
 function loadBoard(t){var m=me();
   fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'board',args:[m?m.name:'']})})
   .then(function(r){return r.json()}).then(function(j){var b=j.data,el=document.getElementById('bd');if(!el)return;
     var md=['🥇','🥈','🥉'],h=(m&&b.me?'<div class="bme">'+t.bme+': <b>#'+b.me.pos+'</b> · '+b.me.x+' '+t.bpts+' · '+b.me.c+' '+t.btests+'</div>':(m?'':'<div class="bme">'+t.bin+'</div>'));
     h+=b.top.length?'<div class="bl">'+b.top.map(function(x,i){return '<div class="br'+(x[3]?' mine':'')+'"><span class="bp">'+(md[i]||'#'+(i+1))+'</span><span class="bn">'+x[0]+'</span><span class="bx"><b>'+x[1]+'</b> '+t.bpts+'<small>'+x[2]+' '+t.btests+'</small></span></div>'}).join('')+'</div>':'<p class="sub">'+t.bnone+'</p>';
-    el.innerHTML=h}).catch(function(){var el=document.getElementById('bd');if(el)el.innerHTML='<p class="sub">⚠️</p>'})}
+    var up=0;try{var lp=JSON.parse(localStorage.getItem('dm_lastpos')||'{}');if(m&&b.me){if(lp.s==b.since&&lp.c==m.code&&b.me.pos<lp.p)up=lp.p-b.me.pos;localStorage.setItem('dm_lastpos',JSON.stringify({s:b.since,c:m.code,p:b.me.pos}))}}catch(e){}
+    if(up)h='<div class="bup">⬆️ '+up+' '+(up==1?t.up1:t.upm)+'</div>'+h;
+    el.innerHTML=h;if(window.dmSnd&&b.me){if(b.me.pos<=3)dmSnd('win');else if(up)dmSnd('up')}}).catch(function(){var el=document.getElementById('bd');if(el)el.innerHTML='<p class="sub">⚠️</p>'})}
+// ---------- My mistakes: practice only (stored on this phone, never sent as a result) ----------
+function apiCall(fn,args){return fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.data})}
+function fixes(){var m=me();try{return (JSON.parse(localStorage.getItem('dm_fix')||'{}'))[m?m.code:'']||{}}catch(e){return {}}}
+function setFix(k){var m=me();if(!m)return;try{var a=JSON.parse(localStorage.getItem('dm_fix')||'{}');(a[m.code]=a[m.code]||{})[k]=1;localStorage.setItem('dm_fix',JSON.stringify(a))}catch(e){}}
+var MIST=null,COMBO=0;
+function loadMist(t){var m=me(),el=document.getElementById('ml');if(!m){el.innerHTML='<p class="sub">'+t.bin+'</p>';return}
+  apiCall('smist',[m.code]).then(function(l){MIST=l||[];var f=fixes(),h='';
+    MIST.forEach(function(x){var left=x.w.filter(function(n){return !f[x.id+'#'+n]}),pc=x.w.length?Math.round((x.w.length-left.length)/x.w.length*100):100;
+      h+='<a class="mi'+(left.length?'':' done')+'" href="#mx/'+encodeURIComponent(x.id)+'"><b>'+(x.topic?x.topic+' · ':'')+x.label+'</b><span class="mp"><i style="width:'+pc+'%"></i></span><small>'+(left.length?left.length+' '+t.mq:t.mdone)+'</small></a>'});
+    el.innerHTML=h||'<p class="sub">'+t.mnone+'</p>'}).catch(function(){el.innerHTML='<p class="sub">⚠️</p>'})}
+function nrm(s){return String(s==null?'':s).toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/[−–]/g,'-')}
+function esc2(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function tbh2(x){if(!x||!x.h)return '';return '<div class="tbw"><table class="tbx"><tr>'+x.h.map(function(c){return '<th>'+esc2(c)+'</th>'}).join('')+'</tr>'+(x.r||[]).map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc2(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'}
+function startMx(t,id){var m=me(),el=document.getElementById('mx');if(!m)return;
+  var done=function(){if(window.dmSnd)dmSnd('done');el.innerHTML='<h1>'+t.mdone+'</h1><p class="sub"><a href="#mist">← '+t.mt+'</a></p>'};
+  var go=function(){var x=(MIST||[]).filter(function(z){return z.id==id})[0];if(!x){el.innerHTML='<p class="sub">'+t.mnone+'</p>';return}
+    var f=fixes(),left=x.w.filter(function(n){return !f[id+'#'+n]});if(!left.length)return done();
+    apiCall('sq',[m.code,id,left]).then(function(r){var Q=(r.q||[]).filter(function(q){return left.indexOf(+q.n)>=0}),i=0;
+      var show=function(){if(i>=Q.length)return done();
+        var q=Q[i],h='<div class="mxh">'+(x.topic?x.topic+' · ':'')+x.label+' · '+(i+1)+' '+t.mof+' '+Q.length+'</div><div class="mxq">'+(q.pre||[]).filter(Boolean).map(function(s){return '<img src="'+s+'">'}).join('')+
+          '<div class="qt2">'+esc2(q.t)+'</div>'+(q.d?'<div class="qd2">'+esc2(q.d)+'</div>':'')+tbh2(q.tb)+tbh2(q.tb2)+(q.fig?'<img src="'+q.fig+'">':'')+(q.img?'<img src="'+q.img+'">':'');
+        if(q.y=='mc'||q.y=='cb')h+='<div class="mo">'+(q.o||[]).map(function(o,j){return '<label class="mop"><input type="'+(q.y=='mc'?'radio':'checkbox')+'" name="mo" value="'+j+'"><span>'+(o.tb||o.fig?esc2(o.dv||'')+tbh2(o.tb)+(o.fig?'<img src="'+o.fig+'">':''):esc2(o.v))+(o.img?'<img src="'+o.img+'">':'')+'</span></label>'}).join('')+'</div>';
+        else if(q.y=='other')h+='<p class="mw">✍ '+t.mw+'</p>';
+        else h+='<input class="min" id="min" autocomplete="off">';
+        h+='<div class="mfb" id="mfb"></div><div class="mbt">'+(q.y=='other'?'':'<button class="b1" id="mck">'+t.mchk+'</button>')+'<button class="b3" id="msl">'+t.msol+'</button></div><div id="msol"></div></div>';
+        el.innerHTML=h;window.scrollTo(0,0);
+        var sol=function(){var s='<div class="msol">'+(q.a&&q.a.length?'<div>'+t.mans+': <b>'+esc2(q.a.join(' / '))+'</b></div>':'')+(q.s?'<div class="ms2">'+esc2(q.s)+'</div>':'')+(q.dz?'<a href="'+esc2(q.dz)+'" target="_blank" rel="noopener">📈 Desmos</a>':'')+'</div><button class="b1" id="mnx">'+t.mnext+' →</button>';
+          document.getElementById('msol').innerHTML=s;document.getElementById('mnx').onclick=function(){if(q.y=='other')setFix(id+'#'+q.n);i++;show()}};
+        document.getElementById('msl').onclick=sol;
+        var ck=document.getElementById('mck');if(ck)ck.onclick=function(){var ok=false,a=q.a||[];
+          if(q.y=='mc'){var c=document.querySelector('input[name=mo]:checked');ok=!!c&&a.indexOf(q.o[+c.value].v)>=0}
+          else if(q.y=='cb'){var v=[].map.call(document.querySelectorAll('input[name=mo]:checked'),function(c){return q.o[+c.value].v}).sort().join('|');ok=v!=''&&v==a.slice().sort().join('|')}
+          else{var w=document.getElementById('min').value;ok=w!==''&&a.some(function(c){return nrm(c)==nrm(w)})}
+          COMBO=ok?COMBO+1:0;if(window.dmSnd)dmSnd(ok?(COMBO>=3?'combo':'ok'):'no');
+          var fb=document.getElementById('mfb');fb.className='mfb '+(ok?'ok':'no');fb.textContent=ok?(COMBO>=3?'🔥 '+COMBO+' '+t.cmb:t.mok):t.mno;
+          if(ok){setFix(id+'#'+q.n);ck.style.display='none';sol()}}};
+      show()}).catch(function(){el.innerHTML='<p class="sub">⚠️</p>'})};
+  if(MIST)go();else apiCall('smist',[m.code]).then(function(l){MIST=l||[];go()}).catch(function(){el.innerHTML='<p class="sub">⚠️</p>'})}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function onceToday(k){try{if(localStorage.getItem(k)==today())return false;localStorage.setItem(k,today());return true}catch(e){return false}}
+function homeFx(t){
+  var ms=new Date(EXAM.at)-Date.now();if(ms>0&&ms<3*86400000&&onceToday('dm_cdw')&&window.dmSnd)dmSnd('warn');
+  var m=me();if(!m)return;
+  apiCall('sstats',[m.code]).then(function(r){var d={};(r.days||[]).forEach(function(x){d[x]=1});
+    var n=0,c=new Date();if(!d[today()])c.setDate(c.getDate()-1);
+    while(true){var k=c.getFullYear()+'-'+('0'+(c.getMonth()+1)).slice(-2)+'-'+('0'+c.getDate()).slice(-2);if(!d[k])break;n++;c.setDate(c.getDate()-1)}
+    var e=document.getElementById('stk');if(e&&n>=2)e.textContent=' 🔥 '+n+' '+t.stk;
+    if(n>=3&&window.dmSnd&&onceToday('dm_stkd'))dmSnd('streak')}).catch(function(){})}
 function render(){
   var t=T[L],r=(location.hash||'#home').slice(1),h='';
   document.documentElement.lang=L;
@@ -87,6 +137,8 @@ function render(){
   else if(r=='books')h='<h1>'+t.books+'</h1><p class="sub">'+t.booksSub+'</p><div class="books">'+BOOKS.map(function(b){
     return '<div class="bk"><img src="img/'+b.img+'" alt=""><b>'+b.t[L]+'</b><p>'+b.d[L]+'</p><div class="os">'+t.onsale+'</div><a class="btn o" href="'+FORM+'" target="_blank" rel="noopener">'+t.order+'</a></div>'}).join('')+'</div>';
   else if(r=='satcalc')h='<iframe class="calc" src="satcalc/'+L+'.html" title="SAT calc"></iframe>';
+  else if(r=='mist'){h='<h1>🔁 '+t.mt+'</h1><p class="sub">'+t.ms+'</p><div id="ml"><p class="sub">…</p></div>';setTimeout(function(){loadMist(t)},0)}
+  else if(r.indexOf('mx/')==0){h='<div id="mx"><p class="sub">…</p></div>';setTimeout(function(){startMx(t,decodeURIComponent(r.slice(3)))},0)}
   else if(r=='board'){h='<h1>🏆 '+t.bt+'</h1><p class="sub">'+t.bs+'</p><div id="bd"><p class="sub">…</p></div>';setTimeout(function(){loadBoard(t)},0)}
   else if(r=='calc')h='<h1>'+t.calc+'</h1><div class="list"><a href="#dimcalc">DİM</a><a href="#satcalc">SAT Math</a></div>';
   else if(r=='dimcalc')h='<iframe class="calc" src="calc.html?lang='+L+'" title="calc"></iframe>';
@@ -97,14 +149,14 @@ function render(){
     '<a href="https://www.youtube.com/@tellyteachesmath" target="_blank" rel="noopener">YouTube · @tellyteachesmath</a>'+
     '<a href="'+SITE[L]+'" target="_blank" rel="noopener">'+t.site+' · digimath-az</a></div>';
   else {
-    h='<div class="hero"><img src="st/hero.png" alt=""><div><h1>'+t.pick+'</h1><p>'+t.tag+'</p></div></div>'+meHtml(t)+cdHtml(t)+'<a class="bdb" href="#board">🏆 '+t.bt+' <span>›</span></a><div class="tiles">'+
+    h='<div class="hero"><img src="st/hero.png" alt=""><div><h1>'+t.pick+'</h1><p>'+t.tag+'</p></div></div>'+meHtml(t)+cdHtml(t)+(me()?'<a class="bdb mt" href="#mist">🔁 '+t.mt+' <span>›</span></a>':'')+'<a class="bdb" href="#board">🏆 '+t.bt+' <span>›</span></a><div class="tiles">'+
      tile('dim9',t.dim9,t.tests,'#dim9')+tile('dim11',t.dim11,t.tests,'#dim11')+
      tile('sat',t.sat,t.tests,'#sat','o')+tile('books',t.books,t.onsale,'#books','o')+
      tile('calc',t.calc,'','#calc')+tile('contact',t.contact,'WhatsApp · Telegram','#contact')+'</div>'+
      (standalone()?'':'<details class="inst"><summary>📲 '+t.inst+'</summary><ol><li>'+t.ios+'</li><li>'+t.and+'</li></ol></details>');
   }
-  $('m').innerHTML=h;window.scrollTo(0,0);meBind(t);if(document.getElementById('cd_d')){cdTick();if(!cdTimer)cdTimer=setInterval(cdTick,1000)}
+  $('m').innerHTML=h;window.scrollTo(0,0);meBind(t);if(r=='home')homeFx(t);if(document.getElementById('cd_d')){cdTick();if(!cdTimer)cdTimer=setInterval(cdTick,1000)}
 }
-$('back').onclick=function(){location.hash=/^#(dim|sat)calc$/.test(location.hash)?'#calc':'#home'};$('lg').onclick=function(){location.hash='#home'};
+$('back').onclick=function(){location.hash=/^#(dim|sat)calc$/.test(location.hash)?'#calc':/^#mx\//.test(location.hash)?'#mist':'#home'};$('lg').onclick=function(){location.hash='#home'};
 window.addEventListener('hashchange',render);render();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
