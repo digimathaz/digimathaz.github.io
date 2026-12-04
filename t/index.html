@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="az"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DIGIMATH Teacher</title>
+<meta name="theme-color" content="#13277A">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DM Teacher">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f3f6fc;font-family:Arial,Helvetica,sans-serif;color:#1C1C1C}
+.top{position:sticky;top:0;z-index:5;background:#13277A;color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 0}
+.top h1{margin:0 0 8px;font-size:18px}.top h1 b{color:#FF9900}
+.tabs{display:flex}.tabs button{flex:1;background:none;border:0;color:#cfd8f5;font-weight:bold;font-size:15px;padding:10px;border-bottom:3px solid transparent}
+.tabs button.on{color:#fff;border-color:#FF9900}
+main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
+.s{width:100%;padding:11px 12px;border:1px solid #c9d3ea;border-radius:10px;font-size:15px;margin-bottom:10px}
+.crumb{font-size:13px;color:#1C4587;margin:4px 0 10px}.crumb a{color:#1C4587;font-weight:bold;text-decoration:none}
+.it{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #dde4f2;border-radius:10px;padding:13px 12px;margin-bottom:8px;font-weight:bold;color:#0B2545;cursor:pointer}
+.it small{color:#778;font-weight:normal}.it:after{content:'\203A';color:#FF9900;font-size:22px}
+.t{background:#fff;border:1px solid #dde4f2;border-radius:10px;padding:11px 12px;margin-bottom:8px}
+.t .l{font-weight:bold;color:#13277A}.t .m{font-size:12px;color:#667;margin-top:2px}
+.pw{display:inline-block;font:bold 17px monospace;background:#fff4e0;color:#b35c00;border-radius:6px;padding:3px 8px;margin:6px 0;letter-spacing:1px}
+.b{display:inline-block;border:0;border-radius:7px;padding:8px 10px;font-size:13px;font-weight:bold;margin:2px 4px 0 0;cursor:pointer;text-decoration:none}
+.b1{background:#1C4587;color:#fff}.b2{background:#25D366;color:#fff}.b3{background:#eef2fa;color:#1C4587}
+.r{background:#fff;border-left:5px solid #1C4587;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.r.g{border-color:#2e7d32}.r.y{border-color:#FF9900}.r.bad{border-color:#c62828}
+.r .n{font-weight:bold}.r .sc{float:right;font-weight:bold;font-size:17px}.r .d{font-size:12px;color:#667;margin-top:3px}.r a{color:#1C4587}
+.new{background:#FF9900;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;margin-left:4px}
+.msg{text-align:center;color:#667;padding:30px 0}
+.login{max-width:360px;margin:60px auto;text-align:center}.login input{width:100%;padding:12px;font-size:17px;border:1px solid #c9d3ea;border-radius:10px;text-align:center;letter-spacing:2px}
+.login button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#FF9900;color:#fff;font-size:16px;font-weight:bold}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#13277A;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;display:none}
+</style></head><body>
+<div class="top"><h1>DIGI<b>MATH</b> · Teacher</h1><div class="tabs" id="tabs" style="display:none"><button id="tb1" class="on">Testlər və parollar</button><button id="tb2">Nəticələr</button></div></div>
+<main id="m"><p class="msg">Yüklənir…</p></main>
+<div class="toast" id="toast"></div>
+<script src="teacher.js"></script>
+</body></html>
