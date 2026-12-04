@@ -46,6 +46,15 @@ chat:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" 
 function tile(ic,t,s,h,c){return '<a class="tile'+(c?' '+c:'')+'" href="'+h+'"><span class="pic"><img src="st/'+ic+'.png" alt=""></span><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</a>'}
 function lst(a){return '<div class="list">'+a.map(function(x){return '<a href="play.html?g='+x[1]+'">'+x[0]+'</a>'}).join('')+'</div>'}
 function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone}
+// ---------- countdown to the next mock exam (edit EXAM to change it; it hides itself after the exam starts) ----------
+var EXAM={name:'Mock Exam 3',at:'2026-12-20T10:00:00+04:00'};
+var CDT={en:{t:'Mock Exam 3',s:'20 December',d:'days',h:'hours',m:'min',x:'sec'},az:{t:'Sınaq imtahanı 3',s:'20 dekabr',d:'gün',h:'saat',m:'dəq',x:'san'},ru:{t:'Пробный экзамен 3',s:'20 декабря',d:'дней',h:'часов',m:'мин',x:'сек'}};
+var cdTimer=null;
+function cdHtml(){var ms=new Date(EXAM.at)-Date.now();if(ms<=0)return '';var c=CDT[L]||CDT.en;
+  return '<div class="cd"><div class="cdt">⏳ '+c.t+' <span>· '+c.s+'</span></div><div class="cdg">'+['d','h','m','x'].map(function(k){return '<div><b id="cd_'+k+'">0</b><small>'+c[k]+'</small></div>'}).join('')+'</div></div>'}
+function cdTick(){var el=document.getElementById('cd_d');if(!el){clearInterval(cdTimer);cdTimer=null;return}
+  var ms=Math.max(0,new Date(EXAM.at)-Date.now()),s=Math.floor(ms/1000),p=function(n){return n<10?'0'+n:''+n};
+  el.textContent=Math.floor(s/86400);document.getElementById('cd_h').textContent=p(Math.floor(s%86400/3600));document.getElementById('cd_m').textContent=p(Math.floor(s%3600/60));document.getElementById('cd_x').textContent=p(s%60)}
 function render(){
   var t=T[L],r=(location.hash||'#home').slice(1),h='';
   document.documentElement.lang=L;
@@ -67,13 +76,13 @@ function render(){
     '<a href="https://www.youtube.com/@tellyteachesmath" target="_blank" rel="noopener">YouTube · @tellyteachesmath</a>'+
     '<a href="'+SITE[L]+'" target="_blank" rel="noopener">'+t.site+' · digimath-az</a></div>';
   else {
-    h='<div class="hero"><img src="st/hero.png" alt=""><div><h1>'+t.pick+'</h1><p>'+t.tag+'</p></div></div><div class="tiles">'+
+    h='<div class="hero"><img src="st/hero.png" alt=""><div><h1>'+t.pick+'</h1><p>'+t.tag+'</p></div></div>'+cdHtml(t)+'<div class="tiles">'+
      tile('dim9',t.dim9,t.tests,'#dim9')+tile('dim11',t.dim11,t.tests,'#dim11')+
      tile('sat',t.sat,t.tests,'#sat','o')+tile('books',t.books,t.onsale,'#books','o')+
      tile('calc',t.calc,'','#calc')+tile('contact',t.contact,'WhatsApp · Telegram','#contact')+'</div>'+
      (standalone()?'':'<details class="inst"><summary>📲 '+t.inst+'</summary><ol><li>'+t.ios+'</li><li>'+t.and+'</li></ol></details>');
   }
-  $('m').innerHTML=h;window.scrollTo(0,0);
+  $('m').innerHTML=h;window.scrollTo(0,0);if(document.getElementById('cd_d')){cdTick();if(!cdTimer)cdTimer=setInterval(cdTick,1000)}
 }
 $('back').onclick=function(){location.hash=/^#(dim|sat)calc$/.test(location.hash)?'#calc':'#home'};$('lg').onclick=function(){location.hash='#home'};
 window.addEventListener('hashchange',render);render();
