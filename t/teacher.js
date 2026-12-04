@@ -3,11 +3,11 @@ var KEY = '', ROWS = null, RES = null, path = [], tab = 1, seen = 0, seenAt = 0,
 var TX = {
   az: { tests: 'Testlər və parollar', res: 'Nəticələr', key: 'Müəllim açarını daxil edin', enter: 'Daxil ol', wrong: 'Açar səhvdir.', err: 'Xəta: ', load: 'Yüklənir…', rload: 'Nəticələr yüklənir…',
     search: 'Axtar: mövzu, test, ID…', all: 'Hamısı', none: 'Tapılmadı', copy: 'Kopyala', open: 'Aç', copied: 'Kopyalandı', copyMan: 'Kopyalayın:', test: 'test',
-    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', byt: 'By Topics', hi: 'Salam, müəllim! 👋', today: 'bu gün', tTests: 'test bazada', newR: 'baxılmamış nəticə', resW: 'nəticə', sub: 'Bu gün nə göndəririk?', stats: 'Nəticələr', tvStu: 'Şagirdlər', tvMiss: 'Ən çox səhv edilən suallar', q: 'Sual', of: 'şagird', att: 'cəhd', noMiss: 'Səhv yoxdur', merge: 'Birləşdir / adı düzəlt', mergeT: 'Hansı qovluqla birləşsin?', mergeH: 'Düzgün adı yazın və ya aşağıdan qovluq seçin', newName: 'Yeni ad', mergeQ: 'Birləşdirilsin?', mergeS: 'Sheet-də də ad dəyişəcək.', mergeY: 'Bəli, birləşdir', merged: 'Birləşdirildi', cancel: 'Ləğv et', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
+    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', byt: 'By Topics', rep: 'Valideynə hesabat', prog: 'İnkişaf', up: 'yaxşılaşır', down: 'pisləşir', flat: 'sabitdir', weak: 'Zəif mövzular', strong: 'Güclü mövzular', noTopic: 'Mövzu üzrə məlumat hələ azdır', noWeak: 'Zəif mövzu yoxdur — bütün mövzularda 70%-dən yuxarı', few: 'Qrafik üçün ən azı 2 nəticə lazımdır', rTitle: 'DIGIMATH — şagird hesabatı', rStu: 'Şagird', rDate: 'Tarix', rLast: 'Son nəticələr', rAvg: 'Orta nəticə', rTr: 'İnkişaf', rWeak: 'Diqqət tələb edən mövzular', rStrong: 'Güclü mövzular', rTests: 'test', hi: 'Salam, müəllim! 👋', today: 'bu gün', tTests: 'test bazada', newR: 'baxılmamış nəticə', resW: 'nəticə', sub: 'Bu gün nə göndəririk?', stats: 'Nəticələr', tvStu: 'Şagirdlər', tvMiss: 'Ən çox səhv edilən suallar', q: 'Sual', of: 'şagird', att: 'cəhd', noMiss: 'Səhv yoxdur', merge: 'Birləşdir / adı düzəlt', mergeT: 'Hansı qovluqla birləşsin?', mergeH: 'Düzgün adı yazın və ya aşağıdan qovluq seçin', newName: 'Yeni ad', mergeQ: 'Birləşdirilsin?', mergeS: 'Sheet-də də ad dəyişəcək.', mergeY: 'Bəli, birləşdir', merged: 'Birləşdirildi', cancel: 'Ləğv et', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
     mLink: 'Link', mPw: 'Parol', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9-cu sinif', '11th Grade DIM': 'DİM 11-ci sinif', 'SAT': 'SAT' } },
   en: { tests: 'Tests & passwords', res: 'Results', key: 'Enter the teacher key', enter: 'Sign in', wrong: 'Wrong key.', err: 'Error: ', load: 'Loading…', rload: 'Loading results…',
     search: 'Search: topic, test, ID…', all: 'All', none: 'Nothing found', copy: 'Copy', open: 'Open', copied: 'Copied', copyMan: 'Copy this:', test: 'tests',
-    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', byt: 'By Topics', hi: 'Hello, teacher! 👋', today: 'today', tTests: 'tests in total', newR: 'unseen results', resW: 'results', sub: 'What are we sending today?', stats: 'Results', tvStu: 'Students', tvMiss: 'Most missed questions', q: 'Question', of: 'students', att: 'attempts', noMiss: 'No mistakes', merge: 'Merge / fix name', mergeT: 'Merge with which folder?', mergeH: 'Type the correct name or pick a folder below', newName: 'New name', mergeQ: 'Merge?', mergeS: 'The name will also change in the Sheet.', mergeY: 'Yes, merge', merged: 'Merged', cancel: 'Cancel', photo: 'photo', isnew: 'new', back: 'Back',
+    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', byt: 'By Topics', rep: 'Report for parents', prog: 'Progress', up: 'improving', down: 'declining', flat: 'steady', weak: 'Weak topics', strong: 'Strong topics', noTopic: 'Not enough topic data yet', noWeak: 'No weak topics — all topics above 70%', few: 'At least 2 results are needed for the chart', rTitle: 'DIGIMATH — student report', rStu: 'Student', rDate: 'Date', rLast: 'Latest results', rAvg: 'Average', rTr: 'Progress', rWeak: 'Topics that need attention', rStrong: 'Strong topics', rTests: 'tests', hi: 'Hello, teacher! 👋', today: 'today', tTests: 'tests in total', newR: 'unseen results', resW: 'results', sub: 'What are we sending today?', stats: 'Results', tvStu: 'Students', tvMiss: 'Most missed questions', q: 'Question', of: 'students', att: 'attempts', noMiss: 'No mistakes', merge: 'Merge / fix name', mergeT: 'Merge with which folder?', mergeH: 'Type the correct name or pick a folder below', newName: 'New name', mergeQ: 'Merge?', mergeS: 'The name will also change in the Sheet.', mergeY: 'Yes, merge', merged: 'Merged', cancel: 'Cancel', photo: 'photo', isnew: 'new', back: 'Back',
     mLink: 'Link', mPw: 'Password', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9th Grade', '11th Grade DIM': 'DİM 11th Grade', 'SAT': 'SAT' } }
 };
 var GRP = { ALGEBRA: '1 · By Topics · Algebra', GEOMETRY: '2 · By Topics · Geometry', PP: '3 · Past Papers', PPT: '4 · Past Papers by Topics', OTK: '5 · OTK Trial Exams', OTKT: '6 · OTK Sorted by Topic',
@@ -129,7 +129,7 @@ function results() {
   h += '<div class="crumb"><a href="#" id="allst">' + t().res + '</a> › ' + esc(stuName(stu)) + '</div>';
   var list = RES.filter(function (r) { return nk(r[4]) == stu && (!fl || (r[3] + ' ' + r[2] + ' ' + (top0()[r[2]] || '')).toLowerCase().indexOf(fl) >= 0); });
   var top = top0();
-  h += '<button class="b b3 mg" id="mg">🔗 ' + t().merge + '</button>';
+  h += '<div class="acts"><button class="b b2" id="rep">📤 ' + t().rep + '</button><button class="b b3" id="mg">🔗 ' + t().merge + '</button></div>' + insight(stuAll());
   h += list.map(function (r, j) {
     var pc = r[6] ? Math.round(r[5] / r[6] * 100) : 0, cl = pc >= 80 ? 'g' : pc >= 50 ? 'y' : 'bad';
     var ph = String(r[9] || '').match(/https?:\/\/\S+/g) || [];
@@ -140,7 +140,7 @@ function results() {
       '<button class="del" data-del="' + j + '">🗑 ' + t().del + '</button></div>';
   }).join('') || '<p class="msg">' + t().noRes + '</p>';
   $('m').innerHTML = h; $('allst').onclick = function (ev) { ev.preventDefault(); stu = null; window._rf = ''; results(); };
-  $('mg').onclick = mergeDlg; tvLinks();
+  $('mg').onclick = mergeDlg; $('rep').onclick = report; tvLinks();
   var ri = $('rf'); ri.oninput = function () { window._rf = ri.value; var p = ri.selectionStart; results(); var n = $('rf'); n.focus(); n.setSelectionRange(p, p); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function (e) { e.onclick = function () {
     var r = list[+e.getAttribute('data-del')];
@@ -212,7 +212,7 @@ function mergeDlg() {
     }, t().mergeQ, t().mergeS, t().mergeY, '2');
   }
   function draw() {
-    var v = $('mgq').value.trim(), vl = v.toLocaleLowerCase('az'), h = '';
+    var v = $('mgq').value.trim(), vl = nk(v), h = '';
     if (v && nk(v) != stu && !(nk(v) in others)) h += '<button class="mi nw" data-n="' + esc(v) + '">✏️ ' + t().newName + ': <b>' + esc(v) + '</b></button>';
     h += order.filter(function (k) { return !vl || k.indexOf(vl) >= 0 || v == from; }).slice(0, 40).map(function (k) { return '<button class="mi" data-n="' + esc(others[k]) + '">📁 ' + esc(others[k]) + '</button>'; }).join('');
     $('ml').innerHTML = h;
@@ -220,7 +220,59 @@ function mergeDlg() {
   }
   $('mgq').oninput = draw; draw(); $('mgq').select();
 }
-function nk(n) { return String(n || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('az'); }
+// ---------- student insight: progress chart, weak topics, parent report ----------
+var TOPG = { ALGEBRA: 1, GEOMETRY: 1, ALG11: 1, GEO11: 1, PPT: 1, PPT11: 1, OTKT: 1, OTKT11: 1, 'SAT-ALG': 1, 'SAT-ADV': 1, 'SAT-PSD': 1, 'SAT-GEO': 1 };
+function stuAll() { return RES.filter(function (r) { return nk(r[4]) == stu; }); }
+function pct(r) { return r[6] ? Math.round(r[5] / r[6] * 100) : 0; }
+function trend(l) { // l: newest first
+  if (l.length < 2) return 0; var k = Math.min(3, Math.floor(l.length / 2)), a = 0, b = 0;
+  for (var i = 0; i < k; i++) { a += pct(l[i]); b += pct(l[l.length - 1 - i]); }
+  var d = (a - b) / k; return d >= 5 ? 1 : d <= -5 ? -1 : 0;
+}
+function topics(l) {
+  var g = {}, info = {}; (ROWS || []).forEach(function (x) { info[x[1]] = x; });
+  l.forEach(function (r) { var x = info[r[2]]; if (!x || !TOPG[x[2]]) return; var k = x[3]; if (!g[k]) g[k] = { n: 0, s: 0 }; g[k].n++; g[k].s += pct(r); });
+  return Object.keys(g).map(function (k) { return { t: k, p: Math.round(g[k].s / g[k].n), n: g[k].n }; });
+}
+function chart(l) {
+  var a = l.slice(0, 20).reverse(); if (a.length < 2) return '<p class="msg small">' + t().few + '</p>';
+  var W = 320, H = 120, L = 26, R = 8, T = 10, B = 18, x = function (i) { return L + i * (W - L - R) / (a.length - 1); }, y = function (p) { return T + (100 - p) * (H - T - B) / 100; };
+  var pts = a.map(function (r, i) { return x(i).toFixed(1) + ',' + y(pct(r)).toFixed(1); }).join(' ');
+  var g = [100, 80, 50, 0].map(function (p) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" class="gl"/><text x="' + (L - 4) + '" y="' + (y(p) + 3) + '" class="gt">' + p + '</text>'; }).join('');
+  var area = '<polygon class="ar" points="' + x(0) + ',' + y(0) + ' ' + pts + ' ' + x(a.length - 1) + ',' + y(0) + '"/>';
+  var dots = a.map(function (r, i) { var p = pct(r); return '<circle cx="' + x(i) + '" cy="' + y(p) + '" r="4" class="' + (p >= 80 ? 'dg' : p >= 50 ? 'dy' : 'dr') + '"><title>' + fmtT(r[0]) + ' · ' + p + '%</title></circle>'; }).join('');
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="ch">' + g + area + '<polyline points="' + pts + '" class="ln"/>' + dots +
+    '<text x="' + L + '" y="' + (H - 3) + '" class="gt" text-anchor="start">' + fmtT(a[0][0]).slice(0, 5) + '</text><text x="' + (W - R) + '" y="' + (H - 3) + '" class="gt" text-anchor="end">' + fmtT(a[a.length - 1][0]).slice(0, 5) + '</text></svg>';
+}
+function insight(l) {
+  if (!l.length) return '';
+  var tr = trend(l), avg = Math.round(l.reduce(function (s, r) { return s + pct(r); }, 0) / l.length);
+  var h = '<div class="ins"><div class="ih"><b>📈 ' + t().prog + '</b><span class="tr ' + (tr > 0 ? 'up' : tr < 0 ? 'dn' : 'fl') + '">' + (tr > 0 ? '▲ ' + t().up : tr < 0 ? '▼ ' + t().down : '● ' + t().flat) + '</span></div>' +
+    '<div class="ia">' + t().avg + ' <b>' + avg + '%</b> · ' + l.length + ' ' + t().res1 + '</div>' + chart(l) + '</div>';
+  var tp = topics(l).sort(function (a, b) { return a.p - b.p; }), wk = tp.filter(function (x) { return x.p < 70; }).slice(0, 5);
+  h += '<div class="ins"><div class="ih"><b>🎯 ' + t().weak + '</b></div>' + (wk.length ? wk.map(function (x) {
+    return '<div class="bar"><span class="bq bt">' + esc(x.t) + '</span><span class="bb"><i style="width:' + Math.max(x.p, 3) + '%;background:' + (x.p >= 50 ? '#FF9900' : '#c62828') + '"></i></span><span class="bn">' + x.p + '%</span></div>'; }).join('') :
+    '<p class="msg small">' + (tp.length ? '✅ ' + t().noWeak : t().noTopic) + '</p>') + '</div>';
+  return h;
+}
+function report() {
+  var l = stuAll(), d = new Date(), tr = trend(l), avg = l.length ? Math.round(l.reduce(function (s, r) { return s + pct(r); }, 0) / l.length) : 0;
+  var top = top0(), tp = topics(l), wk = tp.filter(function (x) { return x.p < 70; }).sort(function (a, b) { return a.p - b.p; }).slice(0, 4), st = tp.filter(function (x) { return x.p >= 85; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 3);
+  var m = '*' + t().rTitle + '*\n' + t().rStu + ': *' + stuName(stu) + '*\n' + t().rDate + ': ' + fmtT(+d).slice(0, 10) + '\n\n*' + t().rLast + ':*\n' +
+    l.slice(0, 5).map(function (r) { return '• ' + fmtT(r[0]).slice(0, 5) + ' · ' + (top[r[2]] ? top[r[2]] + ' · ' : '') + r[3] + ' — ' + r[5] + '/' + r[6] + ' (' + pct(r) + '%)'; }).join('\n') +
+    '\n\n*' + t().rAvg + ':* ' + avg + '% (' + l.length + ' ' + t().rTests + ')\n*' + t().rTr + ':* ' + (tr > 0 ? '📈 ' + t().up : tr < 0 ? '📉 ' + t().down : '➖ ' + t().flat);
+  if (wk.length) m += '\n\n*' + t().rWeak + ':*\n' + wk.map(function (x) { return '• ' + x.t + ' (' + x.p + '%)'; }).join('\n');
+  if (st.length) m += '\n\n*' + t().rStrong + ':*\n' + st.map(function (x) { return '• ' + x.t + ' (' + x.p + '%)'; }).join('\n');
+  var dl = modal('<div class="q2">📤 ' + t().rep + '</div><pre class="rp">' + esc(m) + '</pre><div class="bt"><button class="no">' + t().cancel + '</button><button class="cp">' + t().copy + '</button><button class="wa">WhatsApp</button></div>');
+  dl.querySelector('.cp').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(function () { toast(t().copied); }).catch(function () { prompt(t().copyMan, m); }); };
+  dl.querySelector('.wa').onclick = function () { window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank'); };
+}
+// folder key: same student even if typed with/without Azerbaijani letters (ə/e/a, ı/i, ü/u, ö/o, ş/s, ç/c, ğ/g), capitals, dots or extra spaces
+function nk(n) {
+  var cy = { 'а': 'a', 'е': 'e', 'ә': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y', 'х': 'x', 'к': 'k', 'м': 'm', 'т': 't', 'н': 'h', 'в': 'b', 'і': 'i', 'ј': 'j', 'ү': 'u', 'һ': 'h', 'ө': 'o' };
+  return String(n || '').toLowerCase().replace(/[аеәорсухкмтнвіјүһө]/g, function (c) { return cy[c]; }).replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '').replace(/[əƏ]/g, 'e').replace(/[ıIİ]/g, 'i')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/e/g, 'a').replace(/[^a-z0-9\u0400-\u04ff]+/g, ' ').trim();
+}
 function stuName(k) { for (var i = 0; i < RES.length; i++) if (nk(RES[i][4]) == k) return String(RES[i][4]).trim().replace(/\s+/g, ' '); return k; }
 function top0() { var m = {}; (ROWS || []).forEach(function (x) { m[x[1]] = x[3]; }); return m; }
 function folders(h, fl) {
