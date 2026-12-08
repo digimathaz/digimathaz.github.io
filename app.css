@@ -100,3 +100,7 @@ details.inst{margin:16px 0 0}details.inst summary{cursor:pointer;font-weight:bol
 .avi.lk .avc svg{filter:grayscale(1);opacity:.45}.avi.lk .avc:after{content:'🔒';position:absolute;right:-6px;bottom:-4px;font-size:18px;line-height:1}.avi.lk small{color:#c62828}
 .shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .bpav{display:flex;justify-content:center;gap:8px;margin:6px 0}.bpav svg{box-shadow:0 0 0 3px #FF9900;border-radius:50%}
+
+.tile .pic{height:76px;margin-bottom:4px}.tile .pic svg{filter:drop-shadow(0 2px 3px rgba(19,39,122,.15))}
+.bwk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;background:#fff;border:1px solid #dde4f2;border-radius:12px;padding:6px}
+.bwk span{font-weight:bold;color:#13277A}.bwk button{width:40px;height:34px;border:0;border-radius:8px;background:#13277A;color:#fff;font-size:20px;font-weight:bold;cursor:pointer}.bwk button:disabled{opacity:.25}
