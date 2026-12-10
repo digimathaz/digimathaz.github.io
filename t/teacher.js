@@ -3,11 +3,11 @@ var KEY = '', ROWS = null, RES = null, path = [], tab = 1, seen = 0, seenAt = 0,
 var TX = {
   az: { tests: 'Testlər və parollar', res: 'Nəticələr', key: 'Müəllim açarını daxil edin', enter: 'Daxil ol', wrong: 'Açar səhvdir.', err: 'Xəta: ', load: 'Yüklənir…', rload: 'Nəticələr yüklənir…',
     search: 'Axtar: mövzu, test, ID…', all: 'Hamısı', none: 'Tapılmadı', copy: 'Kopyala', open: 'Aç', copied: 'Kopyalandı', copyMan: 'Kopyalayın:', test: 'test',
-    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', byt: 'By Topics', rep: 'Valideynə hesabat', prog: 'İnkişaf', up: 'yaxşılaşır', down: 'pisləşir', flat: 'sabitdir', weak: 'Zəif mövzular', strong: 'Güclü mövzular', noTopic: 'Mövzu üzrə məlumat hələ azdır', noWeak: 'Zəif mövzu yoxdur — bütün mövzularda 70%-dən yuxarı', few: 'Qrafik üçün ən azı 2 nəticə lazımdır', rTitle: 'DIGIMATH — şagird hesabatı', rStu: 'Şagird', rDate: 'Tarix', rLast: 'Son nəticələr', rAvg: 'Orta nəticə', rTr: 'İnkişaf', rWeak: 'Diqqət tələb edən mövzular', rStrong: 'Güclü mövzular', rTests: 'test', hi: 'Salam, müəllim! 👋', today: 'bu gün', tTests: 'test bazada', newR: 'baxılmamış nəticə', resW: 'nəticə', sub: 'Bu gün nə göndəririk?', qAns: 'Düzgün cavab', qSol: 'Həll', qDz: 'Desmos həlli', qLoad: 'Sual yüklənir…', qClose: 'Bağla', qNo: 'Sual tapılmadı', rk: 'Reytinq', rkT: 'Həftənin reytinqi', wk0: 'Bu həftə', wk1: 'Keçən həftə', rkNone: 'Bu həftədə nəticə yoxdur.', rkPts: 'xal', rkInfo: 'Xal = həftə ərzində düzgün cavabların sayı. Bütün həftələr saxlanılır – oxlarla keçin.', stus: 'Şagirdlər', sName: 'Ad və soyad', sGroup: 'Qrup (istəyə görə)', sAdd: 'Əlavə et', sSug: 'Nəticələrdə adı olan, amma kodu olmayan şagirdlər — basın, kod yaradılsın:', sNone: 'Hələ şagird yoxdur. Yuxarıdan əlavə edin.', sDelQ: 'Şagird kodu silinsin? Nəticələri qalır.', sAdded: 'Kod yaradıldı', sMsg: 'Salam, {n}! 👋\nDIGIMATH proqramı: https://digimathaz.github.io/\nŞəxsi kodun: *{c}*\nProqramı aç → "Daxil ol" → kodu yaz. Bundan sonra testlərdə adını yazmağa ehtiyac yoxdur.', pdf: 'PDF yüklə', showKey: 'Cavabları göstər', pdfQ: 'PDF-də cavab açarı olsun?', pdfNo: 'Cavabsız', pdfKey: 'Cavab açarı ilə', pdfMaking: 'PDF hazırlanır…', pdfName: 'Ad, soyad', pdfDate: 'Tarix', pdfAk: 'Cavab açarı', qWr: 'Yazılı tapşırıq', openT: 'Testi aç', stats: 'Nəticələr', tvStu: 'Şagirdlər', tvMiss: 'Ən çox səhv edilən suallar', q: 'Sual', of: 'şagird', att: 'cəhd', noMiss: 'Səhv yoxdur', merge: 'Birləşdir / adı düzəlt', mergeT: 'Hansı qovluqla birləşsin?', mergeH: 'Düzgün adı yazın və ya aşağıdan qovluq seçin', newName: 'Yeni ad', mergeQ: 'Birləşdirilsin?', mergeS: 'Sheet-də də ad dəyişəcək.', mergeY: 'Bəli, birləşdir', merged: 'Birləşdirildi', cancel: 'Ləğv et', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
+    filter: 'Filtr: şagirdin adı və ya test…', fstu: 'Şagird axtar…', res1: 'nəticə', last: 'son', avg: 'orta', noRes: 'Nəticə yoxdur', mist: 'Səhvlər: ', del: 'Sil', delQ: 'Dəqiq silinsin?', delS: 'Sheet-dən də silinəcək. Geri qaytarmaq olmur.', yes: 'Bəli, sil', no: 'Xeyr', deleted: 'Silindi', byt: 'By Topics', rep: 'Valideynə hesabat', prog: 'İnkişaf', up: 'yaxşılaşır', down: 'pisləşir', flat: 'sabitdir', weak: 'Zəif mövzular', strong: 'Güclü mövzular', noTopic: 'Mövzu üzrə məlumat hələ azdır', noWeak: 'Zəif mövzu yoxdur — bütün mövzularda 70%-dən yuxarı', few: 'Qrafik üçün ən azı 2 nəticə lazımdır', rTitle: 'DIGIMATH — şagird hesabatı', rStu: 'Şagird', rDate: 'Tarix', rLast: 'Son nəticələr', rAvg: 'Orta nəticə', rTr: 'İnkişaf', rWeak: 'Diqqət tələb edən mövzular', rStrong: 'Güclü mövzular', rTests: 'test', hi: 'Salam, müəllim! 👋', today: 'bu gün', tTests: 'test bazada', newR: 'baxılmamış nəticə', resW: 'nəticə', sub: 'Bu gün nə göndəririk?', qAns: 'Düzgün cavab', qSol: 'Həll', qDz: 'Desmos həlli', qLoad: 'Sual yüklənir…', qClose: 'Bağla', qNo: 'Sual tapılmadı', rk: 'Reytinq', rkT: 'Həftənin reytinqi', wk0: 'Bu həftə', wk1: 'Keçən həftə', rkNone: 'Bu həftədə nəticə yoxdur.', rkPts: 'xal', rkInfo: 'Xal = həftə ərzində düzgün cavabların sayı. Bütün həftələr saxlanılır – oxlarla keçin.', stus: 'Şagirdlər', sName: 'Ad və soyad', sGroup: 'Qrup (istəyə görə)', sAdd: 'Əlavə et', sSug: 'Nəticələrdə adı olan, amma kodu olmayan şagirdlər — basın, kod yaradılsın:', sNone: 'Hələ şagird yoxdur. Yuxarıdan əlavə edin.', sDelQ: 'Şagird kodu silinsin? Nəticələri qalır.', sAdded: 'Kod yaradıldı', sMsg: 'Salam, {n}! 👋\nDIGIMATH proqramı: https://digimathaz.github.io/\nŞəxsi kodun: *{c}*\nProqramı aç → "Daxil ol" → kodu yaz. Bundan sonra testlərdə adını yazmağa ehtiyac yoxdur.', pdf: 'PDF yüklə', showKey: 'Cavabları göstər', pdfQ: 'PDF-də cavab açarı olsun?', pdfNo: 'Cavabsız', pdfKey: 'Cavab açarı ilə', pdfMaking: 'PDF hazırlanır…', pdfName: 'Ad, soyad', pdfDate: 'Tarix', pdfAk: 'Cavab açarı', qWr: 'Yazılı tapşırıq', expl: 'İzah edildi', your: '✘ Şagirdin cavabı', noAns: '✘ Şagird bu suala cavab verməyib', openT: 'Testi aç', stats: 'Nəticələr', tvStu: 'Şagirdlər', tvMiss: 'Ən çox səhv edilən suallar', q: 'Sual', of: 'şagird', att: 'cəhd', noMiss: 'Səhv yoxdur', merge: 'Birləşdir / adı düzəlt', mergeT: 'Hansı qovluqla birləşsin?', mergeH: 'Düzgün adı yazın və ya aşağıdan qovluq seçin', newName: 'Yeni ad', mergeQ: 'Birləşdirilsin?', mergeS: 'Sheet-də də ad dəyişəcək.', mergeY: 'Bəli, birləşdir', merged: 'Birləşdirildi', cancel: 'Ləğv et', photo: 'şəkil', isnew: 'yeni', back: 'Geri',
     mLink: 'Link', mPw: 'Parol', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9-cu sinif', '11th Grade DIM': 'DİM 11-ci sinif', 'SAT': 'SAT' } },
   en: { tests: 'Tests & passwords', res: 'Results', key: 'Enter the teacher key', enter: 'Sign in', wrong: 'Wrong key.', err: 'Error: ', load: 'Loading…', rload: 'Loading results…',
     search: 'Search: topic, test, ID…', all: 'All', none: 'Nothing found', copy: 'Copy', open: 'Open', copied: 'Copied', copyMan: 'Copy this:', test: 'tests',
-    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', byt: 'By Topics', rep: 'Report for parents', prog: 'Progress', up: 'improving', down: 'declining', flat: 'steady', weak: 'Weak topics', strong: 'Strong topics', noTopic: 'Not enough topic data yet', noWeak: 'No weak topics — all topics above 70%', few: 'At least 2 results are needed for the chart', rTitle: 'DIGIMATH — student report', rStu: 'Student', rDate: 'Date', rLast: 'Latest results', rAvg: 'Average', rTr: 'Progress', rWeak: 'Topics that need attention', rStrong: 'Strong topics', rTests: 'tests', hi: 'Hello, teacher! 👋', today: 'today', tTests: 'tests in total', newR: 'unseen results', resW: 'results', sub: 'What are we sending today?', qAns: 'Correct answer', qSol: 'Solution', qDz: 'Desmos solution', qLoad: 'Loading question…', qClose: 'Close', qNo: 'Question not found', rk: 'Ranking', rkT: 'Weekly leaderboard', wk0: 'This week', wk1: 'Last week', rkNone: 'No results in this week.', rkPts: 'pts', rkInfo: 'Points = correct answers during the week. Every week is kept – use the arrows.', stus: 'Students', sName: 'Name and surname', sGroup: 'Group (optional)', sAdd: 'Add', sSug: 'Students who have results but no code yet — tap to create a code:', sNone: 'No students yet. Add one above.', sDelQ: 'Delete this student code? Results stay.', sAdded: 'Code created', sMsg: 'Hi {n}! 👋\nDIGIMATH app: https://digimathaz.github.io/\nYour personal code: *{c}*\nOpen the app → "Sign in" → enter the code. After that you do not need to type your name in tests.', pdf: 'Download PDF', showKey: 'Show answers', pdfQ: 'Include the answer key in the PDF?', pdfNo: 'Without answers', pdfKey: 'With answer key', pdfMaking: 'Making the PDF…', pdfName: 'Name, surname', pdfDate: 'Date', pdfAk: 'Answer key', qWr: 'Written task', openT: 'Open test', stats: 'Results', tvStu: 'Students', tvMiss: 'Most missed questions', q: 'Question', of: 'students', att: 'attempts', noMiss: 'No mistakes', merge: 'Merge / fix name', mergeT: 'Merge with which folder?', mergeH: 'Type the correct name or pick a folder below', newName: 'New name', mergeQ: 'Merge?', mergeS: 'The name will also change in the Sheet.', mergeY: 'Yes, merge', merged: 'Merged', cancel: 'Cancel', photo: 'photo', isnew: 'new', back: 'Back',
+    filter: 'Filter: student name or test…', fstu: 'Search student…', res1: 'results', last: 'last', avg: 'avg', noRes: 'No results', mist: 'Mistakes: ', del: 'Delete', delQ: 'Delete for sure?', delS: 'It will also be removed from the Sheet. This cannot be undone.', yes: 'Yes, delete', no: 'No', deleted: 'Deleted', byt: 'By Topics', rep: 'Report for parents', prog: 'Progress', up: 'improving', down: 'declining', flat: 'steady', weak: 'Weak topics', strong: 'Strong topics', noTopic: 'Not enough topic data yet', noWeak: 'No weak topics — all topics above 70%', few: 'At least 2 results are needed for the chart', rTitle: 'DIGIMATH — student report', rStu: 'Student', rDate: 'Date', rLast: 'Latest results', rAvg: 'Average', rTr: 'Progress', rWeak: 'Topics that need attention', rStrong: 'Strong topics', rTests: 'tests', hi: 'Hello, teacher! 👋', today: 'today', tTests: 'tests in total', newR: 'unseen results', resW: 'results', sub: 'What are we sending today?', qAns: 'Correct answer', qSol: 'Solution', qDz: 'Desmos solution', qLoad: 'Loading question…', qClose: 'Close', qNo: 'Question not found', rk: 'Ranking', rkT: 'Weekly leaderboard', wk0: 'This week', wk1: 'Last week', rkNone: 'No results in this week.', rkPts: 'pts', rkInfo: 'Points = correct answers during the week. Every week is kept – use the arrows.', stus: 'Students', sName: 'Name and surname', sGroup: 'Group (optional)', sAdd: 'Add', sSug: 'Students who have results but no code yet — tap to create a code:', sNone: 'No students yet. Add one above.', sDelQ: 'Delete this student code? Results stay.', sAdded: 'Code created', sMsg: 'Hi {n}! 👋\nDIGIMATH app: https://digimathaz.github.io/\nYour personal code: *{c}*\nOpen the app → "Sign in" → enter the code. After that you do not need to type your name in tests.', pdf: 'Download PDF', showKey: 'Show answers', pdfQ: 'Include the answer key in the PDF?', pdfNo: 'Without answers', pdfKey: 'With answer key', pdfMaking: 'Making the PDF…', pdfName: 'Name, surname', pdfDate: 'Date', pdfAk: 'Answer key', qWr: 'Written task', expl: 'Explained', your: '✘ Student\'s answer', noAns: '✘ The student left this question blank', openT: 'Open test', stats: 'Results', tvStu: 'Students', tvMiss: 'Most missed questions', q: 'Question', of: 'students', att: 'attempts', noMiss: 'No mistakes', merge: 'Merge / fix name', mergeT: 'Merge with which folder?', mergeH: 'Type the correct name or pick a folder below', newName: 'New name', mergeQ: 'Merge?', mergeS: 'The name will also change in the Sheet.', mergeY: 'Yes, merge', merged: 'Merged', cancel: 'Cancel', photo: 'photo', isnew: 'new', back: 'Back',
     mLink: 'Link', mPw: 'Password', mDl: 'Deadline', sec: { '9th Grade DIM': 'DİM 9th Grade', '11th Grade DIM': 'DİM 11th Grade', 'SAT': 'SAT' } }
 };
 var GRP = { ALGEBRA: '1 · By Topics · Algebra', GEOMETRY: '2 · By Topics · Geometry', PP: '3 · Past Papers', PPT: '4 · Past Papers by Topics', OTK: '5 · OTK Trial Exams', OTKT: '6 · OTK Sorted by Topic',
@@ -144,21 +144,27 @@ function results() {
   h += list.map(function (r, j) {
     var pc = r[6] ? Math.round(r[5] / r[6] * 100) : 0, cl = pc >= 80 ? 'g' : pc >= 50 ? 'y' : 'bad';
     var ph = String(r[9] || '').match(/https?:\/\/\S+/g) || [];
-    return '<div class="r ' + cl + '"><span class="sc">' + esc(r[5]) + ' / ' + esc(r[6]) + '</span><div class="n">' + esc(r[4]) + (r[0] > seenAt ? '<span class="new">' + t().isnew + '</span>' : '') + '</div>' +
+    return '<div class="r ' + cl + (r[11] ? ' done' : '') + '"><span class="sc">' + esc(r[5]) + ' / ' + esc(r[6]) + '</span><div class="n">' + esc(r[4]) + (r[0] > seenAt ? '<span class="new">' + t().isnew + '</span>' : '') + '</div>' +
       '<div class="d">' + esc(secName(r[1])) + ' · <a href="#" data-tv="' + esc(r[2]) + '">' + esc(top[r[2]] || '') + ' · ' + esc(r[3]) + ' 📊</a></div>' +
-      '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + qchips(r[2], r[8]) : '') + '</div>' +
+      '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + qchips(r[2], r[8], r) : '') + '</div>' +
       (ph.length ? '<div class="d">📷 ' + ph.map(function (u, i) { return '<a target="_blank" rel="noopener" href="' + esc(u) + '">' + t().photo + ' ' + (i + 1) + '</a>'; }).join(' · ') + '</div>' : '') +
-      '<button class="del" data-del="' + j + '">🗑 ' + t().del + '</button></div>';
+      '<div class="ra"><label class="ex"><input type="checkbox" data-ex="' + j + '"' + (r[11] ? ' checked' : '') + '> ' + t().expl + '</label><button class="del" data-del="' + j + '">' + t().del + '</button></div></div>';
   }).join('') || '<p class="msg">' + t().noRes + '</p>';
   $('m').innerHTML = h; qLinks(); $('allst').onclick = function (ev) { ev.preventDefault(); stu = null; window._rf = ''; results(); };
   $('mg').onclick = mergeDlg; $('rep').onclick = report; tvLinks();
   var ri = $('rf'); ri.oninput = function () { window._rf = ri.value; var p = ri.selectionStart; results(); var n = $('rf'); n.focus(); n.setSelectionRange(p, p); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ex]'), function (e) { e.onchange = function () {
+    var r = list[+e.getAttribute('data-ex')], v = e.checked ? 1 : 0, card = e.closest('.r');
+    r[11] = v; card.classList.toggle('done', !!v); e.disabled = true;
+    api('tmark', [KEY, r[1], r[0], r[2], r[4], v]).then(function () { e.disabled = false; })
+      .catch(function (er) { r[11] = v ? 0 : 1; e.checked = !v; card.classList.toggle('done', !v); e.disabled = false; alert(t().err + er.message); });
+  }; });
   Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function (e) { e.onclick = function () {
     var r = list[+e.getAttribute('data-del')];
     ask(r[4] + ' · ' + r[3] + ' · ' + r[5] + ' / ' + r[6], function () {
     e.disabled = true; e.textContent = '…';
     api('tdel', [KEY, r[1], r[0], r[2], r[4]]).then(function () { RES = RES.filter(function (x) { return x !== r; }); toast(t().deleted); results(); })
-      .catch(function (er) { e.disabled = false; e.textContent = '🗑 ' + t().del; alert(t().err + er.message); });
+      .catch(function (er) { e.disabled = false; e.textContent = t().del; alert(t().err + er.message); });
     });
   }; });
   if (RES.length) { seen = Math.max(seen, RES[0][0]); try { localStorage.setItem('dm_seen', seen); } catch (e) {} }
@@ -200,8 +206,8 @@ function testView(id) {
       return '<div class="bar qbar" data-qid="' + esc(id) + '" data-qn="' + q + '"><span class="bq">' + t().q + ' ' + q + ' 🔍</span><span class="bb"><i style="width:' + p + '%"></i></span><span class="bn">' + miss[q] + ' / ' + n + '</span></div>'; }).join('') : '<p class="msg">' + t().noMiss + '</p>');
     h += '<h3>' + t().tvStu + '</h3>' + list.slice().sort(function (a, b) { return (b[6] ? b[5] / b[6] : 0) - (a[6] ? a[5] / a[6] : 0) || b[0] - a[0]; }).map(function (r) {
       var pc = r[6] ? Math.round(r[5] / r[6] * 100) : 0, cl = pc >= 80 ? 'g' : pc >= 50 ? 'y' : 'bad';
-      return '<div class="r ' + cl + '" data-st="' + esc(nk(r[4])) + '"><span class="sc">' + esc(r[5]) + ' / ' + esc(r[6]) + '</span><div class="n">' + esc(r[4]) + '</div>' +
-        '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + qchips(r[2], r[8]) : '') + '</div></div>'; }).join('');
+      return '<div class="r ' + cl + (r[11] ? ' done' : '') + '" data-st="' + esc(nk(r[4])) + '"><span class="sc">' + esc(r[5]) + ' / ' + esc(r[6]) + '</span><div class="n">' + esc(r[4]) + '</div>' +
+        '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + qchips(r[2], r[8], r) : '') + '</div></div>'; }).join('');
   }
   $('m').innerHTML = h;
   $('tvb').onclick = function (ev) { ev.preventDefault(); tv = null; tests(); };
@@ -282,8 +288,9 @@ function report() {
 }
 // folder key: same student even if typed with/without Azerbaijani letters (ə/e/a, ı/i, ü/u, ö/o, ş/s, ç/c, ğ/g), capitals, dots or extra spaces
 // ---------- open a question from its number (mistakes / most-missed) ----------
-function qchips(id, w) {
-  return (String(w).match(/\d+/g) || []).map(function (n) { return '<a href="#" class="qc" data-qid="' + esc(id) + '" data-qn="' + n + '">' + n + '</a>'; }).join(' ');
+function qchips(id, w, r) {
+  var ri = r && RES ? RES.indexOf(r) : -1;
+  return (String(w).match(/\d+/g) || []).map(function (n) { return '<a href="#" class="qc" data-qid="' + esc(id) + '" data-qn="' + n + '"' + (ri >= 0 ? ' data-ri="' + ri + '"' : '') + '>' + n + '</a>'; }).join(' ');
 }
 function otLinks() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-ot]'), function (e) { e.onclick = function (ev) { ev.preventDefault(); openTest(e.getAttribute('data-ot')); }; });
@@ -291,7 +298,7 @@ function otLinks() {
 }
 function qLinks() {
   otLinks();
-  Array.prototype.forEach.call(document.querySelectorAll('[data-qn]'), function (e) { e.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); showQ(e.getAttribute('data-qid'), +e.getAttribute('data-qn')); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-qn]'), function (e) { e.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); showQ(e.getAttribute('data-qid'), +e.getAttribute('data-qn'), e.getAttribute('data-ri')); }; });
 }
 var QC = {};
 function tbh(x) { if (!x || !x.h) return ''; return '<div class="tbw">' + (x.c ? '<div class="tbc">' + esc(x.c) + '</div>' : '') + '<table class="tbx"><tr>' + x.h.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>' + (x.r || []).map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>'; }
@@ -305,11 +312,19 @@ function qhtml(q) {
   if (q.dz) h += '<a class="b b3" target="_blank" rel="noopener" href="' + esc(q.dz) + '">📈 ' + t().qDz + '</a>';
   return h + '</div>';
 }
-function showQ(id, n) {
+// the student's own answer to question n of result row RES[ri] ({has:false} for results saved before this feature)
+function yourAns(ri, n) {
+  var r = ri != null && RES ? RES[+ri] : null, j = null;
+  if (!r || !r[10]) return { has: false };
+  try { j = JSON.parse(r[10]); } catch (e) { return { has: false }; }
+  return { has: true, v: Object.prototype.hasOwnProperty.call(j, n) ? j[n] : null };
+}
+function showQ(id, n, ri) {
+  var yo = yourAns(ri, n);
   var row = (ROWS || []).filter(function (r) { return r[1] == id; })[0];
   var d = modal('<div class="q2">' + t().q + ' ' + n + '</div><div class="ia">' + esc(row ? row[3] + ' · ' + row[4] : id) + '</div><div id="qbody" class="qbody"><p class="msg small">' + t().qLoad + '</p></div><div class="bt"><button class="no">' + t().qClose + '</button></div>');
   d.querySelector('.dlg').classList.add('wide');
-  var k = id + '#' + n, put = function (q) { var b = d.querySelector('#qbody'); if (b) b.innerHTML = q ? qhtml2(q) : '<p class="msg small">' + t().qNo + '</p>'; };
+  var k = id + '#' + n, put = function (q) { var b = d.querySelector('#qbody'); if (b) b.innerHTML = q ? qhtml2(q, 0, yo) : '<p class="msg small">' + t().qNo + '</p>'; };
   if (QC[k]) return put(QC[k]);
   api('tq', [KEY, id, [n]]).then(function (r) { var q = (r.q || [])[0]; if (q) QC[k] = q; put(q); }).catch(function (e) { var b = d.querySelector('#qbody'); if (b) b.innerHTML = '<p class="msg small">' + t().err + esc(e.message) + '</p>'; });
 }
@@ -325,7 +340,7 @@ function students() {
   if (sug.length) h += '<div class="sug"><small>' + t().sSug + '</small>' + sug.slice(0, 60).map(function (n) { return '<a href="#" data-sn="' + esc(n) + '">+ ' + esc(n) + '</a>'; }).join('') + '</div>';
   h += STU.slice().sort(function (a, b) { return a[1].localeCompare(b[1], 'az'); }).map(function (s) {
     return '<div class="sc2"><div class="n">' + esc(s[1]) + '</div>' + (s[2] ? '<div class="g">' + esc(s[2]) + '</div>' : '') + '<span class="code">' + esc(s[0]) + '</span><br>' +
-      '<button class="b b1" data-sc="' + esc(s[0]) + '">' + t().copy + '</button><a class="b b2" href="#" data-sw="' + esc(s[0]) + '">WhatsApp</a><button class="del" style="display:inline-block;margin:2px 0 0" data-sd="' + esc(s[0]) + '">🗑 ' + t().del + '</button></div>';
+      '<button class="b b1" data-sc="' + esc(s[0]) + '">' + t().copy + '</button><a class="b b2" href="#" data-sw="' + esc(s[0]) + '">WhatsApp</a><button class="del" style="display:inline-block;margin:2px 0 0" data-sd="' + esc(s[0]) + '">' + t().del + '</button></div>';
   }).join('') || '<p class="msg">' + t().sNone + '</p>';
   $('m').innerHTML = h;
   var add = function (name) {
@@ -343,19 +358,21 @@ function students() {
 function stuName0(n) { return String(n).trim().replace(/\s+/g, ' '); }
 // ---------- full test inside the teacher app (no name / password) + PDF download ----------
 var TT = {}, LET = 'ABCDEFGH';
-function optText(o) { return o.tb || o.fig ? esc(o.dv || '') + tbh(o.tb) + (o.fig ? '<img src="' + o.fig + '">' : '') : esc(o.v); }
+function optText(o) { return o.tb || o.fig ? esc(o.dv || '') + tbh(o.tb) + (o.fig ? '<img src="' + o.fig + '">' : '') : esc(String(o.v).replace(/^\s*[A-H]\)\s*/, '')); }
 function ansText(q) {
   if (q.o && q.o.length && (q.y == 'mc' || q.y == 'cb')) {
-    var L = []; q.o.forEach(function (o, i) { if ((q.a || []).indexOf(o.v) >= 0) L.push(LET.charAt(i) + ((o.tb || o.fig) ? '' : ') ' + o.v)); });
+    var L = []; q.o.forEach(function (o, i) { if ((q.a || []).indexOf(o.v) >= 0) L.push(LET.charAt(i) + ((o.tb || o.fig) ? '' : ') ' + String(o.v).replace(/^\s*[A-H]\)\s*/, ''))); });
     if (L.length) return L.join(', ');
   }
   return (q.a || []).join(' / ');
 }
 // one question: options are lettered and NOT marked; the answer is shown in a separate line (can be hidden)
-function qhtml2(q, num) {
+function qhtml2(q, num, yo) {
+  var mine = function (o) { if (!yo || !yo.has || yo.v == null) return false; return [].concat(yo.v).map(String).indexOf(String(o.v)) >= 0; }, shown = false;
   var h = '<div class="qv">' + (num ? '<div class="qn">' + num + '</div>' : '') + (q.pre || []).filter(Boolean).map(function (s) { return '<img src="' + s + '">'; }).join('') +
     '<div class="qtx">' + esc(num ? String(q.t).replace(/^\s*\d+\s*[.)]\s*/, '') : q.t) + '</div>' + (q.d ? '<div class="qds">' + esc(q.d) + '</div>' : '') + tbh(q.tb) + tbh(q.tb2) + (q.fig ? '<img src="' + q.fig + '">' : '') + (q.img ? '<img src="' + q.img + '">' : '');
-  if (q.o && q.o.length) h += '<div class="qo">' + q.o.map(function (o, i) { return '<div class="qop"><b class="ql">' + LET.charAt(i) + ')</b> ' + optText(o) + (o.img ? '<img src="' + o.img + '">' : '') + '</div>'; }).join('') + '</div>';
+  if (q.o && q.o.length) h += '<div class="qo">' + q.o.map(function (o, i) { var m = mine(o); if (m) shown = true; return '<div class="qop' + (m ? ' mine' : '') + '"><b class="ql">' + LET.charAt(i) + ')</b> ' + optText(o) + (o.img ? '<img src="' + o.img + '">' : '') + (m ? '<span class="yl">' + t().your + '</span>' : '') + '</div>'; }).join('') + '</div>';
+  if (yo && yo.has && !shown) h += '<div class="yline">' + (yo.v == null || yo.v === '' ? t().noAns : t().your + ': <b>' + esc([].concat(yo.v).join(', ')) + '</b>') + '</div>';
   if (q.y == 'other') h += '<div class="qw">✍ ' + t().qWr + '</div>';
   var k = '';
   if (q.a && q.a.length) k += '<div class="qa">' + t().qAns + ': <b>' + esc(ansText(q)) + '</b></div>';
