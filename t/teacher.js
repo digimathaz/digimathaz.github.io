@@ -449,18 +449,20 @@ function folders(h, fl) {
   if (RES.length) { seen = Math.max(seen, RES[0][0]); try { localStorage.setItem('dm_seen', seen); } catch (e) {} }
 }
 function fetchRes() {
-  return retry('tres', [KEY, 1000]).then(function (r) { RES = r; if (tab == 2) results(); else if (tab == 3) students(); else if (tv || (!path.length && document.activeElement !== $('q'))) tests(); }).catch(function (e) { $('m').innerHTML = '<p class="msg">' + t().err + esc(e.message) + '</p>'; });
+  return retry('tres', [KEY, 1000]).then(function (r) { RES = r; if (tab == 2) results(); else if (tab == 3) students(); else if (tab == 1 && (tv || (!path.length && document.activeElement !== $('q')))) tests(); }).catch(function (e) { $('m').innerHTML = '<p class="msg">' + t().err + esc(e.message) + '</p>'; });
 }
 // ---------- Hesabatlar: monthly parent reports (Tədris hesabatı) ----------
 var REPS = null, RSTU = null, CUR = null, RST = null, RTESTS = null;
 var AZM = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'];
 var COURSES = ['SAT', 'DİM 9', 'DİM 11', 'DİM', 'IGCSE', 'A-Level', 'IB', 'Məktəb riyaziyyatı'];
 var ATL = { v: 'Vaxtında', l5: '5 dəq gecikib', l10: '10 dəq gecikib', l15: '15+ dəq gecikib', a: 'Gəlməyib' };
-function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+// dates may come back from the Sheet as text "2026-12-12" or as a full date text – always turn them into yyyy-mm-dd
+function nd(x) { if (!x) return ''; var m = String(x).match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0]; var d = new Date(x); return isNaN(d) ? '' : isoD(d); }
 function isoD(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-function dTxt(iso) { if (!iso) return ''; var p = iso.split('-'); return (+p[2]) + ' ' + AZM[+p[1] - 1]; }
-function perTxt(r) { var a = r.from ? r.from.split('-') : null, b = r.to ? r.to.split('-') : null; if (!a) return ''; return (+a[2]) + ' ' + cap(AZM[+a[1] - 1]) + (a[0] != (b || a)[0] ? ' ' + a[0] : '') + ' - ' + (b ? (+b[2]) + ' ' + cap(AZM[+b[1] - 1]) + ' ' + b[0] : '…'); }
-function monTxt(r) { var a = (r.to || r.from || '').split('-'); return a.length > 1 ? cap(AZM[+a[1] - 1]) + ' ' + a[0] : ''; }
+function dTxt(iso) { iso = nd(iso); if (!iso) return ''; var p = iso.split('-'); return (+p[2]) + ' ' + AZM[+p[1] - 1]; }
+function perTxt(r) { var f = nd(r.from), e = nd(r.to), a = f ? f.split('-') : null, b = e ? e.split('-') : null; if (!a) return ''; return (+a[2]) + ' ' + cap(AZM[+a[1] - 1]) + (a[0] != (b || a)[0] ? ' ' + a[0] : '') + ' - ' + (b ? (+b[2]) + ' ' + cap(AZM[+b[1] - 1]) + ' ' + b[0] : '…'); }
+function monTxt(r) { var a = (nd(r.to) || nd(r.from) || '').split('-'); return a.length > 1 ? cap(AZM[+a[1] - 1]) + ' ' + a[0] : ''; }
 function rsave(now) {
   if (!CUR) return; clearTimeout(RST); var c0 = CUR, el = $('rsv'); if (el) { el.textContent = '…'; el.className = 'rsv'; }
   RST = setTimeout(function () {
@@ -484,7 +486,7 @@ function reports() {
   if (!keys.length) h += '<p class="msg">Hələ şagird qovluğu yoxdur. Yuxarıdakı düymə ilə şagird əlavə edin.</p>';
   $('m').innerHTML = h;
   $('rpadd').onclick = function () {
-    var d = modal('<div class="q2">Şagird əlavə et</div><div class="rlbl">Ad və soyad</div><input class="s" id="rnm" placeholder="Məsələn: Kənan Tağıyev"><div class="bt"><button class="no">' + t().no + '</button><button class="yes2" id="rnok">Yarat</button></div>');
+    var d = modal('<div class="q2">Şagird əlavə et</div><div class="rlbl">Ad və soyad</div><input class="s" id="rnm" placeholder="Ad və soyad"><div class="bt"><button class="no">' + t().no + '</button><button class="yes2" id="rnok">Yarat</button></div>');
     var inp = d.querySelector('#rnm'); setTimeout(function () { inp.focus(); }, 50);
     d.querySelector('#rnok').onclick = function () {
       var n = String(inp.value || '').trim().replace(/\s+/g, ' '); if (n.split(' ').length < 2) { toast('Ad və soyad yazın'); inp.focus(); return; }
@@ -497,7 +499,7 @@ function reports() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-rs]'), function (e) { e.onclick = function () { RSTU = e.getAttribute('data-rs'); reports(); window.scrollTo(0, 0); }; });
 }
 function rfolder() {
-  var fold = REPS.filter(function (r) { return nk(r[1]) == nk(RSTU) && r[6] == 'folder'; }), list = REPS.filter(function (r) { return nk(r[1]) == nk(RSTU) && r[6] != 'folder'; }).sort(function (a, b) { return (b[3] || '').localeCompare(a[3] || ''); });
+  var fold = REPS.filter(function (r) { return nk(r[1]) == nk(RSTU) && r[6] == 'folder'; }), list = REPS.filter(function (r) { return nk(r[1]) == nk(RSTU) && r[6] != 'folder'; }).sort(function (a, b) { return nd(b[3]).localeCompare(nd(a[3])); });
   var h = '<div class="crumb"><a href="#" id="rall">Hesabatlar</a> › ' + esc(RSTU) + '</div><button class="b rpdf" id="rnew">＋ Yeni hesabat</button>';
   h += list.map(function (r) {
     return '<div class="r rrep" data-ri="' + esc(r[0]) + '"><span class="sc"><span class="rpill ' + (r[6] == 'sent' ? 'ok' : 'dr') + '">' + (r[6] == 'sent' ? 'Göndərildi ✔' : 'Davam edir') + '</span></span><div class="n">' + esc(monTxt({ from: r[3], to: r[4] })) + ' · ' + esc(r[2]) + '</div><div class="d">' + esc(perTxt({ from: r[3], to: r[4] })) + ' · ' + r[7] + ' dərs</div></div>';
@@ -506,10 +508,10 @@ function rfolder() {
   if ($('rfdel')) $('rfdel').onclick = function () { ask(RSTU, function () { Promise.all(fold.map(function (r) { return api('rdel', [KEY, r[0]]); })).then(function () { REPS = null; RSTU = null; toast(t().deleted); reports(); }).catch(function (e) { alert(t().err + e.message); }); }); };
   $('rall').onclick = function (ev) { ev.preventDefault(); RSTU = null; reports(); };
   $('rnew').onclick = rnewDlg;
-  Array.prototype.forEach.call(document.querySelectorAll('[data-ri]'), function (e) { e.onclick = function () { $('m').innerHTML = '<p class="msg">' + t().load + '</p>'; api('rget', [KEY, e.getAttribute('data-ri')]).then(function (r) { CUR = r; RTESTS = null; reports(); window.scrollTo(0, 0); }).catch(function (er) { alert(t().err + er.message); reports(); }); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ri]'), function (e) { e.onclick = function () { $('m').innerHTML = '<p class="msg">' + t().load + '</p>'; api('rget', [KEY, e.getAttribute('data-ri')]).then(function (r) { r.from = nd(r.from); r.to = nd(r.to); r.L = (r.L || []).map(function (l) { l.date = nd(l.date); return l; }); CUR = r; RTESTS = null; reports(); window.scrollTo(0, 0); }).catch(function (er) { alert(t().err + er.message); reports(); }); }; });
 }
 function rnewDlg() {
-  var last = REPS.filter(function (r) { return nk(r[1]) == nk(RSTU) && r[6] != 'folder'; }).sort(function (a, b) { return (b[3] || '').localeCompare(a[3] || ''); })[0], c0 = last ? last[2] : 'SAT';
+  var last = REPS.filter(function (r) { return nk(r[1]) == nk(RSTU) && r[6] != 'folder'; }).sort(function (a, b) { return nd(b[3]).localeCompare(nd(a[3])); })[0], c0 = last ? last[2] : 'SAT';
   var d = modal('<div class="q2">Yeni hesabat</div><div class="ia">' + esc(RSTU) + '</div><div class="rlbl">Riyaziyyat kursunun növü</div><div class="rseg" id="rcs">' + COURSES.map(function (c) { return '<span data-c="' + esc(c) + '" class="' + (c == c0 ? 'rsel' : '') + '">' + esc(c) + '</span>'; }).join('') + '</div>' +
     '<div class="rlbl">Hesabat aralığı: başlanğıc</div><input type="date" class="s" id="rfrom" value="' + isoD() + '"><div class="rlbl">Son (sonra da yazmaq olar)</div><input type="date" class="s" id="rto">' +
     '<div class="bt"><button class="no">' + t().no + '</button><button class="yes2" id="rgo">Yarat</button></div>');
