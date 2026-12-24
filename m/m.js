@@ -90,8 +90,7 @@ function payInfo(sid) {
     else q.push(d);
   });
   // each payment covers the next N lessons starting from the payment day (lessons before the first payment: unknown, no mark)
-  // (parents often pay a few days after the package started: a payment may also cover unpaid lessons of the previous 6 days)
-  var back = function (d) { var x = pd(d); x.setDate(x.getDate() - 6); return iso(x); };
+  var back = function (d) { return d; };
   var cov = {}, extra = 0, first = np.length ? back(np[0].date) : null;
   np.forEach(function (p) {
     var n = +p.cover || 0, b = back(p.date);
@@ -113,10 +112,20 @@ function status(s) {
     if (pi.mpaid[m]) return { cls: 'g', txt: MON[+m.slice(5) - 1] + ' ödənilib', bad: false, pi: pi };
     return { cls: 'r', txt: MON[+m.slice(5) - 1] + ' ödənməyib', bad: has || DB.schedule.some(function (c) { return c.sids.indexOf(s.id) >= 0; }), pi: pi };
   }
-  if (pi.owe > 0) return { cls: 'r', txt: pi.owe + ' dərs ödənməyib', bad: true, pi: pi };
-  if (pi.left == 0) return { cls: 'o', txt: 'Paket bitdi', bad: true, pi: pi };
-  if (pi.left == 1) return { cls: 'o', txt: '1 dərs qalıb', bad: false, warn: true, pi: pi };
-  return { cls: 'g', txt: pi.left + ' dərs qalıb', bad: false, pi: pi };
+  var np = DB.payments.filter(function (p) { return p.sid == s.id && p.cover != 'm'; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  var l = DB.lessons[s.id] || {}, from = (DB.settings && DB.settings.payFrom) || '2000-01-01';
+  if (!np.length) {
+    var dn = Object.keys(l).filter(function (d) { return d >= from && l[d][0] == 'd'; }).length;
+    return { cls: dn ? 'r' : '', txt: 'Ödəniş yazılmayıb', bad: dn > 0, pi: pi };
+  }
+  // the last package starts on the last (full) payment day; small part-payments after it add to it
+  var i0 = np.length - 1; while (i0 > 0 && s.n && +np[i0].cover < s.n * 0.6) i0--;
+  var start = np[i0].date, total = 0; for (var i = i0; i < np.length; i++) total += +np[i].cover || 0;
+  var done = Object.keys(l).filter(function (d) { return d >= start && l[d][0] == 'd'; }).length, left = total - done;
+  var base = 'keçib ' + done + '/' + total;
+  if (left < 0) return { cls: 'r', txt: base + ' · ' + (-left) + ' ödənməyib', bad: true, pi: pi };
+  if (left == 0) return { cls: 'o', txt: base + ' · ödəniş vaxtı', bad: true, pi: pi };
+  return { cls: left == 1 ? 'o' : 'g', txt: base + ' · qalıb ' + left, bad: false, warn: left == 1, pi: pi };
 }
 function wa(phone, text) {
   var d = String(phone || '').replace(/\D/g, ''); if (!d) return '';
@@ -192,7 +201,7 @@ function vLes() {
     act().map(function (s) { return '<option value="' + s.id + '"' + (UI.sid == s.id ? ' selected' : '') + '>' + esc(nm(s)) + '</option>'; }).join('') + '</select><span class="sp"></span>' +
     '<button class="btn sm" onclick="refill()">↻ Cədvəldən doldur</button></div>' +
     '<div class="leg"><span><i style="background:var(--y)"></i>planlı</span><span><i style="background:var(--g)"></i>keçildi</span><span><i style="background:#cfd3dc"></i>ləğv</span>' +
-    '<span><i style="background:#fff;border:2px solid var(--n)"></i>ödəniş günü</span><span><i style="background:#fff;border-bottom:3px solid #16803c"></i>ödənilib</span><span><i style="background:#fff;border-bottom:3px solid var(--r)"></i>ödənməyib</span></div></div>';
+    '<span><i style="background:#fff;border-bottom:3px solid #16803c"></i>ödənilib</span><span><i style="background:#fff;border-bottom:3px solid var(--r)"></i>ödənməyib</span></div></div>';
   if (!list.length) return h + '<div class="card muted">Bu ay üçün dərs yoxdur.</div>';
   h += '<div class="card" style="padding:0"><div class="gw"><table class="gt"><tr><th class="gn">Ad</th>';
   for (var i = 1; i <= dn; i++) { var d = m + '-' + p2(i), w = dow(d); h += '<th class="' + (w > 5 ? 'we ' : '') + (d == t ? 'td' : '') + '"><span>' + RW[w] + '</span>' + i + '</th>'; }
@@ -204,7 +213,7 @@ function vLes() {
     for (var i = 1; i <= dn; i++) {
       var d = m + '-' + p2(i), v = l[d], w = dow(d), c = v ? (v[0] == 'd' ? 'cd' : v[0] == 'c' ? 'cc' : 'cp') : '';
       var tg = v && v[0] != 'c' && pi.tag[d] !== undefined ? (pi.tag[d] ? ' pd' : ' np') : '';
-      h += '<td class="gc ' + c + tg + (pays[d] ? ' py' : '') + (w > 5 ? ' we' : '') + (d == t ? ' td' : '') + '" onclick="cellAct(\'' + s.id + '\',\'' + d + '\')"' + (pays[d] ? ' title="Ödəniş: ' + Math.round(pays[d]) + ' ₼"' : '') + '>' + (v ? i : '') + '</td>';
+      h += '<td class="gc ' + c + tg + (w > 5 ? ' we' : '') + (d == t ? ' td' : '') + '" onclick="cellAct(\'' + s.id + '\',\'' + d + '\')"' + '>' + (v ? i : '') + '</td>';
     }
     h += '<td class="gs">' + (st ? '<span class="pill ' + st.cls + '">' + st.txt + '</span>' : '<span class="pill">bitib</span>') + '</td></tr>';
   });
