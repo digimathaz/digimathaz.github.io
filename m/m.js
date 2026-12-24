@@ -167,6 +167,7 @@ function go(t) {
 function render() {
   var f = { home: vHome, les: vLes, pay: vPay, stu: vStu, sch: vSch, money: vMoney, rec: vRec }[TAB];
   $('main').innerHTML = f();
+  if (TAB == 'rec') Array.prototype.forEach.call(document.querySelectorAll('.rcn'), function (t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
   if (TAB == 'les') { var g = document.querySelector('.gw'), th = g && g.querySelector('th.td'); if (th) g.scrollLeft = Math.max(0, th.offsetLeft - 200); }
 }
 function sheet(h) { $('sheet').innerHTML = h; $('sheet').style.display = 'block'; $('bg').style.display = 'block'; }
@@ -474,18 +475,54 @@ function copyExp() { var p = (DB.money || {})[addM(UI.ym, -1)]; if (!p || !p.exp
 // ---------- RECEIPTS (VÖEN) ----------
 function vRec() {
   var r = DB.receipts = DB.receipts || { owner: '', voen: '', series: '', rows: [] };
-  var cnt = function (m) { var ps = DB.payments.filter(function (p) { return pM(p) == m; }); return ps.length ? ps.filter(function (p) { return p.rc; }).length + '/' + ps.length : ''; };
   var h = '<div class="card"><h3>VÖEN məlumatları</h3><div class="grid2"><div><label>Ad, soyad</label><input value="' + esc(r.owner) + '" onchange="DB.receipts.owner=this.value;mark(\'receipts\')"></div><div><label>VÖEN №</label><input value="' + esc(r.voen) + '" onchange="DB.receipts.voen=this.value;mark(\'receipts\')"></div><div><label>Mədaxil qəbzi seriyası</label><input value="' + esc(r.series) + '" onchange="DB.receipts.series=this.value;mark(\'receipts\')"></div></div></div>';
-  var lim = addM(ym(new Date()), 1), rows = r.rows.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return o.x.m <= lim || o.x.nums || o.x.note; }).sort(function (a, b) { return a.x.m < b.x.m ? 1 : -1; });
-  h += '<div class="card"><div class="row"><h3 style="margin:0">Qəbz nömrələri (aylar üzrə)</h3><span class="sp"></span><button class="btn sm p" onclick="recAdd()">+ Ay</button></div><div style="overflow-x:auto"><table><tr><th>Ay</th><th>Qəbz nömrələri</th><th>Qeyd</th><th class="num">Qəbz göndərilən</th></tr>' + rows.map(function (o) {
-    var x = o.x, i = o.i;
-    return '<tr><td style="white-space:nowrap">' + ymName(x.m) + '</td><td><input value="' + esc(x.nums) + '" onchange="DB.receipts.rows[' + i + '].nums=this.value;mark(\'receipts\')"></td><td><input value="' + esc(x.note) + '" onchange="DB.receipts.rows[' + i + '].note=this.value;mark(\'receipts\')"></td><td class="num">' + cnt(x.m) + '</td></tr>';
-  }).join('') + '</table></div></div>';
+  var lim = addM(ym(new Date()), 1), rows = r.rows.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return o.x.m <= lim || o.x.nums || (o.x.files || []).length; }).sort(function (a, b) { return a.x.m < b.x.m ? 1 : -1; });
+  h += '<div class="card"><div class="row"><h3 style="margin:0">Qəbz nömrələri</h3><span class="sp"></span><button class="btn sm p" onclick="recAdd()">+ Ay</button></div>' + rows.map(function (o) {
+    var x = o.x, i = o.i, fs = x.files || [];
+    return '<div class="rc"><b>' + ymName(x.m) + '</b><textarea rows="1" class="rcn" placeholder="Qəbz nömrələri, məs. 918967 - 918974" oninput="this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" onchange="DB.receipts.rows[' + i + '].nums=this.value;mark(\'receipts\')">' + esc(x.nums) + '</textarea>' +
+      '<div class="row" style="margin-top:6px">' + fs.map(function (f, k) { return '<button class="btn sm" onclick="recView(' + i + ',' + k + ')">' + (/pdf/.test(f.t || '') ? '📄' : '🖼') + ' Qəbz ' + (k + 1) + '</button>'; }).join('') +
+      '<label class="btn sm o" style="cursor:pointer;margin:0">📷 Şəkil əlavə et<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="recUp(' + i + ',this.files)"></label></div></div>';
+  }).join('') + '</div>';
   return h;
+}
+// receipt photos: shrunk on the phone, kept in the private Drive folder "DIGIMATH Manager Files"
+function shrink(f) {
+  return new Promise(function (ok, no) {
+    var rd = new FileReader(); rd.onerror = no;
+    rd.onload = function () {
+      if (!/^image\//.test(f.type)) { ok(rd.result); return; }
+      var im = new Image(); im.onerror = function () { ok(rd.result); };
+      im.onload = function () { var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.82)); };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  });
+}
+function recUp(i, files) {
+  var row = DB.receipts.rows[i], list = Array.prototype.slice.call(files || []); if (!list.length) return;
+  toast('Yüklənir… (' + list.length + ')');
+  list.reduce(function (pr, f, k) {
+    return pr.then(function () { return shrink(f); }).then(function (d) { return api('mupload', [PW, 'Qəbz ' + row.m + ' ' + (k + 1) + (/pdf/.test(f.type) ? '.pdf' : '.jpg'), d]); })
+      .then(function (id) { (row.files = row.files || []).push({ id: id, t: /pdf/.test(f.type) ? 'pdf' : 'img' }); mark('receipts'); render(); });
+  }, Promise.resolve()).then(function () { toast('Yükləndi ✓'); }).catch(function (e) { toast('Yüklənmədi: ' + e.message); });
+}
+function recView(i, k) {
+  var f = DB.receipts.rows[i].files[k];
+  sheet('<h3>' + ymName(DB.receipts.rows[i].m) + ' · Qəbz ' + (k + 1) + '</h3><div id="rcv" class="muted">Yüklənir…</div><button class="btn r act" onclick="recDel(' + i + ',' + k + ')">🗑 Sil</button><button class="btn act" onclick="closeSheet()">Bağla</button>');
+  api('mfile', [PW, f.id]).then(function (d) {
+    var e = $('rcv'); if (!e) return;
+    if (/^data:application\/pdf/.test(d)) { var b = atob(d.split(',')[1]), u = new Uint8Array(b.length); for (var j = 0; j < b.length; j++) u[j] = b.charCodeAt(j); var url = URL.createObjectURL(new Blob([u], { type: 'application/pdf' })); e.innerHTML = '<a class="btn p" target="_blank" href="' + url + '">PDF-i aç</a>'; }
+    else e.innerHTML = '<img src="' + d + '" style="width:100%;border-radius:10px">';
+  }).catch(function (x) { var e = $('rcv'); if (e) e.textContent = 'Açılmadı: ' + x.message; });
+}
+function recDel(i, k) {
+  if (!confirm('Bu qəbz şəkli silinsin?')) return;
+  var f = DB.receipts.rows[i].files.splice(k, 1)[0]; mark('receipts'); closeSheet(); render();
+  api('mdelfile', [PW, f.id]).catch(function () {});
 }
 function recAdd() {
   var r = DB.receipts, ms = r.rows.map(function (x) { return x.m; }).sort(), m = ms.length ? addM(ms[ms.length - 1], 1) : ym(new Date());
-  r.rows.push({ m: m, nums: '', note: '' }); mark('receipts'); render();
+  r.rows.push({ m: m, nums: '', files: [] }); mark('receipts'); render();
 }
 
 // ---------- SETTINGS ----------
