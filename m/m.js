@@ -205,7 +205,7 @@ function vLes() {
   if (!list.length) return h + '<div class="card muted">Bu ay üçün dərs yoxdur.</div>';
   h += '<div class="card" style="padding:0"><div class="gw"><table class="gt"><tr><th class="gn">Ad</th>';
   for (var i = 1; i <= dn; i++) { var d = m + '-' + p2(i), w = dow(d); h += '<th class="' + (w > 5 ? 'we ' : '') + (d == t ? 'td' : '') + '"><span>' + RW[w] + '</span>' + i + '</th>'; }
-  h += '<th class="gs">Vəziyyət</th></tr>';
+  h += '</tr>';
   list.forEach(function (s) {
     var l = DB.lessons[s.id] || {}, pi = payInfo(s.id), st = s.active ? status(s) : null, pays = {};
     DB.payments.forEach(function (p) { if (p.sid == s.id && p.date.slice(0, 7) == m) pays[p.date] = (pays[p.date] || 0) + (+p.amt || 0); });
@@ -215,7 +215,7 @@ function vLes() {
       var tg = v && v[0] != 'c' && pi.tag[d] !== undefined ? (pi.tag[d] ? ' pd' : ' np') : '';
       h += '<td class="gc ' + c + tg + (w > 5 ? ' we' : '') + (d == t ? ' td' : '') + '" onclick="cellAct(\'' + s.id + '\',\'' + d + '\')"' + '>' + (v ? i : '') + '</td>';
     }
-    h += '<td class="gs">' + (st ? '<span class="pill ' + st.cls + '">' + st.txt + '</span>' : '<span class="pill">bitib</span>') + '</td></tr>';
+    h += '</tr>';
   });
   return h + '</table></div></div>';
 }
@@ -305,7 +305,7 @@ function vPay() {
     var list = DB.students.filter(function (s) { return s.kind == k[0] && (s.active || DB.payments.some(function (p) { return p.sid == s.id && p.date.slice(0, 7) == m; })); }).sort(function (a, b) { return nm(a).localeCompare(nm(b)); });
     if (!list.length) return;
     var sub = 0;
-    h += '<div class="card"><h3>' + k[1] + '</h3><div style="overflow-x:auto"><table><tr><th>Ad</th><th class="num">Məbləğ</th><th class="num hide-m">1 dərs</th><th>' + MON[+m.slice(5) - 1] + ' ödənişləri</th><th>Vəziyyət</th><th></th></tr>';
+    h += '<div class="card"><h3>' + k[1] + '</h3><div style="overflow-x:auto"><table><tr><th>Ad</th><th class="num">Məbləğ</th><th class="num hide-m">1 dərs</th><th>' + MON[+m.slice(5) - 1] + ' ödənişləri</th><th></th></tr>';
     list.forEach(function (s) {
       var ps = DB.payments.filter(function (p) { return p.sid == s.id && p.date.slice(0, 7) == m; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
       var st = s.active ? status(s) : null;
@@ -313,10 +313,10 @@ function vPay() {
       h += '<tr><td><b style="cursor:pointer;color:var(--n)" onclick="payList(\'' + s.id + '\')">' + esc(nm(s)) + '</b></td><td class="num">' + (s.fee ? money(s.fee) + '<br><span class="muted">' + (s.pkg == 'm' ? 'aylıq' : s.n + ' dərs') + '</span>' : '—') + '</td><td class="num hide-m">' + (price(s) ? money(price(s)) : '—') + '</td><td>' +
         (ps.length ? ps.map(function (p) {
           return '<div style="margin:2px 0"><span class="pill" style="cursor:pointer" onclick="payDlg(null,null,\'' + p.id + '\')">' + dShort(p.date) + ' · ' + money(p.amt) + '</span> <span class="pill ' + (p.rc ? 'g' : '') + '" style="cursor:pointer" title="Qəbz" onclick="toggleRc(\'' + p.id + '\')">' + (p.rc ? 'qəbz ✓' : 'qəbz —') + '</span></div>';
-        }).join('') : '<span class="muted">—</span>') + '</td><td>' + (st ? '<span class="pill ' + st.cls + '">' + st.txt + '</span>' : '<span class="pill">bitib</span>') + '</td><td><button class="btn sm p" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">+ ₼</button></td></tr>';
+        }).join('') : '<span class="muted">—</span>') + '</td><td><button class="btn sm p" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">+ ₼</button></td></tr>';
     });
     tot += sub;
-    h += '<tr><td colspan="3"><b>Cəmi</b></td><td colspan="3"><b>' + money(sub) + '</b></td></tr></table></div></div>';
+    h += '<tr><td colspan="3"><b>Cəmi</b></td><td colspan="2"><b>' + money(sub) + '</b></td></tr></table></div></div>';
   });
   return '<div class="kpi"><div><b>' + money(tot) + '</b><span>' + ymName(m) + ' ödənişləri</span></div><div><b>' + totRc + ' / ' + cnt + '</b><span>qəbz göndərilib</span></div></div>' + h;
 }
