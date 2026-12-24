@@ -146,7 +146,7 @@ function results() {
     var ph = String(r[9] || '').match(/https?:\/\/\S+/g) || [];
     return '<div class="r ' + cl + (r[11] ? ' done' : '') + '"><span class="sc">' + esc(r[5]) + ' / ' + esc(r[6]) + '</span><div class="n">' + esc(r[4]) + (r[0] > seenAt ? '<span class="new">' + t().isnew + '</span>' : '') + '</div>' +
       '<div class="d">' + esc(secName(r[1])) + ' · <a href="#" data-tv="' + esc(r[2]) + '">' + esc(top[r[2]] || '') + ' · ' + esc(r[3]) + ' 📊</a></div>' +
-      '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + qchips(r[2], r[8], r) : '') + '</div>' +
+      '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + satB(r) + (r[8] ? ' · ' + t().mist + qchips(r[2], r[8], r) : '') + '</div>' +
       (ph.length ? '<div class="d">📷 ' + ph.map(function (u, i) { return '<a target="_blank" rel="noopener" href="' + esc(u) + '">' + t().photo + ' ' + (i + 1) + '</a>'; }).join(' · ') + '</div>' : '') +
       '<div class="ra"><label class="ex"><input type="checkbox" data-ex="' + j + '"' + (r[11] ? ' checked' : '') + '> ' + t().expl + '</label><button class="del" data-del="' + j + '">' + t().del + '</button></div></div>';
   }).join('') || '<p class="msg">' + t().noRes + '</p>';
@@ -207,7 +207,7 @@ function testView(id) {
     h += '<h3>' + t().tvStu + '</h3>' + list.slice().sort(function (a, b) { return (b[6] ? b[5] / b[6] : 0) - (a[6] ? a[5] / a[6] : 0) || b[0] - a[0]; }).map(function (r) {
       var pc = r[6] ? Math.round(r[5] / r[6] * 100) : 0, cl = pc >= 80 ? 'g' : pc >= 50 ? 'y' : 'bad';
       return '<div class="r ' + cl + (r[11] ? ' done' : '') + '" data-st="' + esc(nk(r[4])) + '"><span class="sc">' + esc(r[5]) + ' / ' + esc(r[6]) + '</span><div class="n">' + esc(r[4]) + '</div>' +
-        '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + (r[8] ? ' · ' + t().mist + qchips(r[2], r[8], r) : '') + '</div></div>'; }).join('');
+        '<div class="d">' + fmtT(r[0]) + ' · ' + pc + '%' + satB(r) + (r[8] ? ' · ' + t().mist + qchips(r[2], r[8], r) : '') + '</div></div>'; }).join('');
   }
   $('m').innerHTML = h;
   $('tvb').onclick = function (ev) { ev.preventDefault(); tv = null; tests(); };
@@ -288,6 +288,8 @@ function report() {
 }
 // folder key: same student even if typed with/without Azerbaijani letters (ə/e/a, ı/i, ü/u, ö/o, ş/s, ç/c, ğ/g), capitals, dots or extra spaces
 // ---------- open a question from its number (mistakes / most-missed) ----------
+// SAT past paper: the same estimated SAT Math score the student sees after the test (200–800)
+function satB(r) { if (!/^SP-/.test(String(r[2])) || !(+r[6] > 0)) return ''; return ' · <b class="satb">SAT ' + Math.round((200 + 600 * r[5] / r[6]) / 10) * 10 + '</b>'; }
 function qchips(id, w, r) {
   var ri = r && RES ? RES.indexOf(r) : -1;
   return (String(w).match(/\d+/g) || []).map(function (n) { return '<a href="#" class="qc" data-qid="' + esc(id) + '" data-qn="' + n + '"' + (ri >= 0 ? ' data-ri="' + ri + '"' : '') + '>' + n + '</a>'; }).join(' ');
