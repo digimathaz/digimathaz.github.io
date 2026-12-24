@@ -62,8 +62,10 @@ function groups() {
 function ordFn() {
   var g = groups(), idx = {}, first = {};
   DB.students.forEach(function (s, i) { idx[s.id] = i; var k = g[s.id]; if (k != null && first[k] == null) first[k] = i; });
+  var man = DB.settings && DB.settings.manual;
   return function (a, b) {
     if (a.kind != b.kind) return a.kind < b.kind ? -1 : 1;
+    if (man) return idx[a.id] - idx[b.id];
     var ka = g[a.id] != null ? first[g[a.id]] : idx[a.id], kb = g[b.id] != null ? first[g[b.id]] : idx[b.id];
     return ka - kb || idx[a.id] - idx[b.id];
   };
@@ -232,7 +234,7 @@ function vLes() {
   list.forEach(function (s) {
     var l = DB.lessons[s.id] || {}, pi = payInfo(s.id), st = s.active ? status(s) : null, pays = {}, gc = GR[s.id] != null ? GCOL[GR[s.id] % GCOL.length] : '';
     DB.payments.forEach(function (p) { if (p.sid == s.id && p.date.slice(0, 7) == m) pays[p.date] = (pays[p.date] || 0) + (+p.amt || 0); });
-    h += '<tr><td class="gn"' + (gc ? ' style="background:' + gc + '"' : '') + ' onclick="stuDlg(\'' + s.id + '\')"><b>' + esc(nm(s)) + '</b><small>' + esc(s.exam || '') + '</small></td>';
+    h += '<tr data-sid="' + s.id + '"><td class="gn"' + (gc ? ' style="background:' + gc + '"' : '') + ' onclick="stuDlg(\'' + s.id + '\')"><span class="hd" title="Sürüşdür" onpointerdown="dragStart(event,\'' + s.id + '\')" onclick="event.stopPropagation()">⠿</span><b>' + esc(nm(s)) + '</b><small>' + esc(s.exam || '') + '</small></td>';
     for (var i = 1; i <= dn; i++) {
       var d = m + '-' + p2(i), v = l[d], w = dow(d), c = v ? (v[0] == 'd' ? 'cd' : v[0] == 'c' ? 'cc' : 'cp') : '';
       var tg = v && v[0] != 'c' && pi.tag[d] !== undefined ? (pi.tag[d] ? ' pd' : ' np') : '';
@@ -241,6 +243,38 @@ function vLes() {
     h += '</tr>';
   });
   return h + '</table></div></div>';
+}
+// drag the ⠿ handle up/down to change the order of students (works with mouse and finger)
+var DRG = null;
+function dragStart(e, sid) {
+  e.preventDefault(); e.stopPropagation();
+  var tr = e.target.closest('tr'), gw = document.querySelector('.gw');
+  DRG = { sid: sid, tr: tr, gw: gw, over: null, after: false, x: e.clientX };
+  tr.classList.add('drg');
+  document.addEventListener('pointermove', dragMove, { passive: false });
+  document.addEventListener('pointerup', dragEnd); document.addEventListener('pointercancel', dragEnd);
+}
+function dragMove(e) {
+  if (!DRG) return; e.preventDefault();
+  var r = DRG.gw.getBoundingClientRect();
+  if (e.clientY < r.top + 40) DRG.gw.scrollTop -= 12; else if (e.clientY > r.bottom - 40) DRG.gw.scrollTop += 12;
+  var el = document.elementFromPoint(r.left + 40, e.clientY), tr = el && el.closest && el.closest('tr[data-sid]');
+  if (DRG.over) DRG.over.classList.remove('dbefore', 'dafter');
+  if (!tr || tr == DRG.tr) { DRG.over = null; return; }
+  var b = tr.getBoundingClientRect(); DRG.after = e.clientY > b.top + b.height / 2;
+  tr.classList.add(DRG.after ? 'dafter' : 'dbefore'); DRG.over = tr;
+}
+function dragEnd() {
+  document.removeEventListener('pointermove', dragMove); document.removeEventListener('pointerup', dragEnd); document.removeEventListener('pointercancel', dragEnd);
+  var d = DRG; DRG = null; if (!d) return;
+  d.tr.classList.remove('drg'); if (!d.over) return;
+  d.over.classList.remove('dbefore', 'dafter');
+  var target = d.over.getAttribute('data-sid');
+  if (S(target).kind != S(d.sid).kind) { toast('Müəllim kursu və şagirdlər ayrıca qalır'); return; }
+  var all = DB.students.slice().sort(ordFn()), mv = all.filter(function (s) { return s.id == d.sid; })[0];
+  all = all.filter(function (s) { return s.id != d.sid; });
+  var i = all.findIndex(function (s) { return s.id == target; }); all.splice(i + (d.after ? 1 : 0), 0, mv);
+  DB.students = all; DB.settings.manual = 1; mark('students'); mark('settings'); render();
 }
 function cellAct(sid, d) { if ((DB.lessons[sid] || {})[d]) lesAct(sid, d); else sheet('<h3>' + dName(d) + ', ' + WD[dow(d)] + ' · ' + esc(nm(S(sid))) + '</h3><div class="muted">Bu gün dərs yoxdur.</div>' +
   '<button class="btn o act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'p\')">+ Dərs əlavə et (planlı)</button><button class="btn g act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'d\')">✓ Dərs keçildi</button>' +
