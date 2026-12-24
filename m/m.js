@@ -49,15 +49,29 @@ function S(id) { for (var i = 0; i < DB.students.length; i++) if (DB.students[i]
 function nm(s) { return s ? (s.first + (s.last ? ' ' + s.last : '')) : '?'; }
 // groups = students who share a lesson slot (e.g. SAT: Nazim, Ismayil, Munir); order = the original (Excel) order, group members kept together
 var GCOL = ['#FFE599', '#CFE8FF', '#D9F2D0', '#F9D5E5', '#E4D7FF', '#FFD8B0', '#D0F0F0'];
+// groups (same colour, kept together): saved on each student as s.grp; first time they are taken from shared lesson slots
 function groups() {
-  var g = {}, n = 0;
-  DB.schedule.forEach(function (c) {
-    if (c.sids.length < 2 || c.sids.length > 6) return;
-    var id = null; c.sids.forEach(function (x) { if (g[x] != null && id == null) id = g[x]; });
-    if (id == null) id = n++;
-    c.sids.forEach(function (x) { if (g[x] == null) g[x] = id; });
-  });
+  var g = {}, keys = {}, n = 0;
+  DB.students.forEach(function (s) { if (s.grp) { if (keys[s.grp] == null) keys[s.grp] = n++; g[s.id] = keys[s.grp]; } });
   return g;
+}
+function grpInit() {
+  if (DB.settings.grp1) return;
+  var n = 0; DB.schedule.forEach(function (c) {
+    if (c.sids.length < 2 || c.sids.length > 6) return;
+    var k = null; c.sids.forEach(function (x) { var s = S(x); if (s && s.grp && !k) k = s.grp; });
+    k = k || 'g' + (++n); c.sids.forEach(function (x) { var s = S(x); if (s && !s.grp) s.grp = k; });
+  });
+  // requested: Iman → DİM group (Mehin, Teymur, Aqil); Aylin → SAT group (Ayşə, Amina)
+  [['s24', 's18'], ['s23', 's21']].forEach(function (p) { var a = S(p[0]), b = S(p[1]); if (a && b && b.grp && !a.grp) joinGrp(a, b.grp); });
+  DB.settings.grp1 = 1; mark('students'); mark('settings');
+}
+// put a student into a group and right after its last member
+function joinGrp(s, k) {
+  s.grp = k; if (!k) return;
+  var arr = DB.students.filter(function (x) { return x.id != s.id; }), last = -1;
+  arr.forEach(function (x, i) { if (x.grp == k) last = i; });
+  arr.splice(last + 1, 0, s); DB.students = arr;
 }
 function ordFn() {
   var g = groups(), idx = {}, first = {};
@@ -165,13 +179,20 @@ function go(t) {
   if (t != 'les' && UI.selMode) { UI.selMode = false; UI.sel = {}; selBar(); }
   TAB = t; try { localStorage.setItem('dm_mtab', t); } catch (e) {}
   TABS.forEach(function (x) { $('t_' + x[0]).className = x[0] == t ? 'on' : ''; });
-  render(); window.scrollTo(0, 0);
+  LASTV = ''; render(); window.scrollTo(0, 0);
 }
+var LASTV = '';
+// re-drawing keeps the place you were working on (page and table scroll); only a new tab/month jumps to today
 function render() {
   var f = { home: vHome, les: vLes, pay: vPay, stu: vStu, sch: vSch, money: vMoney, rec: vRec }[TAB];
+  var key = TAB + '|' + UI.ym + '|' + UI.sid, same = key == LASTV, g0 = document.querySelector('.gw');
+  var wy = window.scrollY, gt = g0 ? g0.scrollTop : 0, gl = g0 ? g0.scrollLeft : 0;
   $('main').innerHTML = f();
   if (TAB == 'rec') Array.prototype.forEach.call(document.querySelectorAll('.rcn'), function (t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
-  if (TAB == 'les') { var g = document.querySelector('.gw'), th = g && g.querySelector('th.td'); if (th) g.scrollLeft = Math.max(0, th.offsetLeft - 200); }
+  var g = document.querySelector('.gw');
+  if (same) { window.scrollTo(0, wy); if (g) { g.scrollTop = gt; g.scrollLeft = gl; } }
+  else if (TAB == 'les' && g) { var th = g.querySelector('th.td'); if (th) g.scrollLeft = Math.max(0, th.offsetLeft - 200); }
+  LASTV = key;
 }
 function sheet(h) { $('sheet').innerHTML = h; $('sheet').style.display = 'block'; $('bg').style.display = 'block'; }
 function closeSheet() { $('sheet').style.display = 'none'; $('bg').style.display = 'none'; }
@@ -439,6 +460,7 @@ function stuDlg(id) {
     '<div class="grid2"><div><label>Növ</label><select id="f_kind"><option value="s"' + (s.kind == 's' ? ' selected' : '') + '>Şagird</option><option value="t"' + (s.kind == 't' ? ' selected' : '') + '>Müəllimlər kursu</option></select></div>' +
     '<div><label>Ödəniş qaydası</label><select id="f_pkg"><option value="n"' + (s.pkg == 'n' ? ' selected' : '') + '>Dərs paketi</option><option value="m"' + (s.pkg == 'm' ? ' selected' : '') + '>Aylıq</option></select></div>' +
     f('fee', 'Məbləğ (₼)') + f('n', 'Paketdə dərs sayı') + '</div>' +
+    '<label>Qrup (eyni rəng, alt-alta)</label><select id="f_grp">' + grpOpts(s) + '</select>' +
     '<label>Qeyd</label><textarea id="f_note" rows="2">' + esc(s.note) + '</textarea>' +
     (id ? '<label>Cədvəl</label><div class="muted">' + (sl.length ? sl.map(function (c) { return WD[c.day] + ' ' + c.t + (c.title ? ' (' + esc(c.title) + ')' : ''); }).join('<br>') : 'Cədvəldə yoxdur') + '</div>' : '') +
     '<button class="btn p act" onclick="stuSave(\'' + id + '\')">Yadda saxla</button>' +
@@ -447,6 +469,10 @@ function stuDlg(id) {
       '<button class="btn r act" onclick="stuDel(\'' + id + '\')">🗑 Tam sil</button>' : '') +
     '<button class="btn act" onclick="closeSheet()">Bağla</button>');
 }
+function grpOpts(s) {
+  var m = {}; DB.students.forEach(function (x) { if (x.grp && x.active) (m[x.grp] = m[x.grp] || []).push(x.first); });
+  return '<option value="">— qrup yoxdur —</option>' + Object.keys(m).map(function (k) { return '<option value="' + k + '"' + (s.grp == k ? ' selected' : '') + '>' + esc(m[k].join(', ')) + '</option>'; }).join('') + '<option value="new">+ Yeni qrup</option>';
+}
 function stuSave(id) {
   var g = function (k) { return $('f_' + k).value.trim(); };
   if (!g('first')) { toast('Ad yazın'); return; }
@@ -454,6 +480,7 @@ function stuSave(id) {
   ['first', 'last', 'phone', 'dob', 'parent', 'pphone', 'grade', 'school', 'exam', 'target', 'kind', 'pkg', 'note'].forEach(function (k) { s[k] = g(k); });
   s.fee = num(g('fee')); s.n = parseInt(g('n'), 10) || 0; if (s.pkg == 'n' && !s.n) s.n = 8;
   if (!id) DB.students.push(s);
+  var gv = $('f_grp').value; if (gv == 'new') gv = uid('g'); if (gv != (s.grp || '')) joinGrp(s, gv);
   mark('students'); closeSheet(); toast('Saxlanıldı'); render();
 }
 function stuActive(id) {
@@ -653,7 +680,7 @@ function doLogin(pw) {
   if ($('lerr')) $('lerr').textContent = 'Yüklənir…';
   api('mget', [PW]).then(function (d) {
     try { if (rem) localStorage.setItem('dm_mpw', PW); } catch (e) {}
-    DB = d || {}; norm(); migrate(); shell();
+    DB = d || {}; norm(); migrate(); grpInit(); shell();
     var t = 'home'; try { t = localStorage.getItem('dm_mtab') || 'home'; } catch (e) {}
     go(TABS.some(function (x) { return x[0] == t; }) ? t : 'home'); syncLbl('✓');
   }).catch(function (e) {
