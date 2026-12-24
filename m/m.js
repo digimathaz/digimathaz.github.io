@@ -47,7 +47,28 @@ window.addEventListener('beforeunload', function (e) { if (Object.keys(DIRTY).le
 // ---------- data helpers ----------
 function S(id) { for (var i = 0; i < DB.students.length; i++) if (DB.students[i].id == id) return DB.students[i]; return null; }
 function nm(s) { return s ? (s.first + (s.last ? ' ' + s.last : '')) : '?'; }
-function act(kind) { return DB.students.filter(function (s) { return s.active && (!kind || s.kind == kind); }).sort(function (a, b) { return nm(a).localeCompare(nm(b)); }); }
+// groups = students who share a lesson slot (e.g. SAT: Nazim, Ismayil, Munir); order = the original (Excel) order, group members kept together
+var GCOL = ['#FFE599', '#CFE8FF', '#D9F2D0', '#F9D5E5', '#E4D7FF', '#FFD8B0', '#D0F0F0'];
+function groups() {
+  var g = {}, n = 0;
+  DB.schedule.forEach(function (c) {
+    if (c.sids.length < 2 || c.sids.length > 6) return;
+    var id = null; c.sids.forEach(function (x) { if (g[x] != null && id == null) id = g[x]; });
+    if (id == null) id = n++;
+    c.sids.forEach(function (x) { if (g[x] == null) g[x] = id; });
+  });
+  return g;
+}
+function ordFn() {
+  var g = groups(), idx = {}, first = {};
+  DB.students.forEach(function (s, i) { idx[s.id] = i; var k = g[s.id]; if (k != null && first[k] == null) first[k] = i; });
+  return function (a, b) {
+    if (a.kind != b.kind) return a.kind < b.kind ? -1 : 1;
+    var ka = g[a.id] != null ? first[g[a.id]] : idx[a.id], kb = g[b.id] != null ? first[g[b.id]] : idx[b.id];
+    return ka - kb || idx[a.id] - idx[b.id];
+  };
+}
+function act(kind) { return DB.students.filter(function (s) { return s.active && (!kind || s.kind == kind); }).sort(ordFn()); }
 function slotsOf(sid) { return DB.schedule.filter(function (c) { return c.sids.indexOf(sid) >= 0; }); }
 function L(sid) { return DB.lessons[sid] || (DB.lessons[sid] = {}); }
 function price(s) { return s.pkg == 'n' && s.n ? s.fee / s.n : 0; }
@@ -195,7 +216,7 @@ function vLes() {
   autoFill(UI.ym);
   var m = UI.ym, t = today(), dn = daysIn(m);
   var list = DB.students.filter(function (s) { return (s.active && (slotsOf(s.id).length || hasMonth(s.id, m))) || (!s.active && hasMonth(s.id, m)); })
-    .sort(function (a, b) { return (a.kind + nm(a)).localeCompare(b.kind + nm(b)); });
+    .sort(ordFn());
   if (UI.sid) list = list.filter(function (s) { return s.id == UI.sid; });
   var h = monthNav('render') + '<div class="card"><div class="row"><select onchange="UI.sid=this.value;render()" style="max-width:320px"><option value="">Bütün şagirdlər</option>' +
     act().map(function (s) { return '<option value="' + s.id + '"' + (UI.sid == s.id ? ' selected' : '') + '>' + esc(nm(s)) + '</option>'; }).join('') + '</select><span class="sp"></span>' +
@@ -206,10 +227,11 @@ function vLes() {
   h += '<div class="card" style="padding:0"><div class="gw"><table class="gt"><tr><th class="gn">Ad</th>';
   for (var i = 1; i <= dn; i++) { var d = m + '-' + p2(i), w = dow(d); h += '<th class="' + (w > 5 ? 'we ' : '') + (d == t ? 'td' : '') + '"><span>' + RW[w] + '</span>' + i + '</th>'; }
   h += '</tr>';
+  var GR = groups();
   list.forEach(function (s) {
-    var l = DB.lessons[s.id] || {}, pi = payInfo(s.id), st = s.active ? status(s) : null, pays = {};
+    var l = DB.lessons[s.id] || {}, pi = payInfo(s.id), st = s.active ? status(s) : null, pays = {}, gc = GR[s.id] != null ? GCOL[GR[s.id] % GCOL.length] : '';
     DB.payments.forEach(function (p) { if (p.sid == s.id && p.date.slice(0, 7) == m) pays[p.date] = (pays[p.date] || 0) + (+p.amt || 0); });
-    h += '<tr><td class="gn" onclick="stuDlg(\'' + s.id + '\')"><b>' + esc(nm(s)) + '</b><small>' + esc(s.exam || '') + '</small></td>';
+    h += '<tr><td class="gn"' + (gc ? ' style="background:' + gc + '"' : '') + ' onclick="stuDlg(\'' + s.id + '\')"><b>' + esc(nm(s)) + '</b><small>' + esc(s.exam || '') + '</small></td>';
     for (var i = 1; i <= dn; i++) {
       var d = m + '-' + p2(i), v = l[d], w = dow(d), c = v ? (v[0] == 'd' ? 'cd' : v[0] == 'c' ? 'cc' : 'cp') : '';
       var tg = v && v[0] != 'c' && pi.tag[d] !== undefined ? (pi.tag[d] ? ' pd' : ' np') : '';
@@ -297,12 +319,21 @@ function payList(sid) {
     return '<div class="li" style="cursor:pointer" onclick="payDlg(null,null,\'' + p.id + '\')"><span class="tm" style="min-width:70px">' + dShort(p.date) + '</span><b class="sp">' + money(p.amt) + '</b><span class="muted">' + (p.cover == 'm' ? ymName(p.month) : p.cover + ' dərs') + '</span>' + (p.rc ? ' <span class="pill g">qəbz ✓</span>' : '') + '</div>';
   }).join('') : '<div class="muted">Ödəniş yoxdur.</div>') + '<button class="btn p act" onclick="payDlg(\'' + sid + '\')">+ Yeni ödəniş</button><button class="btn act" onclick="closeSheet()">Bağla</button>');
 }
+// WhatsApp reminder to the parent: "<Month> ayı üçün ödəniş vaxtıdır, məbləğ: X ₼"
+function payMsg(s, m) {
+  var mon = MON[+m.slice(5) - 1];
+  return 'Salam' + (s.parent ? ', ' + s.parent : '') + '! ' + s.first + ' üçün ' + mon + ' ayının ödəniş vaxtı çatıb. Ödəniş məbləği: ' + money(s.fee) + (s.pkg == 'n' && s.n ? ' (' + s.n + ' dərs)' : '') + '. Təşəkkür edirik! DIGIMATH';
+}
+function payMsgBtn(s, m) {
+  var u = s.fee ? wa(s.pphone || s.phone, payMsg(s, m)) : '';
+  return u ? '<a class="btn sm" style="background:#25D366;color:#fff" target="_blank" href="' + u + '">💬 Mesaj göndər</a>' : '';
+}
 function toggleRc(pid) { DB.payments.forEach(function (p) { if (p.id == pid) p.rc = !p.rc; }); mark('payments'); render(); }
 function vPay() {
   var m = UI.ym;
   var h = monthNav('render'), tot = 0, totRc = 0, cnt = 0;
   [['s', 'Şagirdlər'], ['t', 'Müəllimlər kursu']].forEach(function (k) {
-    var list = DB.students.filter(function (s) { return s.kind == k[0] && (s.active || DB.payments.some(function (p) { return p.sid == s.id && p.date.slice(0, 7) == m; })); }).sort(function (a, b) { return nm(a).localeCompare(nm(b)); });
+    var list = DB.students.filter(function (s) { return s.kind == k[0] && (s.active || DB.payments.some(function (p) { return p.sid == s.id && p.date.slice(0, 7) == m; })); }).sort(ordFn());
     if (!list.length) return;
     var sub = 0;
     h += '<div class="card"><h3>' + k[1] + '</h3><div style="overflow-x:auto"><table><tr><th>Ad</th><th class="num">Məbləğ</th><th class="num hide-m">1 dərs</th><th>' + MON[+m.slice(5) - 1] + ' ödənişləri</th><th></th></tr>';
@@ -313,7 +344,7 @@ function vPay() {
       h += '<tr><td><b style="cursor:pointer;color:var(--n)" onclick="payList(\'' + s.id + '\')">' + esc(nm(s)) + '</b></td><td class="num">' + (s.fee ? money(s.fee) + '<br><span class="muted">' + (s.pkg == 'm' ? 'aylıq' : s.n + ' dərs') + '</span>' : '—') + '</td><td class="num hide-m">' + (price(s) ? money(price(s)) : '—') + '</td><td>' +
         (ps.length ? ps.map(function (p) {
           return '<div style="margin:2px 0"><span class="pill" style="cursor:pointer" onclick="payDlg(null,null,\'' + p.id + '\')">' + dShort(p.date) + ' · ' + money(p.amt) + '</span> <span class="pill ' + (p.rc ? 'g' : '') + '" style="cursor:pointer" title="Qəbz" onclick="toggleRc(\'' + p.id + '\')">' + (p.rc ? 'qəbz ✓' : 'qəbz —') + '</span></div>';
-        }).join('') : '<span class="muted">—</span>') + '</td><td><button class="btn sm p" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">+ ₼</button></td></tr>';
+        }).join('') : '<span class="muted">—</span>') + '</td><td style="white-space:nowrap">' + payMsgBtn(s, m) + ' <button class="btn sm p" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">+ ₼</button></td></tr>';
     });
     tot += sub;
     h += '<tr><td colspan="3"><b>Cəmi</b></td><td colspan="2"><b>' + money(sub) + '</b></td></tr></table></div></div>';
@@ -325,7 +356,7 @@ function vPay() {
 function vStu() {
   var q = UI.q.toLowerCase();
   var list = DB.students.filter(function (s) { return (UI.sk == 'x' ? !s.active : s.active && s.kind == UI.sk) && (!q || (nm(s) + ' ' + s.parent + ' ' + s.exam + ' ' + s.school).toLowerCase().indexOf(q) >= 0); })
-    .sort(function (a, b) { return nm(a).localeCompare(nm(b)); });
+    .sort(ordFn());
   var h = '<div class="card"><div class="row"><div class="chips">' + [['s', 'Şagirdlər'], ['t', 'Müəllimlər kursu'], ['x', 'Kursu bitənlər']].map(function (k) {
     return '<button class="' + (UI.sk == k[0] ? 'on' : '') + '" onclick="UI.sk=\'' + k[0] + '\';render()">' + k[1] + ' (' + DB.students.filter(function (s) { return k[0] == 'x' ? !s.active : s.active && s.kind == k[0]; }).length + ')</button>';
   }).join('') + '</div><span class="sp"></span><button class="btn p" onclick="stuDlg()">+ Yeni</button></div>' +
@@ -334,8 +365,7 @@ function vStu() {
   list.forEach(function (s) {
     var sl = slotsOf(s.id), st = s.active ? status(s) : null;
     h += '<div class="li" style="cursor:pointer" onclick="stuDlg(\'' + s.id + '\')"><div class="sp"><b>' + esc(nm(s)) + '</b> <span class="muted">' + esc([s.grade, s.school, s.exam].filter(Boolean).join(' · ')) + '</span><br>' +
-      '<span class="muted">' + (sl.length ? sl.map(function (c) { return WDS[c.day] + ' ' + c.t; }).join(', ') : 'cədvəldə yoxdur') + (s.fee ? ' · ' + money(s.fee) + (s.pkg == 'm' ? '/ay' : '/' + s.n + ' dərs') : '') + '</span></div>' +
-      (st ? '<span class="pill ' + st.cls + '">' + st.txt + '</span>' : '') + '</div>';
+      '<span class="muted">' + (sl.length ? sl.map(function (c) { return WDS[c.day] + ' ' + c.t; }).join(', ') : 'cədvəldə yoxdur') + (s.fee ? ' · ' + money(s.fee) + (s.pkg == 'm' ? '/ay' : '/' + s.n + ' dərs') : '') + '</span></div>' + '</div>';
   });
   return h + '</div>';
 }
@@ -395,7 +425,7 @@ function vSch() {
 function endT(c) { var a = c.t.split(':'), m = +a[0] * 60 + +a[1] + (+c.dur || 60); return '– ' + p2(Math.floor(m / 60) % 24) + ':' + p2(m % 60); }
 function slotDlg(id, sid) {
   var c = id ? DB.schedule.filter(function (x) { return x.id == id; })[0] : { id: '', day: 1, t: '19:00', dur: 60, sids: sid ? [sid] : [], title: sid ? (S(sid).exam || '') : '' };
-  var all = DB.students.filter(function (s) { return s.active; }).sort(function (a, b) { return (a.kind + nm(a)).localeCompare(b.kind + nm(b)); });
+  var all = DB.students.filter(function (s) { return s.active; }).sort(ordFn());
   sheet('<h3>' + (id ? 'Dərs saatı' : 'Yeni dərs saatı') + '</h3><div class="grid2"><div><label>Gün</label><select id="c_day">' + [1, 2, 3, 4, 5, 6, 7].map(function (d) { return '<option value="' + d + '"' + (c.day == d ? ' selected' : '') + '>' + WD[d] + '</option>'; }).join('') + '</select></div>' +
     '<div><label>Başlama saatı</label><input type="time" id="c_t" value="' + c.t + '"></div><div><label>Müddət (dəqiqə)</label><input id="c_dur" inputmode="numeric" value="' + c.dur + '"></div><div><label>Fənn / qeyd</label><input id="c_title" value="' + esc(c.title) + '" placeholder="SAT, DİM, IB…"></div></div>' +
     '<label>Şagirdlər (qrup üçün bir neçəsini seçin)</label><div style="max-height:260px;overflow:auto;border:1px solid #eef0f5;border-radius:10px;padding:6px">' + all.map(function (s) {
