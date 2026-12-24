@@ -34,13 +34,51 @@ function api(fn, args) {
     .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'Xəta'); return j.data; });
 }
 function mark(k) { DIRTY[k] = 1; syncLbl('Yadda saxlanır…'); clearTimeout(SAVET); SAVET = setTimeout(save, 700); }
+var BASE = {}, FULLSAVE = false;
+function snap() { BASE = { lessons: JSON.parse(JSON.stringify(DB.lessons || {})), payments: JSON.parse(JSON.stringify(DB.payments || [])) }; }
+// three-way merge: server copy + only what changed here since the last sync (so two devices never undo each other)
+function mergeL(base, loc, srv) {
+  var r = JSON.parse(JSON.stringify(srv || {})), ids = {};
+  Object.keys(base || {}).concat(Object.keys(loc || {})).forEach(function (k) { ids[k] = 1; });
+  Object.keys(ids).forEach(function (sid) {
+    var b = (base || {})[sid] || {}, l = (loc || {})[sid], ds = {};
+    if (!l && (base || {})[sid]) { delete r[sid]; return; }
+    l = l || {}; Object.keys(b).concat(Object.keys(l)).forEach(function (d) { ds[d] = 1; });
+    Object.keys(ds).forEach(function (d) { if (l[d] !== b[d]) { r[sid] = r[sid] || {}; if (l[d] === undefined) delete r[sid][d]; else r[sid][d] = l[d]; } });
+  });
+  return r;
+}
+function mergeP(base, loc, srv) {
+  var bm = {}, lm = {}, r = (srv || []).slice();
+  (base || []).forEach(function (p) { bm[p.id] = JSON.stringify(p); }); (loc || []).forEach(function (p) { lm[p.id] = p; });
+  Object.keys(bm).concat(Object.keys(lm)).forEach(function (id) {
+    var l = lm[id], ch = (l ? JSON.stringify(l) : undefined) !== bm[id]; if (!ch) return;
+    r = r.filter(function (p) { return p.id != id; }); if (l) r.push(l);
+  });
+  return r;
+}
 function save() {
   if (SAVING) { SAVET = setTimeout(save, 600); return; }
   var ks = Object.keys(DIRTY); if (!ks.length) return;
-  var o = {}; ks.forEach(function (k) { o[k] = DB[k]; }); DIRTY = {}; SAVING = true;
-  api('mset', [PW, o]).then(function () { SAVING = false; syncLbl(Object.keys(DIRTY).length ? 'Yadda saxlanır…' : '✓ Saxlanıldı'); })
-    .catch(function (e) { SAVING = false; ks.forEach(function (k) { DIRTY[k] = 1; }); syncLbl('⚠ Saxlanmadı'); toast('Saxlanmadı: ' + e.message + ' — yenidən cəhd edilir'); SAVET = setTimeout(save, 4000); });
+  DIRTY = {}; SAVING = true;
+  var need = !FULLSAVE && (ks.indexOf('lessons') >= 0 || ks.indexOf('payments') >= 0); FULLSAVE = false;
+  (need ? api('mget', [PW]) : Promise.resolve(null)).then(function (srv) {
+    if (srv) {
+      if (ks.indexOf('lessons') >= 0) DB.lessons = mergeL(BASE.lessons, DB.lessons, srv.lessons);
+      if (ks.indexOf('payments') >= 0) DB.payments = mergeP(BASE.payments, DB.payments, srv.payments);
+    }
+    var o = {}; ks.forEach(function (k) { o[k] = DB[k]; });
+    return api('mset', [PW, o]);
+  }).then(function () {
+    SAVING = false; if (need) { snap(); if (!$('sheet') || $('sheet').style.display != 'block') render(); }
+    syncLbl(Object.keys(DIRTY).length ? 'Yadda saxlanır…' : '✓ Saxlanıldı');
+  }).catch(function (e) { SAVING = false; ks.forEach(function (k) { DIRTY[k] = 1; }); syncLbl('⚠ Saxlanmadı'); toast('Saxlanmadı: ' + e.message + ' — yenidən cəhd edilir'); SAVET = setTimeout(save, 4000); });
 }
+// coming back to the app (other device may have changed things): reload fresh data
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden || !DB || !PW || SAVING || Object.keys(DIRTY).length) return;
+  api('mget', [PW]).then(function (d) { if (SAVING || Object.keys(DIRTY).length) return; DB = d || {}; norm(); snap(); if ($('main') && $('sheet').style.display != 'block') render(); syncLbl('✓'); }).catch(function () {});
+});
 function syncLbl(t) { var e = $('sync'); if (e) e.textContent = t; }
 window.addEventListener('beforeunload', function (e) { if (Object.keys(DIRTY).length || SAVING) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -118,7 +156,7 @@ function payInfo(sid) {
   var ps = DB.payments.filter(function (p) { return p.sid == sid; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   var mpaid = {}, np = ps.filter(function (p) { return p.cover != 'm'; });
   ps.forEach(function (p) { if (p.cover == 'm') mpaid[p.month || p.date.slice(0, 7)] = 1; });
-  var ds = Object.keys(l).filter(function (d) { return d >= from && l[d][0] != 'c'; }).sort();
+  var ds = Object.keys(l).filter(function (d) { return d >= from && l[d][0] != 'c' && l[d] != 'x'; }).sort();
   var tag = {}, q = [], t = today();
   ds.forEach(function (d) {
     var o = l[d][1];
@@ -145,7 +183,7 @@ function payInfo(sid) {
 function status(s) {
   var pi = payInfo(s.id), m = ym(new Date());
   if (s.pkg == 'm') {
-    var has = Object.keys(DB.lessons[s.id] || {}).some(function (d) { return d.slice(0, 7) == m; });
+    var has = Object.keys(DB.lessons[s.id] || {}).some(function (d) { return d.slice(0, 7) == m && DB.lessons[s.id][d] != 'x'; });
     if (pi.mpaid[m]) return { cls: 'g', txt: MON[+m.slice(5) - 1] + ' ödənilib', bad: false, pi: pi };
     return { cls: 'r', txt: MON[+m.slice(5) - 1] + ' ödənməyib', bad: has || DB.schedule.some(function (c) { return c.sids.indexOf(s.id) >= 0; }), pi: pi };
   }
@@ -209,7 +247,7 @@ function vHome() {
   autoFill(m);
   var groups = {};
   act().forEach(function (s) {
-    var v = (DB.lessons[s.id] || {})[t]; if (!v) return;
+    var v = (DB.lessons[s.id] || {})[t]; if (!v || v == 'x') return;
     var c = slotOf(s.id, t), k = c ? c.t + '|' + c.id : '99|' + s.id;
     (groups[k] = groups[k] || { t: c ? c.t : '—', title: c ? c.title : '', list: [] }).list.push({ s: s, v: v });
   });
@@ -258,7 +296,7 @@ function vLes() {
     DB.payments.forEach(function (p) { if (p.sid == s.id && p.date.slice(0, 7) == m) pays[p.date] = (pays[p.date] || 0) + (+p.amt || 0); });
     h += '<tr data-sid="' + s.id + '"><td class="gn"' + (gc ? ' style="background:' + gc + '"' : '') + ' onclick="stuDlg(\'' + s.id + '\')"><span class="hd" title="Sürüşdür" onpointerdown="dragStart(event,\'' + s.id + '\')" onclick="event.stopPropagation()">⠿</span><b>' + esc(nm(s)) + '</b><small>' + esc(s.exam || '') + '</small></td>';
     for (var i = 1; i <= dn; i++) {
-      var d = m + '-' + p2(i), v = l[d], w = dow(d), c = v ? (v[0] == 'd' ? 'cd' : v[0] == 'c' ? 'cc' : 'cp') : '';
+      var d = m + '-' + p2(i), v = l[d] == 'x' ? '' : l[d], w = dow(d), c = v ? (v[0] == 'd' ? 'cd' : v[0] == 'c' ? 'cc' : 'cp') : '';
       var tg = v && v[0] != 'c' && pi.tag[d] !== undefined ? (pi.tag[d] ? ' pd' : ' np') : '';
       h += '<td class="gc ' + c + tg + (UI.sel && UI.sel[s.id + '|' + d] ? ' sel' : '') + (w > 5 ? ' we' : '') + (d == t ? ' td' : '') + '" onclick="cellAct(\'' + s.id + '\',\'' + d + '\',this)"' + '>' + (v ? i : '') + '</td>';
     }
@@ -298,7 +336,7 @@ function dragEnd() {
   var i = all.findIndex(function (s) { return s.id == target; }); all.splice(i + (d.after ? 1 : 0), 0, mv);
   DB.students = all; DB.settings.manual = 1; mark('students'); mark('settings'); render();
 }
-function cellAct(sid, d, el) { if (UI.selMode) { selToggle(sid, d, el); return; } if ((DB.lessons[sid] || {})[d]) lesAct(sid, d); else sheet('<h3>' + dName(d) + ', ' + WD[dow(d)] + ' · ' + esc(nm(S(sid))) + '</h3><div class="muted">Bu gün dərs yoxdur.</div>' +
+function cellAct(sid, d, el) { if (UI.selMode) { selToggle(sid, d, el); return; } var cv = (DB.lessons[sid] || {})[d]; if (cv && cv != 'x') lesAct(sid, d); else sheet('<h3>' + dName(d) + ', ' + WD[dow(d)] + ' · ' + esc(nm(S(sid))) + '</h3><div class="muted">Bu gün dərs yoxdur.</div>' +
   '<button class="btn o act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'p\')">+ Dərs əlavə et (planlı)</button><button class="btn g act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'d\')">✓ Dərs keçildi</button>' +
   '<button class="btn act" onclick="closeSheet()">Bağla</button>'); }
 // several days at once: tap cells to select, then one action for all of them
@@ -318,9 +356,10 @@ function selBar() {
 function selDo(a) {
   var ks = Object.keys(UI.sel || {}); if (!ks.length) { toast('Əvvəlcə günləri seçin'); return; }
   if (a == 'x' && !confirm(ks.length + ' gün silinsin?')) return;
+  // (a deleted day is kept as 'x' so the schedule never puts it back)
   ks.forEach(function (k) {
-    var p = k.split('|'), l = L(p[0]), v = l[p[1]] || '';
-    if (a == 'x') delete l[p[1]];
+    var p = k.split('|'), l = L(p[0]), v = l[p[1]] == 'x' ? '' : (l[p[1]] || '');
+    if (a == 'x') l[p[1]] = 'x';
     else if (a == '1' || a == '0') { if (v) l[p[1]] = v[0] + a; }
     else l[p[1]] = a + (v[1] || '');
   });
@@ -333,7 +372,7 @@ function refill() {
   if (n) mark('lessons'); toast(n ? n + ' dərs əlavə olundu' : 'Yeni dərs yoxdur — hamısı artıq var'); render();
 }
 function lesAct(sid, d) {
-  var s = S(sid), v = (DB.lessons[sid] || {})[d] || '', pi = payInfo(sid);
+  var s = S(sid), v = (DB.lessons[sid] || {})[d] || '', pi = payInfo(sid); if (v == 'x') v = '';
   sheet('<h3>' + dName(d) + ', ' + WD[dow(d)] + ' · ' + esc(nm(s)) + '</h3>' +
     '<div class="muted">' + (v ? (v[0] == 'd' ? 'Keçilib' : v[0] == 'c' ? 'Ləğv olunub' : 'Planlı') + (v[0] != 'c' && pi.tag[d] !== undefined ? ' · ' + (pi.tag[d] ? 'ödənilib' : 'ödənməyib') : '') : 'Dərs yoxdur') + '</div>' +
     '<button class="btn g act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'d\')">✓ Dərs keçildi</button>' +
@@ -344,8 +383,8 @@ function lesAct(sid, d) {
     '<button class="btn act" onclick="closeSheet()">Bağla</button>');
 }
 function setL(sid, d, st) { var l = L(sid); l[d] = st + ((l[d] || '')[1] || ''); mark('lessons'); closeSheet(); render(); }
-function ovL(sid, d, o) { var l = L(sid); l[d] = (l[d] || 'p')[0] + o; mark('lessons'); closeSheet(); render(); }
-function delL(sid, d) { if (!confirm(dName(d) + ' silinsin?')) return; delete L(sid)[d]; mark('lessons'); closeSheet(); render(); }
+function ovL(sid, d, o) { var l = L(sid); l[d] = (l[d] && l[d] != 'x' ? l[d][0] : 'p') + o; mark('lessons'); closeSheet(); render(); }
+function delL(sid, d) { if (!confirm(dName(d) + ' silinsin?')) return; L(sid)[d] = 'x'; mark('lessons'); closeSheet(); render(); }
 function moveL(sid, d) {
   var n = $('mvd').value; if (!n || n == d) return; var l = L(sid);
   if (l[n] && l[n][0] != 'c' && !confirm(dName(n) + ' günü artıq dərs var. Yenə də köçürülsün?')) return;
@@ -638,7 +677,7 @@ function importJson(f) {
     }
     if (!o.students) { toast('Bu fayl uyğun deyil'); return; }
     if (DB.students.length && !confirm('İndiki məlumat fayldakı ilə əvəz olunsun?')) return;
-    KEYS.forEach(function (k) { if (o[k] !== undefined) { DB[k] = o[k]; DIRTY[k] = 1; } }); norm(); migrate(); save();
+    KEYS.forEach(function (k) { if (o[k] !== undefined) { DB[k] = o[k]; DIRTY[k] = 1; } }); norm(); migrate(); FULLSAVE = true; save(); snap();
     closeSheet(); toast(DB.students.length + ' şagird yükləndi'); render();
   };
   r.readAsText(f);
@@ -680,7 +719,7 @@ function doLogin(pw) {
   if ($('lerr')) $('lerr').textContent = 'Yüklənir…';
   api('mget', [PW]).then(function (d) {
     try { if (rem) localStorage.setItem('dm_mpw', PW); } catch (e) {}
-    DB = d || {}; norm(); migrate(); grpInit(); shell();
+    DB = d || {}; norm(); snap(); migrate(); grpInit(); shell();
     var t = 'home'; try { t = localStorage.getItem('dm_mtab') || 'home'; } catch (e) {}
     go(TABS.some(function (x) { return x[0] == t; }) ? t : 'home'); syncLbl('✓');
   }).catch(function (e) {
