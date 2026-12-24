@@ -162,6 +162,7 @@ function shell() {
     '<nav>' + TABS.map(function (t) { return '<button id="t_' + t[0] + '" onclick="go(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</nav><main id="main"></main>';
 }
 function go(t) {
+  if (t != 'les' && UI.selMode) { UI.selMode = false; UI.sel = {}; selBar(); }
   TAB = t; try { localStorage.setItem('dm_mtab', t); } catch (e) {}
   TABS.forEach(function (x) { $('t_' + x[0]).className = x[0] == t ? 'on' : ''; });
   render(); window.scrollTo(0, 0);
@@ -223,7 +224,7 @@ function vLes() {
   if (UI.sid) list = list.filter(function (s) { return s.id == UI.sid; });
   var h = monthNav('render') + '<div class="card"><div class="row"><select onchange="UI.sid=this.value;render()" style="max-width:320px"><option value="">Bütün şagirdlər</option>' +
     act().map(function (s) { return '<option value="' + s.id + '"' + (UI.sid == s.id ? ' selected' : '') + '>' + esc(nm(s)) + '</option>'; }).join('') + '</select><span class="sp"></span>' +
-    '<button class="btn sm" onclick="refill()">↻ Cədvəldən doldur</button></div>' +
+    '<button class="btn sm' + (UI.selMode ? ' o' : '') + '" onclick="selMode()">' + (UI.selMode ? '✓ Seçim rejimi açıqdır' : '☑ Bir neçə gün seç') + '</button><button class="btn sm" onclick="refill()">↻ Cədvəldən doldur</button></div>' +
     '<div class="leg"><span><i style="background:var(--y)"></i>planlı</span><span><i style="background:var(--g)"></i>keçildi</span><span><i style="background:#cfd3dc"></i>ləğv</span>' +
     '<span><i style="background:#fff;border-bottom:3px solid #16803c"></i>ödənilib</span><span><i style="background:#fff;border-bottom:3px solid var(--r)"></i>ödənməyib</span></div></div>';
   if (!list.length) return h + '<div class="card muted">Bu ay üçün dərs yoxdur.</div>';
@@ -238,7 +239,7 @@ function vLes() {
     for (var i = 1; i <= dn; i++) {
       var d = m + '-' + p2(i), v = l[d], w = dow(d), c = v ? (v[0] == 'd' ? 'cd' : v[0] == 'c' ? 'cc' : 'cp') : '';
       var tg = v && v[0] != 'c' && pi.tag[d] !== undefined ? (pi.tag[d] ? ' pd' : ' np') : '';
-      h += '<td class="gc ' + c + tg + (w > 5 ? ' we' : '') + (d == t ? ' td' : '') + '" onclick="cellAct(\'' + s.id + '\',\'' + d + '\')"' + '>' + (v ? i : '') + '</td>';
+      h += '<td class="gc ' + c + tg + (UI.sel && UI.sel[s.id + '|' + d] ? ' sel' : '') + (w > 5 ? ' we' : '') + (d == t ? ' td' : '') + '" onclick="cellAct(\'' + s.id + '\',\'' + d + '\',this)"' + '>' + (v ? i : '') + '</td>';
     }
     h += '</tr>';
   });
@@ -276,9 +277,34 @@ function dragEnd() {
   var i = all.findIndex(function (s) { return s.id == target; }); all.splice(i + (d.after ? 1 : 0), 0, mv);
   DB.students = all; DB.settings.manual = 1; mark('students'); mark('settings'); render();
 }
-function cellAct(sid, d) { if ((DB.lessons[sid] || {})[d]) lesAct(sid, d); else sheet('<h3>' + dName(d) + ', ' + WD[dow(d)] + ' · ' + esc(nm(S(sid))) + '</h3><div class="muted">Bu gün dərs yoxdur.</div>' +
+function cellAct(sid, d, el) { if (UI.selMode) { selToggle(sid, d, el); return; } if ((DB.lessons[sid] || {})[d]) lesAct(sid, d); else sheet('<h3>' + dName(d) + ', ' + WD[dow(d)] + ' · ' + esc(nm(S(sid))) + '</h3><div class="muted">Bu gün dərs yoxdur.</div>' +
   '<button class="btn o act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'p\')">+ Dərs əlavə et (planlı)</button><button class="btn g act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'d\')">✓ Dərs keçildi</button>' +
-  '<button class="btn p act" onclick="payDlg(\'' + sid + '\',\'' + d + '\')">₼ Ödəniş aldım</button><button class="btn act" onclick="payList(\'' + sid + '\')">Ödənişlərə bax</button><button class="btn act" onclick="closeSheet()">Bağla</button>'); }
+  '<button class="btn act" onclick="closeSheet()">Bağla</button>'); }
+// several days at once: tap cells to select, then one action for all of them
+function selMode() { UI.selMode = !UI.selMode; UI.sel = {}; selBar(); render(); }
+function selToggle(sid, d, el) {
+  var k = sid + '|' + d; if (UI.sel[k]) { delete UI.sel[k]; el.classList.remove('sel'); } else { UI.sel[k] = 1; el.classList.add('sel'); }
+  selBar();
+}
+function selBar() {
+  var b = $('selbar'), n = UI.selMode ? Object.keys(UI.sel || {}).length : 0;
+  if (!UI.selMode) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'selbar'; document.body.appendChild(b); }
+  b.innerHTML = '<div class="sbt">' + (n ? n + ' gün seçilib' : 'Günlərə toxunub seçin') + '</div><div class="sbb">' +
+    '<button class="btn g" onclick="selDo(\'d\')">✓ Keçildi</button><button class="btn o" onclick="selDo(\'p\')">○ Planlı</button><button class="btn" onclick="selDo(\'c\')">✕ Ləğv</button>' +
+    '<button class="btn" style="color:#16803c" onclick="selDo(\'1\')">Ödənilib</button><button class="btn r" onclick="selDo(\'0\')">Ödənməyib</button><button class="btn r" onclick="selDo(\'x\')">Sil</button><button class="btn" onclick="selMode()">Bağla</button></div>';
+}
+function selDo(a) {
+  var ks = Object.keys(UI.sel || {}); if (!ks.length) { toast('Əvvəlcə günləri seçin'); return; }
+  if (a == 'x' && !confirm(ks.length + ' gün silinsin?')) return;
+  ks.forEach(function (k) {
+    var p = k.split('|'), l = L(p[0]), v = l[p[1]] || '';
+    if (a == 'x') delete l[p[1]];
+    else if (a == '1' || a == '0') { if (v) l[p[1]] = v[0] + a; }
+    else l[p[1]] = a + (v[1] || '');
+  });
+  mark('lessons'); UI.sel = {}; selBar(); toast(ks.length + ' gün yeniləndi'); render();
+}
 function refill() {
   var n = 0, m = UI.ym, from = m == ym(new Date()) ? today() : m + '-01';
   if (m < ym(new Date())) { toast('Keçmiş ay doldurulmur'); return; }
@@ -286,16 +312,14 @@ function refill() {
   if (n) mark('lessons'); toast(n ? n + ' dərs əlavə olundu' : 'Yeni dərs yoxdur — hamısı artıq var'); render();
 }
 function lesAct(sid, d) {
-  var s = S(sid), v = (DB.lessons[sid] || {})[d] || '', pi = payInfo(sid), o = v[1];
+  var s = S(sid), v = (DB.lessons[sid] || {})[d] || '', pi = payInfo(sid);
   sheet('<h3>' + dName(d) + ', ' + WD[dow(d)] + ' · ' + esc(nm(s)) + '</h3>' +
-    '<div class="muted">' + (v ? (v[0] == 'd' ? 'Keçilib' : v[0] == 'c' ? 'Ləğv olunub' : 'Planlı') + (v[0] != 'c' && pi.tag[d] !== undefined ? ' · ' + (pi.tag[d] ? 'ödənilib' : 'ödənməyib') + (o ? ' (əl ilə)' : '') : '') : 'Dərs yoxdur') + '</div>' +
+    '<div class="muted">' + (v ? (v[0] == 'd' ? 'Keçilib' : v[0] == 'c' ? 'Ləğv olunub' : 'Planlı') + (v[0] != 'c' && pi.tag[d] !== undefined ? ' · ' + (pi.tag[d] ? 'ödənilib' : 'ödənməyib') : '') : 'Dərs yoxdur') + '</div>' +
     '<button class="btn g act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'d\')">✓ Dərs keçildi</button>' +
     '<button class="btn o act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'p\')">○ Planlı</button>' +
     '<button class="btn act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'c\')">✕ Ləğv olundu</button>' +
-    '<div class="row" style="margin-top:8px"><input type="date" id="mvd" value="' + d + '" style="flex:1"><button class="btn" onclick="moveL(\'' + sid + '\',\'' + d + '\')">↪ Bu günə köçür</button></div>' +
-    '<div class="row" style="margin-top:8px"><button class="btn sm" style="flex:1;color:#16803c" onclick="ovL(\'' + sid + '\',\'' + d + '\',\'1\')">PAID (əl ilə)</button><button class="btn sm r" style="flex:1" onclick="ovL(\'' + sid + '\',\'' + d + '\',\'0\')">ÖDƏNMƏYİB (əl ilə)</button>' + (o ? '<button class="btn sm" style="flex:1" onclick="ovL(\'' + sid + '\',\'' + d + '\',\'\')">Avtomatik</button>' : '') + '</div>' +
-    '<button class="btn p act" onclick="payDlg(\'' + sid + '\',\'' + d + '\')">₼ Ödəniş aldım</button>' +
-    '<button class="btn r act" onclick="delL(\'' + sid + '\',\'' + d + '\')">🗑 Bu günü sil</button>' +
+    '<div class="row" style="margin-top:8px"><button class="btn" style="flex:1;color:#16803c" onclick="ovL(\'' + sid + '\',\'' + d + '\',\'1\')">Ödənilib</button><button class="btn r" style="flex:1" onclick="ovL(\'' + sid + '\',\'' + d + '\',\'0\')">Ödənməyib</button></div>' +
+    '<button class="btn r act" onclick="delL(\'' + sid + '\',\'' + d + '\')">Bu günü sil</button>' +
     '<button class="btn act" onclick="closeSheet()">Bağla</button>');
 }
 function setL(sid, d, st) { var l = L(sid); l[d] = st + ((l[d] || '')[1] || ''); mark('lessons'); closeSheet(); render(); }
