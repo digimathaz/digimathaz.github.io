@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#13277A">
+<title>DIGIMATH Manager</title>
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<style>
+:root{--n:#13277A;--o:#FF9800;--g:#2FBF5B;--y:#FFB347;--r:#D93025;--bg:#F3F5FB;--c:#fff;--t:#1d2433;--m:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--t);font-size:15px}
+button,input,select,textarea{font:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--n);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px}
+header img{height:34px;background:#fff;border-radius:8px;padding:2px 6px}
+header b{font-size:17px;flex:1}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+nav{position:sticky;top:50px;z-index:19;background:#fff;display:flex;overflow-x:auto;box-shadow:0 2px 6px #0001}
+nav button{flex:1 0 auto;border:0;background:none;padding:11px 12px;font-weight:600;color:var(--m);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--n);border-bottom-color:var(--o)}
+main{max-width:1100px;margin:0 auto;padding:12px 12px 90px}
+.card{background:var(--c);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+h2{margin:4px 0 10px;color:var(--n);font-size:19px}
+h3{margin:2px 0 8px;color:var(--n);font-size:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:#E8ECF8;color:var(--n)}
+.btn.p{background:var(--n);color:#fff}.btn.o{background:var(--o);color:#fff}.btn.g{background:var(--g);color:#fff}.btn.r{background:#fde4e2;color:var(--r)}
+.btn.sm{padding:5px 10px;font-size:13px}
+input,select,textarea{border:1px solid #d5d9e4;border-radius:9px;padding:8px 10px;background:#fff;width:100%}
+label{font-size:12px;color:var(--m);display:block;margin:8px 0 3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.muted{color:var(--m);font-size:13px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi div{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 4px #0001}
+.kpi b{display:block;font-size:22px;color:var(--n)}
+.kpi span{font-size:12px;color:var(--m)}
+.li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #eef0f5}
+.li:last-child{border-bottom:0}
+.tm{font-weight:700;color:var(--n);min-width:52px}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;background:#E8ECF8;color:var(--n)}
+.pill.r{background:#fde4e2;color:var(--r)}.pill.g{background:#dcf5e4;color:#16803c}.pill.o{background:#ffefd6;color:#b45f00}
+table{border-collapse:collapse;width:100%}
+td,th{padding:7px 6px;border-bottom:1px solid #eef0f5;text-align:left;font-size:14px;vertical-align:middle}
+th{font-size:12px;color:var(--m);font-weight:600}
+.num{text-align:right;white-space:nowrap}
+/* lessons */
+.st{padding:10px 0;border-bottom:1px solid #eef0f5}
+.st:last-child{border-bottom:0}
+.stn{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.stn b{color:var(--n)}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.d{width:50px;height:50px;border-radius:10px;position:relative;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;cursor:pointer;user-select:none;border:0}
+.d.p{background:var(--y);color:#3a2a00}.d.d0{background:var(--g);color:#fff}.d.c{background:#cfd3dc;color:#777;text-decoration:line-through}
+.d.add{background:#fff;border:2px dashed #c5cbe0;color:#9aa3bd;font-size:22px}
+.d .tg{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:800;padding:0 4px;border-radius:5px;background:#fff;white-space:nowrap;letter-spacing:.2px}
+.d .tg.pd{color:#16803c}.d .tg.np{color:var(--r);background:#ffe5e5}
+.d .cn{position:absolute;top:-7px;right:-6px;background:var(--n);color:#fff;font-size:9px;border-radius:8px;padding:1px 4px;font-weight:700}
+.d.today{outline:3px solid var(--n);outline-offset:1px}
+/* schedule */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;overflow-x:auto}
+.wd h4{margin:0 0 6px;text-align:center;background:var(--n);color:#fff;border-radius:8px;padding:5px;font-size:13px}
+.slot{background:#fff;border-left:4px solid var(--o);border-radius:8px;padding:6px 8px;margin-bottom:6px;cursor:pointer;box-shadow:0 1px 3px #0001;font-size:13px}
+.slot b{color:var(--n)}
+.slot.x{border-left-color:#9aa3bd;background:#f1f2f6}
+/* sheet (popup) */
+#bg{position:fixed;inset:0;background:#0006;z-index:50;display:none}
+#sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;z-index:51;padding:16px 16px 28px;display:none}
+#sheet .act{display:block;width:100%;margin-top:8px;text-align:left;padding:12px 14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;display:none}
+#login{max-width:380px;margin:12vh auto;text-align:center}
+#login img{width:150px}
+.sync{font-size:12px;opacity:.85}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid #d5d9e4;background:#fff;border-radius:16px;padding:5px 11px;cursor:pointer;font-size:13px}
+.chips button.on{background:var(--n);color:#fff;border-color:var(--n)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--m);margin:6px 0 2px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.cb{width:auto}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}.d{width:44px;height:46px;font-size:15px}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="bg"></div><div id="sheet"></div><div id="toast"></div>
+<script src="m.js?v=1"></script>
+</body>
+</html>

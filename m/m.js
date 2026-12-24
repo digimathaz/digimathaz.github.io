@@ -1,0 +1,506 @@
+// DIGIMATH Manager – private course management (students, schedule, lessons, payments, money, receipts)
+// Data: Apps Script "DIGIMATH Tests" (mstatus / mpass / mget / mset) → private sheet "DIGIMATH Manager Data"
+var API = 'https://script.google.com/macros/s/AKfycbxfvQyCjaIIEAXpivAZnE019Kzxjywi59ZlFEDXOQnfKQtic1r9AUwsoFYWYZ-FPaf_DQ/exec';
+var KEYS = ['students', 'schedule', 'lessons', 'payments', 'money', 'receipts', 'settings'];
+var MON = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'İyun', 'İyul', 'Avqust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'];
+var MONS = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'İyn', 'İyl', 'Avq', 'Sen', 'Okt', 'Noy', 'Dek'];
+var WD = ['', 'Bazar ertəsi', 'Çərşənbə axşamı', 'Çərşənbə', 'Cümə axşamı', 'Cümə', 'Şənbə', 'Bazar'];
+var WDS = ['', 'B.e.', 'Ç.a.', 'Ç.', 'C.a.', 'C.', 'Ş.', 'B.'];
+var TABS = [['home', 'Əsas'], ['les', 'Dərslər'], ['pay', 'Ödənişlər'], ['stu', 'Şagirdlər'], ['sch', 'Cədvəl'], ['money', 'Gəlir-xərc'], ['rec', 'Qəbzlər']];
+var DB = null, PW = '', TAB = 'home', DIRTY = {}, SAVET = null, SAVING = false;
+var UI = { ym: ym(new Date()), sid: '', sk: 's', q: '' };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function p2(n) { return ('0' + n).slice(-2); }
+function iso(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function ym(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1); }
+function today() { return iso(new Date()); }
+function pd(s) { var a = s.split('-'); return new Date(+a[0], +a[1] - 1, +(a[2] || 1)); }
+function dow(s) { return pd(s).getDay() || 7; }
+function ymName(m) { var a = m.split('-'); return MON[+a[1] - 1] + ' ' + a[0]; }
+function dName(s) { var d = pd(s); return d.getDate() + ' ' + MON[d.getMonth()]; }
+function dShort(s) { var d = pd(s); return d.getDate() + ' ' + MONS[d.getMonth()]; }
+function addM(m, k) { var d = pd(m + '-01'); d.setMonth(d.getMonth() + k); return ym(d); }
+function daysIn(m) { var d = pd(m + '-01'); return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); }
+function money(n) { n = Math.round((+n || 0) * 100) / 100; return n.toLocaleString('az-AZ').replace(/\u00a0/g, ' ') + ' ₼'; }
+function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 2200); }
+function num(v) { v = String(v || '').replace(',', '.').replace(/[^\d.\-]/g, ''); return v === '' ? 0 : +v; }
+
+// ---------- server ----------
+function api(fn, args) {
+  return fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args || [] }) })
+    .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'Xəta'); return j.data; });
+}
+function mark(k) { DIRTY[k] = 1; syncLbl('Yadda saxlanır…'); clearTimeout(SAVET); SAVET = setTimeout(save, 700); }
+function save() {
+  if (SAVING) { SAVET = setTimeout(save, 600); return; }
+  var ks = Object.keys(DIRTY); if (!ks.length) return;
+  var o = {}; ks.forEach(function (k) { o[k] = DB[k]; }); DIRTY = {}; SAVING = true;
+  api('mset', [PW, o]).then(function () { SAVING = false; syncLbl(Object.keys(DIRTY).length ? 'Yadda saxlanır…' : '✓ Saxlanıldı'); })
+    .catch(function (e) { SAVING = false; ks.forEach(function (k) { DIRTY[k] = 1; }); syncLbl('⚠ Saxlanmadı'); toast('Saxlanmadı: ' + e.message + ' — yenidən cəhd edilir'); SAVET = setTimeout(save, 4000); });
+}
+function syncLbl(t) { var e = $('sync'); if (e) e.textContent = t; }
+window.addEventListener('beforeunload', function (e) { if (Object.keys(DIRTY).length || SAVING) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------- data helpers ----------
+function S(id) { for (var i = 0; i < DB.students.length; i++) if (DB.students[i].id == id) return DB.students[i]; return null; }
+function nm(s) { return s ? (s.first + (s.last ? ' ' + s.last : '')) : '?'; }
+function act(kind) { return DB.students.filter(function (s) { return s.active && (!kind || s.kind == kind); }).sort(function (a, b) { return nm(a).localeCompare(nm(b)); }); }
+function slotsOf(sid) { return DB.schedule.filter(function (c) { return c.sids.indexOf(sid) >= 0; }); }
+function L(sid) { return DB.lessons[sid] || (DB.lessons[sid] = {}); }
+function price(s) { return s.pkg == 'n' && s.n ? s.fee / s.n : 0; }
+// fill planned lessons from the weekly schedule (never overwrites existing days); from = first date allowed
+function fillFrom(sid, m, from) {
+  var sl = slotsOf(sid); if (!sl.length) return 0;
+  var ds = {}; sl.forEach(function (c) { ds[c.day] = 1; });
+  var l = L(sid), n = 0, dn = daysIn(m);
+  for (var i = 1; i <= dn; i++) { var d = m + '-' + p2(i); if (d < from || l[d] || !ds[dow(d)]) continue; l[d] = 'p'; n++; }
+  return n;
+}
+function hasMonth(sid, m) { var l = DB.lessons[sid]; if (!l) return false; for (var d in l) if (d.slice(0, 7) == m) return true; return false; }
+function autoFill(m) {
+  if (m < ym(new Date())) return;
+  var ch = 0;
+  act().forEach(function (s) { if (!hasMonth(s.id, m)) ch += fillFrom(s.id, m, m == ym(new Date()) ? today() : m + '-01'); });
+  if (ch) mark('lessons');
+}
+// after the schedule changes: planned (not yet done) future lessons are rebuilt from the new schedule
+function rebuild(sids) {
+  var t = today(), m = ym(new Date());
+  sids.forEach(function (sid) {
+    var l = L(sid); for (var d in l) if (d >= t && l[d] == 'p') delete l[d];
+    fillFrom(sid, m, t); fillFrom(sid, addM(m, 1), t);
+  });
+  mark('lessons');
+}
+// payment status of every lesson + balance (FIFO: each payment covers the earliest unpaid lessons)
+function payInfo(sid) {
+  var s = S(sid), l = DB.lessons[sid] || {}, from = (DB.settings && DB.settings.payFrom) || '2000-01-01';
+  var ps = DB.payments.filter(function (p) { return p.sid == sid; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  var mpaid = {}, credit = 0;
+  ps.forEach(function (p) { if (p.cover == 'm') mpaid[p.month || p.date.slice(0, 7)] = 1; else credit += +p.cover || 0; });
+  var ds = Object.keys(l).filter(function (d) { return d >= from && l[d][0] != 'c'; }).sort();
+  var tag = {}, q = [];
+  ds.forEach(function (d) {
+    var o = l[d][1];
+    if (o == '1') tag[d] = 1; else if (o == '0') tag[d] = 0;
+    else if (s && s.pkg == 'm') tag[d] = mpaid[d.slice(0, 7)] ? 1 : 0;
+    else q.push(d);
+  });
+  var c = credit, doneUnpaid = 0, t = today();
+  q.forEach(function (d) { if (c > 0) { tag[d] = 1; c--; } else { tag[d] = 0; if (l[d][0] == 'd' || d <= t) doneUnpaid++; } });
+  var paidPlanned = q.filter(function (d) { return tag[d] && l[d][0] == 'p' && d >= t; }).length;
+  return { tag: tag, left: c + paidPlanned, owe: doneUnpaid, mpaid: mpaid, last: ps[ps.length - 1] };
+}
+function status(s) {
+  var pi = payInfo(s.id), m = ym(new Date());
+  if (s.pkg == 'm') {
+    var has = Object.keys(DB.lessons[s.id] || {}).some(function (d) { return d.slice(0, 7) == m; });
+    if (pi.mpaid[m]) return { cls: 'g', txt: MON[+m.slice(5) - 1] + ' ödənilib', bad: false, pi: pi };
+    return { cls: 'r', txt: MON[+m.slice(5) - 1] + ' ödənməyib', bad: has || DB.schedule.some(function (c) { return c.sids.indexOf(s.id) >= 0; }), pi: pi };
+  }
+  if (pi.owe > 0) return { cls: 'r', txt: pi.owe + ' dərs ödənməyib', bad: true, pi: pi };
+  if (pi.left == 0) return { cls: 'o', txt: 'Paket bitdi', bad: true, pi: pi };
+  if (pi.left == 1) return { cls: 'o', txt: '1 dərs qalıb', bad: false, warn: true, pi: pi };
+  return { cls: 'g', txt: pi.left + ' dərs qalıb', bad: false, pi: pi };
+}
+function wa(phone, text) {
+  var d = String(phone || '').replace(/\D/g, ''); if (!d) return '';
+  if (d.length == 9) d = '994' + d; if (d.length == 10 && d[0] == '0') d = '994' + d.slice(1);
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(text || '');
+}
+
+// ---------- shell ----------
+function shell() {
+  $('app').innerHTML = '<header><img src="logo.png" alt=""><b>Manager</b><span class="sync" id="sync"></span><button onclick="settings()">⚙</button></header>' +
+    '<nav>' + TABS.map(function (t) { return '<button id="t_' + t[0] + '" onclick="go(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</nav><main id="main"></main>';
+}
+function go(t) {
+  TAB = t; try { localStorage.setItem('dm_mtab', t); } catch (e) {}
+  TABS.forEach(function (x) { $('t_' + x[0]).className = x[0] == t ? 'on' : ''; });
+  render(); window.scrollTo(0, 0);
+}
+function render() {
+  var f = { home: vHome, les: vLes, pay: vPay, stu: vStu, sch: vSch, money: vMoney, rec: vRec }[TAB];
+  $('main').innerHTML = f();
+}
+function sheet(h) { $('sheet').innerHTML = h; $('sheet').style.display = 'block'; $('bg').style.display = 'block'; }
+function closeSheet() { $('sheet').style.display = 'none'; $('bg').style.display = 'none'; }
+document.addEventListener('click', function (e) { if (e.target.id == 'bg') closeSheet(); });
+function monthNav(fn) {
+  return '<div class="row" style="margin-bottom:10px"><button class="btn" onclick="UI.ym=addM(UI.ym,-1);' + fn + '()">‹</button><h2 style="margin:0;min-width:170px;text-align:center">' + ymName(UI.ym) + '</h2><button class="btn" onclick="UI.ym=addM(UI.ym,1);' + fn + '()">›</button>' +
+    (UI.ym != ym(new Date()) ? '<button class="btn sm" onclick="UI.ym=ym(new Date());' + fn + '()">Bu ay</button>' : '') + '</div>';
+}
+
+// ---------- HOME ----------
+function slotOf(sid, d) { var w = dow(d); return DB.schedule.filter(function (c) { return c.day == w && c.sids.indexOf(sid) >= 0; })[0]; }
+function vHome() {
+  var t = today(), m = ym(new Date());
+  autoFill(m);
+  var groups = {};
+  act().forEach(function (s) {
+    var v = (DB.lessons[s.id] || {})[t]; if (!v) return;
+    var c = slotOf(s.id, t), k = c ? c.t + '|' + c.id : '99|' + s.id;
+    (groups[k] = groups[k] || { t: c ? c.t : '—', title: c ? c.title : '', list: [] }).list.push({ s: s, v: v });
+  });
+  var gk = Object.keys(groups).sort();
+  var inc = monthIncome(m), exp = monthExp(m);
+  var bad = act().map(function (s) { return { s: s, st: status(s) }; }).filter(function (x) { return x.st.bad || x.st.warn; });
+  var h = '<div class="kpi"><div><b>' + gk.reduce(function (a, k) { return a + groups[k].list.length; }, 0) + '</b><span>bu gün dərs (şagird)</span></div>' +
+    '<div><b>' + money(inc) + '</b><span>' + MON[new Date().getMonth()] + ' gəliri</span></div>' +
+    '<div><b>' + money(inc - exp) + '</b><span>gəlir − xərc</span></div>' +
+    '<div><b>' + act('s').length + '</b><span>aktiv şagird</span></div></div>';
+  h += '<div class="card"><h3>Bu gün · ' + dName(t) + ', ' + WD[dow(t)] + '</h3>' + (gk.length ? gk.map(function (k) {
+    var g = groups[k];
+    return '<div class="li"><span class="tm">' + esc(g.t) + '</span><div class="sp">' + g.list.map(function (x) {
+      return '<button class="btn sm ' + (x.v[0] == 'd' ? 'g' : x.v[0] == 'c' ? '' : 'o') + '" style="margin:2px" onclick="lesAct(\'' + x.s.id + '\',\'' + t + '\')">' + (x.v[0] == 'd' ? '✓ ' : x.v[0] == 'c' ? '✕ ' : '') + esc(nm(x.s)) + '</button>';
+    }).join('') + (g.title ? ' <span class="pill">' + esc(g.title) + '</span>' : '') + '</div></div>';
+  }).join('') : '<div class="muted">Bu gün dərs yoxdur.</div>') + '<div class="muted" style="margin-top:6px">Dərs bitəndə ada toxunun → "Keçildi".</div></div>';
+  h += '<div class="card"><h3>Ödəniş gözlənilir</h3>' + (bad.length ? bad.map(function (x) {
+    var s = x.s, w = wa(s.pphone || s.phone, 'Salam' + (s.parent ? ', ' + s.parent : '') + '! ' + s.first + (s.pkg == 'm' ? ' üçün bu ayın ödənişini' : '-in dərs paketi bitib, növbəti paketin ödənişini') + ' edə bilərsiniz. Təşəkkür edirik! DIGIMATH');
+    return '<div class="li"><div class="sp"><b>' + esc(nm(s)) + '</b><br><span class="pill ' + x.st.cls + '">' + x.st.txt + '</span>' + (s.fee ? ' <span class="muted">' + money(s.fee) + (s.pkg == 'n' ? ' / ' + s.n + ' dərs' : ' / ay') + '</span>' : '') + '</div>' +
+      (w ? '<a class="btn sm" href="' + w + '" target="_blank">WhatsApp</a>' : '') + '<button class="btn sm p" onclick="payDlg(\'' + s.id + '\')">₼ Ödəniş</button></div>';
+  }).join('') : '<div class="muted">Hamı ödəyib 👍</div>') + '</div>';
+  var noData = !DB.students.length ? '<div class="card"><h3>Məlumat yoxdur</h3><p class="muted">Köhnə cədvəldən hazırlanmış faylı yükləyin (⚙ → Məlumat yüklə).</p><button class="btn p" onclick="settings()">⚙ Ayarlar</button></div>' : '';
+  return noData + h;
+}
+
+// ---------- LESSONS ----------
+function vLes() {
+  autoFill(UI.ym);
+  var m = UI.ym, t = today();
+  var list = DB.students.filter(function (s) { return (s.active && (slotsOf(s.id).length || hasMonth(s.id, m))) || (!s.active && hasMonth(s.id, m)); })
+    .sort(function (a, b) { return nm(a).localeCompare(nm(b)); });
+  if (UI.sid) list = list.filter(function (s) { return s.id == UI.sid; });
+  var h = monthNav('render') + '<div class="card"><div class="row"><select onchange="UI.sid=this.value;render()" style="max-width:320px"><option value="">Bütün şagirdlər</option>' +
+    act().map(function (s) { return '<option value="' + s.id + '"' + (UI.sid == s.id ? ' selected' : '') + '>' + esc(nm(s)) + '</option>'; }).join('') + '</select><span class="sp"></span>' +
+    '<button class="btn sm" onclick="refill()">↻ Cədvəldən doldur</button></div>' +
+    '<div class="leg"><span><i style="background:var(--y)"></i>planlı</span><span><i style="background:var(--g)"></i>keçildi</span><span><i style="background:#cfd3dc"></i>ləğv</span><span><b style="color:#16803c">PAID</b> ödənilib</span><span><b style="color:var(--r)">ÖDƏNMƏYİB</b></span><span><i style="background:var(--n)"></i>ödəniş günü</span></div></div><div class="card">';
+  if (!list.length) h += '<div class="muted">Bu ay üçün dərs yoxdur. Şagirdi "Cədvəl" bölməsində dərs saatına əlavə edin.</div>';
+  list.forEach(function (s) {
+    var l = DB.lessons[s.id] || {}, pi = payInfo(s.id), st = s.active ? status(s) : null;
+    var pays = {}; DB.payments.forEach(function (p) { if (p.sid == s.id && p.date.slice(0, 7) == m) pays[p.date] = (pays[p.date] || 0) + (+p.amt || 0); });
+    var ds = Object.keys(l).filter(function (d) { return d.slice(0, 7) == m; }).sort();
+    var done = ds.filter(function (d) { return l[d][0] == 'd'; }).length;
+    h += '<div class="st"><div class="stn"><b>' + esc(nm(s)) + '</b><span class="muted">' + esc(s.exam || '') + '</span>' + (st ? '<span class="pill ' + st.cls + '">' + st.txt + '</span>' : '<span class="pill">bitib</span>') +
+      '<span class="muted">· bu ay keçildi: ' + done + '</span><span class="sp"></span><button class="btn sm p" onclick="payDlg(\'' + s.id + '\')">₼</button></div><div class="days">';
+    ds.forEach(function (d) {
+      var v = l[d], c = v[0] == 'd' ? 'd0' : v[0] == 'c' ? 'c' : 'p', tg = '';
+      if (v[0] != 'c' && pi.tag[d] !== undefined) tg = pi.tag[d] ? '<span class="tg pd">PAID</span>' : '<span class="tg np">ÖDƏNMƏYİB</span>';
+      var cn = pays[d] ? '<span class="cn">' + Math.round(pays[d]) + '₼</span>' : '';
+      h += '<div class="d ' + c + (d == t ? ' today' : '') + '" onclick="lesAct(\'' + s.id + '\',\'' + d + '\')">' + (+d.slice(8)) + cn + tg + '</div>';
+    });
+    Object.keys(pays).forEach(function (d) { if (!l[d]) h += '<div class="d" style="background:#E8ECF8;color:var(--n);font-size:11px" onclick="payList(\'' + s.id + '\')">' + (+d.slice(8)) + '<span class="cn">' + Math.round(pays[d]) + '₼</span></div>'; });
+    h += '<div class="d add" onclick="addLes(\'' + s.id + '\')">+</div></div></div>';
+  });
+  return h + '</div>';
+}
+function refill() {
+  var n = 0, m = UI.ym, from = m == ym(new Date()) ? today() : m + '-01';
+  if (m < ym(new Date())) { toast('Keçmiş ay doldurulmur'); return; }
+  act().forEach(function (s) { if (!UI.sid || UI.sid == s.id) n += fillFrom(s.id, m, from); });
+  if (n) mark('lessons'); toast(n ? n + ' dərs əlavə olundu' : 'Yeni dərs yoxdur — hamısı artıq var'); render();
+}
+function lesAct(sid, d) {
+  var s = S(sid), v = (DB.lessons[sid] || {})[d] || '', pi = payInfo(sid), o = v[1];
+  sheet('<h3>' + dName(d) + ', ' + WD[dow(d)] + ' · ' + esc(nm(s)) + '</h3>' +
+    '<div class="muted">' + (v ? (v[0] == 'd' ? 'Keçilib' : v[0] == 'c' ? 'Ləğv olunub' : 'Planlı') + (v[0] != 'c' && pi.tag[d] !== undefined ? ' · ' + (pi.tag[d] ? 'ödənilib' : 'ödənməyib') + (o ? ' (əl ilə)' : '') : '') : 'Dərs yoxdur') + '</div>' +
+    '<button class="btn g act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'d\')">✓ Dərs keçildi</button>' +
+    '<button class="btn o act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'p\')">○ Planlı</button>' +
+    '<button class="btn act" onclick="setL(\'' + sid + '\',\'' + d + '\',\'c\')">✕ Ləğv olundu</button>' +
+    '<div class="row" style="margin-top:8px"><input type="date" id="mvd" value="' + d + '" style="flex:1"><button class="btn" onclick="moveL(\'' + sid + '\',\'' + d + '\')">↪ Bu günə köçür</button></div>' +
+    '<div class="row" style="margin-top:8px"><button class="btn sm" style="flex:1;color:#16803c" onclick="ovL(\'' + sid + '\',\'' + d + '\',\'1\')">PAID (əl ilə)</button><button class="btn sm r" style="flex:1" onclick="ovL(\'' + sid + '\',\'' + d + '\',\'0\')">ÖDƏNMƏYİB (əl ilə)</button>' + (o ? '<button class="btn sm" style="flex:1" onclick="ovL(\'' + sid + '\',\'' + d + '\',\'\')">Avtomatik</button>' : '') + '</div>' +
+    '<button class="btn p act" onclick="payDlg(\'' + sid + '\',\'' + d + '\')">₼ Ödəniş aldım</button>' +
+    '<button class="btn r act" onclick="delL(\'' + sid + '\',\'' + d + '\')">🗑 Bu günü sil</button>' +
+    '<button class="btn act" onclick="closeSheet()">Bağla</button>');
+}
+function setL(sid, d, st) { var l = L(sid); l[d] = st + ((l[d] || '')[1] || ''); mark('lessons'); closeSheet(); render(); }
+function ovL(sid, d, o) { var l = L(sid); l[d] = (l[d] || 'p')[0] + o; mark('lessons'); closeSheet(); render(); }
+function delL(sid, d) { if (!confirm(dName(d) + ' silinsin?')) return; delete L(sid)[d]; mark('lessons'); closeSheet(); render(); }
+function moveL(sid, d) {
+  var n = $('mvd').value; if (!n || n == d) return; var l = L(sid);
+  if (l[n] && l[n][0] != 'c' && !confirm(dName(n) + ' günü artıq dərs var. Yenə də köçürülsün?')) return;
+  l[n] = 'p' + ((l[d] || '')[1] || ''); l[d] = 'c'; mark('lessons'); closeSheet(); toast(dName(d) + ' → ' + dName(n)); render();
+}
+function addLes(sid) {
+  var d = UI.ym == ym(new Date()) ? today() : UI.ym + '-01';
+  sheet('<h3>Əlavə dərs · ' + esc(nm(S(sid))) + '</h3><label>Tarix</label><input type="date" id="adl" value="' + d + '">' +
+    '<button class="btn p act" onclick="var d=$(\'adl\').value;if(d){L(\'' + sid + '\')[d]=\'p\';mark(\'lessons\');closeSheet();render()}">Əlavə et</button><button class="btn act" onclick="closeSheet()">Bağla</button>');
+}
+
+// ---------- PAYMENTS ----------
+function payDlg(sid, d, pid) {
+  var p = pid ? DB.payments.filter(function (x) { return x.id == pid; })[0] : null, s = S(p ? p.sid : sid);
+  d = p ? p.date : (d || today());
+  var amt = p ? p.amt : (s.fee || ''), cov = p ? p.cover : (s.pkg == 'm' ? 'm' : (s.n || 8)), mo = p ? (p.month || p.date.slice(0, 7)) : d.slice(0, 7);
+  sheet('<h3>₼ ' + (p ? 'Ödənişi düzəlt' : 'Ödəniş aldım') + ' · ' + esc(nm(s)) + '</h3>' +
+    '<div class="grid2"><div><label>Tarix</label><input type="date" id="pyd" value="' + d + '"></div><div><label>Məbləğ (₼)</label><input id="pya" inputmode="decimal" value="' + amt + '" oninput="pyAuto()"></div></div>' +
+    '<label>Neçə dərsi əhatə edir?</label><div class="chips" id="pyc">' + [4, 6, 8, 12].map(function (n) { return '<button data-v="' + n + '" onclick="pyPick(this)">' + n + ' dərs</button>'; }).join('') +
+    '<button data-v="m" onclick="pyPick(this)">Bütün ay</button></div>' +
+    '<div class="grid2"><div><label>Başqa say</label><input id="pyn" inputmode="numeric" placeholder="dərs sayı" oninput="pyN()"></div><div id="pymw"><label>Hansı ay üçün</label><input type="month" id="pym" value="' + mo + '"></div></div>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--t)"><input type="checkbox" class="cb" id="pyr"' + (p && p.rc ? ' checked' : '') + '> Qəbz göndərilib</label>' +
+    '<label>Qeyd</label><input id="pyx" value="' + esc(p ? p.note : '') + '">' +
+    '<div class="muted" id="pyh" style="margin-top:8px"></div>' +
+    '<button class="btn p act" onclick="paySave(\'' + s.id + '\',\'' + (pid || '') + '\')">Yadda saxla</button>' +
+    (p ? '<button class="btn r act" onclick="payDel(\'' + pid + '\')">🗑 Ödənişi sil</button>' : '') + '<button class="btn act" onclick="closeSheet()">Bağla</button>');
+  $('sheet').setAttribute('data-sid', s.id);
+  pySet(String(cov));
+}
+var PYC = '8';
+function pySet(v) {
+  PYC = v; var f = 0;
+  Array.prototype.forEach.call($('pyc').querySelectorAll('button'), function (b) { var on = b.getAttribute('data-v') == v; b.className = on ? 'on' : ''; if (on) f = 1; });
+  $('pyn').value = f || v == 'm' ? '' : v; $('pymw').style.visibility = v == 'm' ? 'visible' : 'hidden';
+  var s = S($('sheet').getAttribute('data-sid'));
+  $('pyh').textContent = v == 'm' ? 'Seçilən ayın bütün dərsləri PAID olacaq.' : 'Növbəti ' + v + ' dərs avtomatik PAID olacaq' + (price(s) ? ' (1 dərs = ' + money(price(s)) + ').' : '.');
+}
+function pyPick(b) { pySet(b.getAttribute('data-v')); }
+function pyN() { var n = parseInt($('pyn').value, 10); if (n > 0) { PYC = String(n); Array.prototype.forEach.call($('pyc').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') == String(n) ? 'on' : ''; }); $('pymw').style.visibility = 'hidden'; $('pyh').textContent = 'Növbəti ' + n + ' dərs avtomatik PAID olacaq.'; } }
+function pyAuto() { var s = S($('sheet').getAttribute('data-sid')), a = num($('pya').value); if (s.pkg == 'n' && price(s) && a > 0 && PYC != 'm') pySet(String(Math.max(1, Math.round(a / price(s))))); }
+function paySave(sid, pid) {
+  var a = num($('pya').value), d = $('pyd').value; if (!a || !d) { toast('Tarix və məbləğ yazın'); return; }
+  var o = { id: pid || uid('p'), sid: sid, date: d, amt: a, cover: PYC == 'm' ? 'm' : +PYC, month: PYC == 'm' ? ($('pym').value || d.slice(0, 7)) : d.slice(0, 7), rc: $('pyr').checked, note: $('pyx').value };
+  if (pid) DB.payments = DB.payments.map(function (x) { return x.id == pid ? o : x; }); else DB.payments.push(o);
+  mark('payments'); closeSheet(); toast('Ödəniş yazıldı: ' + money(a)); render();
+}
+function payDel(pid) { if (!confirm('Ödəniş silinsin?')) return; DB.payments = DB.payments.filter(function (x) { return x.id != pid; }); mark('payments'); closeSheet(); render(); }
+function payList(sid) {
+  var ps = DB.payments.filter(function (p) { return p.sid == sid; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  sheet('<h3>Ödənişlər · ' + esc(nm(S(sid))) + '</h3>' + (ps.length ? ps.map(function (p) {
+    return '<div class="li" style="cursor:pointer" onclick="payDlg(null,null,\'' + p.id + '\')"><span class="tm" style="min-width:70px">' + dShort(p.date) + '</span><b class="sp">' + money(p.amt) + '</b><span class="muted">' + (p.cover == 'm' ? ymName(p.month) : p.cover + ' dərs') + '</span>' + (p.rc ? ' <span class="pill g">qəbz ✓</span>' : '') + '</div>';
+  }).join('') : '<div class="muted">Ödəniş yoxdur.</div>') + '<button class="btn p act" onclick="payDlg(\'' + sid + '\')">+ Yeni ödəniş</button><button class="btn act" onclick="closeSheet()">Bağla</button>');
+}
+function toggleRc(pid) { DB.payments.forEach(function (p) { if (p.id == pid) p.rc = !p.rc; }); mark('payments'); render(); }
+function vPay() {
+  var m = UI.ym;
+  var h = monthNav('render'), tot = 0, totRc = 0, cnt = 0;
+  [['s', 'Şagirdlər'], ['t', 'Müəllimlər kursu']].forEach(function (k) {
+    var list = DB.students.filter(function (s) { return s.kind == k[0] && (s.active || DB.payments.some(function (p) { return p.sid == s.id && p.date.slice(0, 7) == m; })); }).sort(function (a, b) { return nm(a).localeCompare(nm(b)); });
+    if (!list.length) return;
+    var sub = 0;
+    h += '<div class="card"><h3>' + k[1] + '</h3><div style="overflow-x:auto"><table><tr><th>Ad</th><th class="num">Məbləğ</th><th class="num hide-m">1 dərs</th><th>' + MON[+m.slice(5) - 1] + ' ödənişləri</th><th>Vəziyyət</th><th></th></tr>';
+    list.forEach(function (s) {
+      var ps = DB.payments.filter(function (p) { return p.sid == s.id && p.date.slice(0, 7) == m; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      var st = s.active ? status(s) : null;
+      ps.forEach(function (p) { sub += +p.amt || 0; cnt++; if (p.rc) totRc++; });
+      h += '<tr><td><b style="cursor:pointer;color:var(--n)" onclick="payList(\'' + s.id + '\')">' + esc(nm(s)) + '</b></td><td class="num">' + (s.fee ? money(s.fee) + '<br><span class="muted">' + (s.pkg == 'm' ? 'aylıq' : s.n + ' dərs') + '</span>' : '—') + '</td><td class="num hide-m">' + (price(s) ? money(price(s)) : '—') + '</td><td>' +
+        (ps.length ? ps.map(function (p) {
+          return '<div style="margin:2px 0"><span class="pill" style="cursor:pointer" onclick="payDlg(null,null,\'' + p.id + '\')">' + dShort(p.date) + ' · ' + money(p.amt) + '</span> <span class="pill ' + (p.rc ? 'g' : '') + '" style="cursor:pointer" title="Qəbz" onclick="toggleRc(\'' + p.id + '\')">' + (p.rc ? 'qəbz ✓' : 'qəbz —') + '</span></div>';
+        }).join('') : '<span class="muted">—</span>') + '</td><td>' + (st ? '<span class="pill ' + st.cls + '">' + st.txt + '</span>' : '<span class="pill">bitib</span>') + '</td><td><button class="btn sm p" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">+ ₼</button></td></tr>';
+    });
+    tot += sub;
+    h += '<tr><td colspan="3"><b>Cəmi</b></td><td colspan="3"><b>' + money(sub) + '</b></td></tr></table></div></div>';
+  });
+  return '<div class="kpi"><div><b>' + money(tot) + '</b><span>' + ymName(m) + ' ödənişləri</span></div><div><b>' + totRc + ' / ' + cnt + '</b><span>qəbz göndərilib</span></div></div>' + h;
+}
+
+// ---------- STUDENTS ----------
+function vStu() {
+  var q = UI.q.toLowerCase();
+  var list = DB.students.filter(function (s) { return (UI.sk == 'x' ? !s.active : s.active && s.kind == UI.sk) && (!q || (nm(s) + ' ' + s.parent + ' ' + s.exam + ' ' + s.school).toLowerCase().indexOf(q) >= 0); })
+    .sort(function (a, b) { return nm(a).localeCompare(nm(b)); });
+  var h = '<div class="card"><div class="row"><div class="chips">' + [['s', 'Şagirdlər'], ['t', 'Müəllimlər kursu'], ['x', 'Kursu bitənlər']].map(function (k) {
+    return '<button class="' + (UI.sk == k[0] ? 'on' : '') + '" onclick="UI.sk=\'' + k[0] + '\';render()">' + k[1] + ' (' + DB.students.filter(function (s) { return k[0] == 'x' ? !s.active : s.active && s.kind == k[0]; }).length + ')</button>';
+  }).join('') + '</div><span class="sp"></span><button class="btn p" onclick="stuDlg()">+ Yeni</button></div>' +
+    '<input placeholder="Axtar: ad, valideyn, imtahan, məktəb…" value="' + esc(UI.q) + '" oninput="UI.q=this.value;var p=this.selectionStart;render();var i=document.querySelector(\'#main input\');i.focus();i.setSelectionRange(p,p)" style="margin-top:10px"></div><div class="card">';
+  if (!list.length) h += '<div class="muted">Siyahı boşdur.</div>';
+  list.forEach(function (s) {
+    var sl = slotsOf(s.id), st = s.active ? status(s) : null;
+    h += '<div class="li" style="cursor:pointer" onclick="stuDlg(\'' + s.id + '\')"><div class="sp"><b>' + esc(nm(s)) + '</b> <span class="muted">' + esc([s.grade, s.school, s.exam].filter(Boolean).join(' · ')) + '</span><br>' +
+      '<span class="muted">' + (sl.length ? sl.map(function (c) { return WDS[c.day] + ' ' + c.t; }).join(', ') : 'cədvəldə yoxdur') + (s.fee ? ' · ' + money(s.fee) + (s.pkg == 'm' ? '/ay' : '/' + s.n + ' dərs') : '') + '</span></div>' +
+      (st ? '<span class="pill ' + st.cls + '">' + st.txt + '</span>' : '') + '</div>';
+  });
+  return h + '</div>';
+}
+function stuDlg(id) {
+  var s = id ? S(id) : { id: '', first: '', last: '', dob: '', phone: '', parent: '', pphone: '', grade: '', school: '', exam: '', target: '', kind: UI.sk == 't' ? 't' : 's', active: true, fee: '', n: 8, pkg: 'n', note: '' };
+  var f = function (k, lb, t) { return '<div><label>' + lb + '</label><input id="f_' + k + '" ' + (t ? 'type="' + t + '" ' : '') + 'value="' + esc(s[k]) + '"></div>'; };
+  var sl = id ? slotsOf(id) : [];
+  var w1 = s.phone ? wa(s.phone, '') : '', w2 = s.pphone ? wa(s.pphone, '') : '';
+  sheet('<h3>' + (id ? esc(nm(s)) : 'Yeni şagird') + '</h3>' +
+    (id ? '<div class="row">' + (w2 ? '<a class="btn sm" target="_blank" href="' + w2 + '">WhatsApp valideyn</a>' : '') + (w1 ? '<a class="btn sm" target="_blank" href="' + w1 + '">WhatsApp şagird</a>' : '') + '<button class="btn sm" onclick="payList(\'' + id + '\')">₼ Ödənişlər</button></div>' : '') +
+    '<div class="grid2">' + f('first', 'Ad') + f('last', 'Soyad') + f('phone', 'Telefon') + f('dob', 'Doğum tarixi', 'date') + f('parent', 'Valideyn') + f('pphone', 'Valideynin telefonu') + f('grade', 'Sinif') + f('school', 'Məktəb') + f('exam', 'İmtahan / proqram') + f('target', 'Hədəf (universitet)') + '</div>' +
+    '<div class="grid2"><div><label>Növ</label><select id="f_kind"><option value="s"' + (s.kind == 's' ? ' selected' : '') + '>Şagird</option><option value="t"' + (s.kind == 't' ? ' selected' : '') + '>Müəllimlər kursu</option></select></div>' +
+    '<div><label>Ödəniş qaydası</label><select id="f_pkg"><option value="n"' + (s.pkg == 'n' ? ' selected' : '') + '>Dərs paketi</option><option value="m"' + (s.pkg == 'm' ? ' selected' : '') + '>Aylıq</option></select></div>' +
+    f('fee', 'Məbləğ (₼)') + f('n', 'Paketdə dərs sayı') + '</div>' +
+    '<label>Qeyd</label><textarea id="f_note" rows="2">' + esc(s.note) + '</textarea>' +
+    (id ? '<label>Cədvəl</label><div class="muted">' + (sl.length ? sl.map(function (c) { return WD[c.day] + ' ' + c.t + (c.title ? ' (' + esc(c.title) + ')' : ''); }).join('<br>') : 'Cədvəldə yoxdur') + '</div>' : '') +
+    '<button class="btn p act" onclick="stuSave(\'' + id + '\')">Yadda saxla</button>' +
+    (id ? '<button class="btn act" onclick="slotDlg(null,\'' + id + '\')">+ Cədvələ dərs saatı əlavə et</button>' +
+      '<button class="btn act" onclick="stuActive(\'' + id + '\')">' + (s.active ? '⏹ Kursu bitirdi (arxivə)' : '▶ Yenidən aktiv et') + '</button>' +
+      '<button class="btn r act" onclick="stuDel(\'' + id + '\')">🗑 Tam sil</button>' : '') +
+    '<button class="btn act" onclick="closeSheet()">Bağla</button>');
+}
+function stuSave(id) {
+  var g = function (k) { return $('f_' + k).value.trim(); };
+  if (!g('first')) { toast('Ad yazın'); return; }
+  var s = id ? S(id) : { id: uid('s'), active: true };
+  ['first', 'last', 'phone', 'dob', 'parent', 'pphone', 'grade', 'school', 'exam', 'target', 'kind', 'pkg', 'note'].forEach(function (k) { s[k] = g(k); });
+  s.fee = num(g('fee')); s.n = parseInt(g('n'), 10) || 0; if (s.pkg == 'n' && !s.n) s.n = 8;
+  if (!id) DB.students.push(s);
+  mark('students'); closeSheet(); toast('Saxlanıldı'); render();
+}
+function stuActive(id) {
+  var s = S(id); s.active = !s.active;
+  if (!s.active) { var t = today(), l = DB.lessons[id] || {}; for (var d in l) if (d > t && l[d][0] == 'p') delete l[d]; DB.schedule.forEach(function (c) { c.sids = c.sids.filter(function (x) { return x != id; }); }); DB.schedule = DB.schedule.filter(function (c) { return c.sids.length || c.title; }); mark('lessons'); mark('schedule'); }
+  mark('students'); closeSheet(); toast(s.active ? 'Aktiv edildi' : 'Arxivə köçürüldü, gələcək dərsləri silindi'); render();
+}
+function stuDel(id) {
+  if (!confirm('Bu şagird, onun dərsləri və ödənişləri TAM silinsin?')) return;
+  DB.students = DB.students.filter(function (s) { return s.id != id; }); delete DB.lessons[id];
+  DB.payments = DB.payments.filter(function (p) { return p.sid != id; });
+  DB.schedule.forEach(function (c) { c.sids = c.sids.filter(function (x) { return x != id; }); });
+  ['students', 'lessons', 'payments', 'schedule'].forEach(mark); closeSheet(); render();
+}
+
+// ---------- SCHEDULE ----------
+function vSch() {
+  var h = '<div class="card"><div class="row"><h2 style="margin:0">Həftəlik cədvəl</h2><span class="sp"></span><button class="btn p" onclick="slotDlg()">+ Dərs saatı</button></div><div class="muted" style="margin-top:4px">Dərs saatını dəyişəndə gələcək planlı dərslər avtomatik yenilənir.</div></div><div class="card"><div class="wk">';
+  for (var d = 1; d <= 7; d++) {
+    var sl = DB.schedule.filter(function (c) { return c.day == d; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; });
+    h += '<div class="wd"><h4>' + WD[d] + '</h4>' + sl.map(function (c) {
+      var names = c.sids.map(function (x) { var s = S(x); return s ? s.first : '?'; });
+      return '<div class="slot' + (c.sids.length ? '' : ' x') + '" onclick="slotDlg(\'' + c.id + '\')"><b>' + c.t + '</b> <span class="muted">' + endT(c) + '</span><br>' + esc(names.length > 4 ? names.length + ' nəfər' : names.join(', ')) + (c.title ? ' <span class="pill">' + esc(c.title) + '</span>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  return h + '</div></div>';
+}
+function endT(c) { var a = c.t.split(':'), m = +a[0] * 60 + +a[1] + (+c.dur || 60); return '– ' + p2(Math.floor(m / 60) % 24) + ':' + p2(m % 60); }
+function slotDlg(id, sid) {
+  var c = id ? DB.schedule.filter(function (x) { return x.id == id; })[0] : { id: '', day: 1, t: '19:00', dur: 60, sids: sid ? [sid] : [], title: sid ? (S(sid).exam || '') : '' };
+  var all = DB.students.filter(function (s) { return s.active; }).sort(function (a, b) { return (a.kind + nm(a)).localeCompare(b.kind + nm(b)); });
+  sheet('<h3>' + (id ? 'Dərs saatı' : 'Yeni dərs saatı') + '</h3><div class="grid2"><div><label>Gün</label><select id="c_day">' + [1, 2, 3, 4, 5, 6, 7].map(function (d) { return '<option value="' + d + '"' + (c.day == d ? ' selected' : '') + '>' + WD[d] + '</option>'; }).join('') + '</select></div>' +
+    '<div><label>Başlama saatı</label><input type="time" id="c_t" value="' + c.t + '"></div><div><label>Müddət (dəqiqə)</label><input id="c_dur" inputmode="numeric" value="' + c.dur + '"></div><div><label>Fənn / qeyd</label><input id="c_title" value="' + esc(c.title) + '" placeholder="SAT, DİM, IB…"></div></div>' +
+    '<label>Şagirdlər (qrup üçün bir neçəsini seçin)</label><div style="max-height:260px;overflow:auto;border:1px solid #eef0f5;border-radius:10px;padding:6px">' + all.map(function (s) {
+      return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:14px;color:var(--t)"><input type="checkbox" class="cb" value="' + s.id + '"' + (c.sids.indexOf(s.id) >= 0 ? ' checked' : '') + '> ' + esc(nm(s)) + (s.kind == 't' ? ' <span class="pill">müəllim</span>' : '') + '</label>';
+    }).join('') + '</div>' +
+    '<button class="btn p act" onclick="slotSave(\'' + (id || '') + '\')">Yadda saxla</button>' + (id ? '<button class="btn r act" onclick="slotDel(\'' + id + '\')">🗑 Sil</button>' : '') + '<button class="btn act" onclick="closeSheet()">Bağla</button>');
+}
+function slotSave(id) {
+  var sids = Array.prototype.map.call(document.querySelectorAll('#sheet input[type=checkbox]:checked'), function (i) { return i.value; });
+  var old = id ? DB.schedule.filter(function (x) { return x.id == id; })[0] : null;
+  var c = { id: id || uid('c'), day: +$('c_day').value, t: $('c_t').value || '19:00', dur: parseInt($('c_dur').value, 10) || 60, sids: sids, title: $('c_title').value.trim() };
+  if (!c.sids.length && !c.title) { toast('Şagird seçin və ya qeyd yazın'); return; }
+  var aff = sids.concat(old ? old.sids : []);
+  if (old) DB.schedule = DB.schedule.map(function (x) { return x.id == id ? c : x; }); else DB.schedule.push(c);
+  mark('schedule'); rebuild(aff.filter(function (v, i) { return aff.indexOf(v) == i; })); closeSheet(); toast('Cədvəl yeniləndi'); render();
+}
+function slotDel(id) {
+  if (!confirm('Bu dərs saatı silinsin? (gələcək planlı dərslər də silinəcək)')) return;
+  var old = DB.schedule.filter(function (x) { return x.id == id; })[0];
+  DB.schedule = DB.schedule.filter(function (x) { return x.id != id; }); mark('schedule'); rebuild(old ? old.sids : []); closeSheet(); render();
+}
+
+// ---------- MONEY ----------
+function MO(m) { DB.money = DB.money || {}; return DB.money[m] || (DB.money[m] = { exp: [], inc: [] }); }
+function monthPays(m) { return DB.payments.filter(function (p) { return p.date.slice(0, 7) == m; }).reduce(function (a, p) { return a + (+p.amt || 0); }, 0); }
+function monthIncome(m) { var o = (DB.money || {})[m]; return monthPays(m) + (o ? o.inc.reduce(function (a, x) { return a + (+x.a || 0); }, 0) : 0); }
+function monthExp(m) { var o = (DB.money || {})[m]; return o ? o.exp.reduce(function (a, x) { return a + (+x.a || 0); }, 0) : 0; }
+function vMoney() {
+  var m = UI.ym, o = MO(m), pays = monthPays(m), inc = monthIncome(m), exp = monthExp(m);
+  var line = function (k, i, x) {
+    return '<div class="row" style="margin:4px 0"><input value="' + esc(x.n) + '" placeholder="Ad" style="flex:2" onchange="MO(\'' + m + '\').' + k + '[' + i + '].n=this.value;mark(\'money\')"><input value="' + (x.a || '') + '" inputmode="decimal" placeholder="₼" style="flex:1;text-align:right" onchange="MO(\'' + m + '\').' + k + '[' + i + '].a=num(this.value);mark(\'money\');render()"><button class="btn sm r" onclick="MO(\'' + m + '\').' + k + '.splice(' + i + ',1);mark(\'money\');render()">✕</button></div>';
+  };
+  var h = monthNav('render') + '<div class="kpi"><div><b>' + money(inc) + '</b><span>Gəlir</span></div><div><b>' + money(exp) + '</b><span>Xərc</span></div><div><b style="color:' + (inc - exp < 0 ? 'var(--r)' : 'var(--g)') + '">' + money(inc - exp) + '</b><span>Qalıq</span></div></div>';
+  h += '<div class="card"><h3>Gəlir</h3><div class="li"><span class="sp">Şagird ödənişləri (avtomatik)</span><b>' + money(pays) + '</b></div>' + o.inc.map(function (x, i) { return line('inc', i, x); }).join('') +
+    '<button class="btn sm" onclick="MO(\'' + m + '\').inc.push({n:\'\',a:0});mark(\'money\');render()">+ Əlavə gəlir</button></div>';
+  h += '<div class="card"><div class="row"><h3 style="margin:0">Xərclər</h3><span class="sp"></span>' + (!o.exp.length ? '<button class="btn sm" onclick="copyExp()">Keçən aydan köçür</button>' : '') + '</div>' + o.exp.map(function (x, i) { return line('exp', i, x); }).join('') +
+    '<button class="btn sm" onclick="MO(\'' + m + '\').exp.push({n:\'\',a:0});mark(\'money\');render()">+ Xərc</button></div>';
+  var y = m.slice(0, 4), rows = '';
+  for (var i = 1; i <= 12; i++) { var k = y + '-' + p2(i), a = monthIncome(k), b = monthExp(k); if (a || b) rows += '<tr><td>' + MON[i - 1] + '</td><td class="num">' + money(a) + '</td><td class="num">' + money(b) + '</td><td class="num"><b>' + money(a - b) + '</b></td></tr>'; }
+  h += '<div class="card"><h3>' + y + ' ili</h3><table><tr><th>Ay</th><th class="num">Gəlir</th><th class="num">Xərc</th><th class="num">Qalıq</th></tr>' + (rows || '<tr><td colspan="4" class="muted">Məlumat yoxdur</td></tr>') + '</table></div>';
+  return h;
+}
+function copyExp() { var p = (DB.money || {})[addM(UI.ym, -1)]; if (!p || !p.exp.length) { toast('Keçən ayda xərc yoxdur'); return; } MO(UI.ym).exp = p.exp.map(function (x) { return { n: x.n, a: x.a }; }); mark('money'); render(); }
+
+// ---------- RECEIPTS (VÖEN) ----------
+function vRec() {
+  var r = DB.receipts = DB.receipts || { owner: '', voen: '', series: '', rows: [] };
+  var cnt = function (m) { var ps = DB.payments.filter(function (p) { return p.date.slice(0, 7) == m; }); return ps.length ? ps.filter(function (p) { return p.rc; }).length + '/' + ps.length : ''; };
+  var h = '<div class="card"><h3>VÖEN məlumatları</h3><div class="grid2"><div><label>Ad, soyad</label><input value="' + esc(r.owner) + '" onchange="DB.receipts.owner=this.value;mark(\'receipts\')"></div><div><label>VÖEN №</label><input value="' + esc(r.voen) + '" onchange="DB.receipts.voen=this.value;mark(\'receipts\')"></div><div><label>Mədaxil qəbzi seriyası</label><input value="' + esc(r.series) + '" onchange="DB.receipts.series=this.value;mark(\'receipts\')"></div></div></div>';
+  var lim = addM(ym(new Date()), 1), rows = r.rows.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return o.x.m <= lim || o.x.nums || o.x.note; }).sort(function (a, b) { return a.x.m < b.x.m ? 1 : -1; });
+  h += '<div class="card"><div class="row"><h3 style="margin:0">Qəbz nömrələri (aylar üzrə)</h3><span class="sp"></span><button class="btn sm p" onclick="recAdd()">+ Ay</button></div><div style="overflow-x:auto"><table><tr><th>Ay</th><th>Qəbz nömrələri</th><th>Qeyd</th><th class="num">Qəbz göndərilən</th></tr>' + rows.map(function (o) {
+    var x = o.x, i = o.i;
+    return '<tr><td style="white-space:nowrap">' + ymName(x.m) + '</td><td><input value="' + esc(x.nums) + '" onchange="DB.receipts.rows[' + i + '].nums=this.value;mark(\'receipts\')"></td><td><input value="' + esc(x.note) + '" onchange="DB.receipts.rows[' + i + '].note=this.value;mark(\'receipts\')"></td><td class="num">' + cnt(x.m) + '</td></tr>';
+  }).join('') + '</table></div></div>';
+  return h;
+}
+function recAdd() {
+  var r = DB.receipts, ms = r.rows.map(function (x) { return x.m; }).sort(), m = ms.length ? addM(ms[ms.length - 1], 1) : ym(new Date());
+  r.rows.push({ m: m, nums: '', note: '' }); mark('receipts'); render();
+}
+
+// ---------- SETTINGS ----------
+function settings() {
+  var st = DB.settings = DB.settings || {};
+  sheet('<h3>⚙ Ayarlar</h3>' +
+    '<label>Ödənişlər bu tarixdən hesablanır (əvvəlki dərslər hesablanmır)</label><input type="date" value="' + (st.payFrom || '') + '" onchange="DB.settings.payFrom=this.value;mark(\'settings\');render()">' +
+    '<h3 style="margin-top:16px">Məlumat</h3><button class="btn act" onclick="exportJson()">⬇ Ehtiyat nüsxə yüklə (.json)</button>' +
+    '<label class="btn act" style="cursor:pointer;margin:8px 0 0">⬆ Məlumat yüklə (.json faylı)<input type="file" accept=".json,application/json" style="display:none" onchange="importJson(this.files[0])"></label>' +
+    '<div class="muted">Yükləmə bütün məlumatı fayldakı ilə əvəz edir.</div>' +
+    '<h3 style="margin-top:16px">Parol</h3><input type="password" id="np1" placeholder="Yeni parol (ən az 6 simvol)"><input type="password" id="np0" placeholder="Köhnə parol" style="margin-top:6px"><button class="btn act" onclick="chPass()">Parolu dəyiş</button>' +
+    '<button class="btn r act" onclick="logout()">Çıxış</button><button class="btn act" onclick="closeSheet()">Bağla</button>');
+}
+function exportJson() {
+  var o = {}; KEYS.forEach(function (k) { o[k] = DB[k]; }); o.v = 1;
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' }));
+  a.download = 'DIGIMATH_Manager_' + today() + '.json'; a.click();
+}
+function importJson(f) {
+  if (!f) return; var r = new FileReader();
+  r.onload = function () {
+    var o; try { o = JSON.parse(r.result); } catch (e) { toast('Fayl oxunmadı'); return; }
+    if (!o.students) { toast('Bu fayl uyğun deyil'); return; }
+    if (DB.students.length && !confirm('İndiki məlumat fayldakı ilə əvəz olunsun?')) return;
+    KEYS.forEach(function (k) { if (o[k] !== undefined) { DB[k] = o[k]; DIRTY[k] = 1; } }); norm(); save();
+    closeSheet(); toast(DB.students.length + ' şagird yükləndi'); render();
+  };
+  r.readAsText(f);
+}
+function chPass() {
+  var a = $('np1').value, b = $('np0').value; if (a.length < 6) { toast('Parol ən az 6 simvol olsun'); return; }
+  api('mpass', [a, b]).then(function () { PW = a; try { if (localStorage.getItem('dm_mpw')) localStorage.setItem('dm_mpw', a); } catch (e) {} toast('Parol dəyişdi'); closeSheet(); }).catch(function (e) { toast(e.message == 'Wrong password' ? 'Köhnə parol səhvdir' : e.message); });
+}
+function logout() { try { localStorage.removeItem('dm_mpw'); } catch (e) {} location.reload(); }
+
+// ---------- LOGIN ----------
+function norm() {
+  DB.students = DB.students || []; DB.schedule = DB.schedule || []; DB.lessons = DB.lessons || {}; DB.payments = DB.payments || [];
+  DB.money = DB.money || {}; DB.receipts = DB.receipts || { owner: '', voen: '', series: '', rows: [] }; DB.settings = DB.settings || { payFrom: '2026-11-01' };
+}
+function loginView(has, err) {
+  $('app').innerHTML = '<div id="login" class="card"><img src="logo.png" alt=""><h2>Manager</h2>' +
+    (has ? '<input type="password" id="pw" placeholder="Parol" onkeydown="if(event.key==\'Enter\')doLogin()">' :
+      '<p class="muted">İlk dəfə: özünüz üçün parol yaradın (ən az 6 simvol). Bu parolu heç kimə verməyin.</p><input type="password" id="pw" placeholder="Yeni parol"><input type="password" id="pw2" placeholder="Parolu təkrar yazın" style="margin-top:8px">') +
+    '<label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;font-size:14px"><input type="checkbox" class="cb" id="rem" checked> Bu cihazda yadda saxla</label>' +
+    '<button class="btn p act" style="text-align:center" onclick="' + (has ? 'doLogin()' : 'doCreate()') + '">' + (has ? 'Daxil ol' : 'Parolu yarat') + '</button>' +
+    '<div id="lerr" style="color:var(--r);margin-top:8px">' + (err || '') + '</div></div>';
+}
+function doCreate() {
+  var a = $('pw').value, b = $('pw2').value;
+  if (a.length < 6) { $('lerr').textContent = 'Parol ən az 6 simvol olsun'; return; }
+  if (a != b) { $('lerr').textContent = 'Parollar eyni deyil'; return; }
+  api('mpass', [a, '']).then(function () { $('pw2').value = ''; doLogin(); }).catch(function (e) { $('lerr').textContent = e.message; });
+}
+function doLogin(pw) {
+  PW = pw || $('pw').value; var rem = !pw && $('rem') && $('rem').checked;
+  if ($('lerr')) $('lerr').textContent = 'Yüklənir…';
+  api('mget', [PW]).then(function (d) {
+    try { if (rem) localStorage.setItem('dm_mpw', PW); } catch (e) {}
+    DB = d || {}; norm(); shell();
+    var t = 'home'; try { t = localStorage.getItem('dm_mtab') || 'home'; } catch (e) {}
+    go(TABS.some(function (x) { return x[0] == t; }) ? t : 'home'); syncLbl('✓');
+  }).catch(function (e) {
+    try { localStorage.removeItem('dm_mpw'); } catch (x) {}
+    loginView(true, e.message == 'Wrong password' ? 'Parol səhvdir' : e.message == 'Locked' ? 'Çox səhv cəhd. 30 dəqiqə sonra yenidən yoxlayın.' : 'Xəta: ' + e.message);
+  });
+}
+function start() {
+  var saved = ''; try { saved = localStorage.getItem('dm_mpw') || ''; } catch (e) {}
+  if (saved) { $('app').innerHTML = '<div id="login" class="card"><img src="logo.png" alt=""><p>Yüklənir…</p></div>'; doLogin(saved); return; }
+  $('app').innerHTML = '<div id="login" class="card"><img src="logo.png" alt=""><p>Yüklənir…</p></div>';
+  api('mstatus').then(function (s) { loginView(s.has); }).catch(function (e) { loginView(true, 'Serverə qoşulmadı: ' + e.message); });
+}
+start();
