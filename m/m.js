@@ -333,12 +333,12 @@ function vPay() {
   var m = UI.ym;
   var h = monthNav('render'), tot = 0, totRc = 0, cnt = 0;
   [['s', 'Şagirdlər'], ['t', 'Müəllimlər kursu']].forEach(function (k) {
-    var list = DB.students.filter(function (s) { return s.kind == k[0] && (s.active || DB.payments.some(function (p) { return p.sid == s.id && p.date.slice(0, 7) == m; })); }).sort(ordFn());
+    var list = DB.students.filter(function (s) { return s.kind == k[0] && (s.active || DB.payments.some(function (p) { return p.sid == s.id && pM(p) == m; })); }).sort(ordFn());
     if (!list.length) return;
     var sub = 0;
     h += '<div class="card"><h3>' + k[1] + '</h3><div style="overflow-x:auto"><table><tr><th>Ad</th><th class="num">Məbləğ</th><th class="num hide-m">1 dərs</th><th>' + MON[+m.slice(5) - 1] + ' ödənişləri</th><th></th></tr>';
     list.forEach(function (s) {
-      var ps = DB.payments.filter(function (p) { return p.sid == s.id && p.date.slice(0, 7) == m; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      var ps = DB.payments.filter(function (p) { return p.sid == s.id && pM(p) == m; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
       var st = s.active ? status(s) : null;
       ps.forEach(function (p) { sub += +p.amt || 0; cnt++; if (p.rc) totRc++; });
       h += '<tr><td><b style="cursor:pointer;color:var(--n)" onclick="payList(\'' + s.id + '\')">' + esc(nm(s)) + '</b></td><td class="num">' + (s.fee ? money(s.fee) + '<br><span class="muted">' + (s.pkg == 'm' ? 'aylıq' : s.n + ' dərs') + '</span>' : '—') + '</td><td class="num hide-m">' + (price(s) ? money(price(s)) : '—') + '</td><td>' +
@@ -450,7 +450,8 @@ function slotDel(id) {
 
 // ---------- MONEY ----------
 function MO(m) { DB.money = DB.money || {}; return DB.money[m] || (DB.money[m] = { exp: [], inc: [] }); }
-function monthPays(m) { return DB.payments.filter(function (p) { return p.date.slice(0, 7) == m; }).reduce(function (a, p) { return a + (+p.amt || 0); }, 0); }
+function pM(p) { return p.month || p.date.slice(0, 7); }
+function monthPays(m) { return DB.payments.filter(function (p) { return pM(p) == m; }).reduce(function (a, p) { return a + (+p.amt || 0); }, 0); }
 function monthIncome(m) { var o = (DB.money || {})[m]; return monthPays(m) + (o ? o.inc.reduce(function (a, x) { return a + (+x.a || 0); }, 0) : 0); }
 function monthExp(m) { var o = (DB.money || {})[m]; return o ? o.exp.reduce(function (a, x) { return a + (+x.a || 0); }, 0) : 0; }
 function vMoney() {
@@ -473,7 +474,7 @@ function copyExp() { var p = (DB.money || {})[addM(UI.ym, -1)]; if (!p || !p.exp
 // ---------- RECEIPTS (VÖEN) ----------
 function vRec() {
   var r = DB.receipts = DB.receipts || { owner: '', voen: '', series: '', rows: [] };
-  var cnt = function (m) { var ps = DB.payments.filter(function (p) { return p.date.slice(0, 7) == m; }); return ps.length ? ps.filter(function (p) { return p.rc; }).length + '/' + ps.length : ''; };
+  var cnt = function (m) { var ps = DB.payments.filter(function (p) { return pM(p) == m; }); return ps.length ? ps.filter(function (p) { return p.rc; }).length + '/' + ps.length : ''; };
   var h = '<div class="card"><h3>VÖEN məlumatları</h3><div class="grid2"><div><label>Ad, soyad</label><input value="' + esc(r.owner) + '" onchange="DB.receipts.owner=this.value;mark(\'receipts\')"></div><div><label>VÖEN №</label><input value="' + esc(r.voen) + '" onchange="DB.receipts.voen=this.value;mark(\'receipts\')"></div><div><label>Mədaxil qəbzi seriyası</label><input value="' + esc(r.series) + '" onchange="DB.receipts.series=this.value;mark(\'receipts\')"></div></div></div>';
   var lim = addM(ym(new Date()), 1), rows = r.rows.map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return o.x.m <= lim || o.x.nums || o.x.note; }).sort(function (a, b) { return a.x.m < b.x.m ? 1 : -1; });
   h += '<div class="card"><div class="row"><h3 style="margin:0">Qəbz nömrələri (aylar üzrə)</h3><span class="sp"></span><button class="btn sm p" onclick="recAdd()">+ Ay</button></div><div style="overflow-x:auto"><table><tr><th>Ay</th><th>Qəbz nömrələri</th><th>Qeyd</th><th class="num">Qəbz göndərilən</th></tr>' + rows.map(function (o) {
@@ -507,6 +508,12 @@ function importJson(f) {
   if (!f) return; var r = new FileReader();
   r.onload = function () {
     var o; try { o = JSON.parse(r.result); } catch (e) { toast('Fayl oxunmadı'); return; }
+    if (o.patch) {
+      var k = 0; Object.keys(o.patch.money || {}).forEach(function (m) {
+        var mo = MO(m); (o.patch.money[m].exp || []).forEach(function (x) { if (!mo.exp.some(function (y) { return y.n == x.n; })) { mo.exp.push({ n: x.n, a: x.a }); k++; } });
+      });
+      mark('money'); closeSheet(); toast(k + ' xərc sətri əlavə olundu'); render(); return;
+    }
     if (!o.students) { toast('Bu fayl uyğun deyil'); return; }
     if (DB.students.length && !confirm('İndiki məlumat fayldakı ilə əvəz olunsun?')) return;
     KEYS.forEach(function (k) { if (o[k] !== undefined) { DB[k] = o[k]; DIRTY[k] = 1; } }); norm(); migrate(); save();
