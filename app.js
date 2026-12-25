@@ -59,7 +59,7 @@ function cdTick(){var el=document.getElementById('cd_d');if(!el){clearInterval(c
 var API='https://script.google.com/macros/s/AKfycbxfvQyCjaIIEAXpivAZnE019Kzxjywi59ZlFEDXOQnfKQtic1r9AUwsoFYWYZ-FPaf_DQ/exec';
 function me(){try{var c=localStorage.getItem('dm_scode');return c?{code:c,name:localStorage.getItem('dm_sname')||''}:null}catch(e){return null}}
 function meHtml(t){var m=me();
-  if(m)return '<div class="me"><a class="mav" href="#avatar">'+av(myAv(),46)+'<i>✎</i></a><span>'+t.lhi+', <b>'+m.name.split(' ')[0]+'</b>!<em id="stk"></em></span><small>'+m.code+'</small><button id="lout">'+t.lout+'</button></div>';
+  if(m)return '<div class="me"><a class="mav" href="#avatar">'+av(wav(myAv(),m.name),46)+'<i>✎</i></a><span>'+t.lhi+', <b>'+m.name.split(' ')[0]+'</b>!<em id="stk"></em></span><small>'+m.code+'</small><button id="lout">'+t.lout+'</button></div>';
   return '<div class="me in"><b>👤 '+t.li+'</b><div class="lr"><input id="lcode" placeholder="'+t.lph+'" autocapitalize="characters" autocomplete="off"><button id="lgo">'+t.lgo+'</button></div><small id="lerr">'+t.lnote+'</small></div>'}
 function meBind(t){
   var o=document.getElementById('lout');if(o)o.onclick=function(){try{localStorage.removeItem('dm_scode');localStorage.removeItem('dm_sname');localStorage.removeItem('dm_sav')}catch(e){}render()};
@@ -78,7 +78,7 @@ function loadBoard(t,sec,w){var m=me(),el0=document.getElementById('bd');if(sec!
     var md=['🥇','🥈','🥉'],tabs='<div class="btab">'+BSEC.map(function(x){return '<button data-bs="'+x[0]+'" class="'+(x[0]==b.sec?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'+
       '<div class="bwk"><button id="bwp">‹</button><span>'+wkLabel(t,b)+'</span><button id="bwn"'+(BW?'':' disabled')+'>›</button></div>',
       h=(m&&b.me?'<div class="bme">'+t.bme+': <b>#'+b.me.pos+'</b> · '+b.me.x+' '+t.bpts+' · '+b.me.c+' '+t.btests+'</div>':(m?'':'<div class="bme">'+t.bin+'</div>'));
-    h+=b.top.length?'<div class="bl">'+b.top.map(function(x,i){return '<div class="br'+(x[3]?' mine':'')+'"><span class="bp">'+(md[i]||'#'+(i+1))+'</span><span class="bav">'+av(x[4],36)+'</span><span class="bn">'+x[0]+'</span><span class="bx"><b>'+x[1]+'</b> '+t.bpts+'<small>'+x[2]+' '+t.btests+'</small></span></div>'}).join('')+'</div>':'<p class="sub">'+(BW?t.bnone0:t.bnone)+'</p>';
+    h+=b.top.length?'<div class="bl">'+b.top.map(function(x,i){return '<div class="br'+(x[3]?' mine':'')+'"><span class="bp">'+(md[i]||'#'+(i+1))+'</span><span class="bav">'+av(wav(x[4],x[0]),36)+'</span><span class="bn">'+x[0]+'</span><span class="bx"><b>'+x[1]+'</b> '+t.bpts+'<small>'+x[2]+' '+t.btests+'</small></span></div>'}).join('')+'</div>':'<p class="sub">'+(BW?t.bnone0:t.bnone)+'</p>';
     var up=0;if(!BW)try{var lp=JSON.parse(localStorage.getItem('dm_lastpos')||'{}');if(m&&b.me){if(lp.s==b.since&&lp.c==m.code&&lp.q==b.sec&&b.me.pos<lp.p)up=lp.p-b.me.pos;localStorage.setItem('dm_lastpos',JSON.stringify({s:b.since,c:m.code,q:b.sec,p:b.me.pos}))}}catch(e){}
     if(up)h='<div class="bup">⬆️ '+up+' '+(up==1?t.up1:t.upm)+'</div>'+h;
     el.innerHTML=tabs+h;[].forEach.call(el.querySelectorAll('[data-bs]'),function(x){x.onclick=function(){loadBoard(t,x.getAttribute('data-bs'),BW)}});
@@ -195,6 +195,10 @@ var AVN={santa:{az:'Şaxta baba',en:'Santa',ru:'Дед Мороз'},snowgirl:{az
  astro:{az:'Kosmonavt',en:'Astronaut',ru:'Космонавт'},wizard:{az:'Sehrbaz',en:'Wizard',ru:'Волшебник'},detective:{az:'Detektiv',en:'Detective',ru:'Детектив'},hero:{az:'Super qəhrəman',en:'Superhero',ru:'Супергерой'},scientist:{az:'Alim',en:'Scientist',ru:'Учёный'},pirate:{az:'Pirat',en:'Pirate',ru:'Пират'},ninja:{az:'Ninja',en:'Ninja',ru:'Ниндзя'},viking:{az:'Vikinq',en:'Viking',ru:'Викинг'},gold:{az:'Qızıl məzun',en:'Gold graduate',ru:'Золотой выпускник'},king:{az:'Kral',en:'King',ru:'Король'}};
 function myAv(){try{return localStorage.getItem('dm_sav')||'classic'}catch(e){return 'classic'}}
 function av(k,sz){return window.dmAv?dmAv(k||'classic',sz):''}
+// New Year season (20 Dec – 15 Feb): every student automatically shows a winter avatar, picked from their code/name; after 15 Feb their own avatar comes back
+var WAV=['santa','snowgirl','reindeer','snowman','elf'];
+function winSeason(){var n=new Date(),mo=n.getMonth()+1,da=n.getDate();return (mo==12&&da>=20)||mo==1||(mo==2&&da<=15)}
+function wav(k,seed){k=k||'classic';if(!winSeason()||WAV.indexOf(k)>=0)return k;var h=0;seed=String(seed||'');for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0;return WAV[h%WAV.length]}
 function loadAvatar(t){var m=me(),el=document.getElementById('avp');if(!m){el.innerHTML='<p class="sub">'+t.bin+'</p>';return}
   apiCall('sbadge',[m.code]).then(function(r){var B={};badgeState(r).forEach(function(b){B[b.k]=b});var cur=myAv();
     el.innerHTML='<div class="avg">'+DM_AV.map(function(a){var lock=a[1]&&!(B[a[1]]&&B[a[1]].ok),nm=(AVN[a[0]]||{})[L]||a[0];
