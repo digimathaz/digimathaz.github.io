@@ -276,7 +276,7 @@ function vHome() {
   });
   var gk = Object.keys(groups).sort();
   var inc = monthIncome(m), exp = monthExp(m);
-  var bad = act().filter(function (s) { return s.fee && !DB.payments.some(function (p) { return p.sid == s.id && pM(p) == m; }); }).map(function (s) { return { s: s }; });
+  var bad = act().filter(function (s) { return payState(s, m).k == 'wait'; }).map(function (s) { return { s: s }; });
   var h = '<div class="kpi"><div><b>' + gk.reduce(function (a, k) { return a + groups[k].list.length; }, 0) + '</b><span>bu gün dərs (şagird)</span></div>' +
     '<div><b>' + money(inc) + '</b><span>' + MON[new Date().getMonth()] + ' gəliri</span></div>' +
     '<div><b>' + money(inc - exp) + '</b><span>gəlir − xərc</span></div>' +
@@ -480,25 +480,41 @@ function vPay() {
   var list = DB.students.filter(function (s) { return s.active || DB.payments.some(function (p) { return p.sid == s.id && pM(p) == m; }); }).sort(ordFn());
   var rows = list.map(function (s) { var ps = DB.payments.filter(function (p) { return p.sid == s.id && pM(p) == m; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); return { s: s, ps: ps }; });
   var got = rows.reduce(function (a, r) { return a + r.ps.reduce(function (x, p) { return x + (+p.amt || 0); }, 0); }, 0);
-  var exp = rows.reduce(function (a, r) { return a + (r.s.active ? (+r.s.fee || 0) : 0); }, 0);
-  var nPaid = rows.filter(function (r) { return r.ps.length; }).length, nWait = rows.filter(function (r) { return !r.ps.length && r.s.active && r.s.fee; }).length;
+  rows.forEach(function (r) { r.st = payState(r.s, m); });
+  var due = rows.reduce(function (a, r) { return a + (r.st.k == 'wait' ? (+r.s.fee || 0) : 0); }, 0), exp = got + due;
+  var nPaid = rows.filter(function (r) { return r.st.k == 'ok'; }).length, nWait = rows.filter(function (r) { return r.st.k == 'wait'; }).length, nNo = rows.filter(function (r) { return r.st.k == 'no'; }).length;
   var pct = exp ? Math.min(100, Math.round(got / exp * 100)) : 0;
   var h = monthNav('render') + '<div class="psum"><div class="sm">' + ymName(m) + ' · yığılıb</div><div class="big">' + money(got) + '</div><div class="pbar"><i style="width:' + pct + '%"></i></div>' +
     '<div class="row" style="justify-content:space-between;font-size:13px"><span>Gözlənilən: ' + money(exp) + '</span><span>Qalıb: ' + money(Math.max(0, exp - got)) + '</span></div></div>' +
-    '<div class="chips" style="margin:0 0 10px">' + [['all', 'Hamısı ' + rows.length], ['ok', 'Ödəyib ' + nPaid], ['wait', 'Gözlənilir ' + nWait]].map(function (c) { return '<button class="' + (f == c[0] ? 'on' : '') + '" onclick="UI.pf=\'' + c[0] + '\';render()">' + c[1] + '</button>'; }).join('') + '</div>';
+    '<div class="chips" style="margin:0 0 10px">' + [['all', 'Hamısı ' + rows.length], ['ok', 'Ödəyib ' + nPaid], ['wait', 'Gözlənilir ' + nWait], ['no', 'Gözlənilmir ' + nNo]].map(function (c) { return '<button class="' + (f == c[0] ? 'on' : '') + '" onclick="UI.pf=\'' + c[0] + '\';render()">' + c[1] + '</button>'; }).join('') + '</div>';
   [['s', 'Şagirdlər'], ['t', 'Müəllimlər kursu']].forEach(function (k) {
-    var rs = rows.filter(function (r) { return r.s.kind == k[0] && (f == 'all' || (f == 'ok' ? r.ps.length : !r.ps.length && r.s.active && r.s.fee)); });
+    var rs = rows.filter(function (r) { return r.s.kind == k[0] && (f == 'all' || r.st.k == f); });
     if (!rs.length) return;
     h += '<h3 style="margin:14px 2px 6px">' + k[1] + '</h3>' + rs.map(function (r) {
       var s = r.s, ps = r.ps, paid = ps.length, sum = ps.reduce(function (x, p) { return x + (+p.amt || 0); }, 0), rc = paid && ps.every(function (p) { return p.rc; });
       var days = ps.map(function (p) { return +p.date.slice(8); }).join(', ') + ' ' + MONS[+ps.length && +ps[0].date.slice(5, 7) - 1 || 0];
-      var stt = paid ? '<span class="pill g">✓ Ödəyib · ' + days + ' · ' + money(sum) + '</span>' : (s.active && s.fee ? '<span class="pill o">Gözlənilir</span>' : '<span class="pill">—</span>');
+      var stt = paid ? '<span class="pill g">✓ Ödəyib · ' + days + ' · ' + money(sum) + '</span>' : r.st.k == 'wait' ? '<span class="pill o">Gözlənilir</span>' : r.st.k == 'no' ? '<span class="pill">Gözlənilmir · ' + paidTill(s, r.st.last) + '</span>' : '<span class="pill">—</span>';
       var right = paid ? '<button class="pic' + (rc ? ' rcok' : '') + '" title="Qəbz göndərilib?" onclick="rcAll(\'' + s.id + '\')">🧾</button><button class="pic pl" title="Daha bir ödəniş" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">＋</button>'
-        : (payMsgBtn(s, m, 1) + (s.active ? '<button class="btn sm p" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">₼ Ödəniş yaz</button>' : ''));
+        : r.st.k == 'no' ? '' : (payMsgBtn(s, m, 1) + (s.active ? '<button class="btn sm p" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">₼ Ödəniş yaz</button>' : ''));
       return '<div class="pcard"><div class="av" style="background:' + gcol(s) + '">' + esc(initials(s)) + '</div><div class="sp" style="cursor:pointer" onclick="payList(\'' + s.id + '\')"><b>' + esc(nm(s)) + '</b><small>' + (s.fee ? money(s.fee) + (s.pkg == 'n' && s.n ? ' · ' + s.n + ' dərs' : ' · aylıq') : '') + '</small>' + stt + '</div><div class="pact">' + right + '</div></div>';
     }).join('');
   });
   return h;
+}
+// is a payment expected from this student in month m?  ok = paid for m · no = last paid lesson is in a later month · wait = due
+var MOND = ['Yanvara', 'Fevrala', 'Marta', 'Aprelə', 'Maya', 'İyuna', 'İyula', 'Avqusta', 'Sentyabra', 'Oktyabra', 'Noyabra', 'Dekabra'];
+function paidTill(s, last) {
+  if (s.pkg == 'm' || !(DB.lessons[s.id] || {})[last]) return MON[+last.slice(5, 7) - 1] + ' ayı ödənilib';
+  return pd(last).getDate() + ' ' + MOND[+last.slice(5, 7) - 1] + ' qədər ödənilib';
+}
+function payState(s, m) {
+  if (DB.payments.some(function (p) { return p.sid == s.id && pM(p) == m; })) return { k: 'ok' };
+  if (!s.active || !s.fee) return { k: 'none' };
+  var pi = payInfo(s.id), last = '';
+  Object.keys(pi.tag).forEach(function (d) { if (pi.tag[d] && d > last) last = d; });
+  Object.keys(pi.mpaid).forEach(function (mm) { if (mm + '-31' > last) last = mm + '-31'; });
+  if (last && last.slice(0, 7) > m) return { k: 'no', last: last };
+  return { k: 'wait', last: last };
 }
 function rcAll(sid) { var m = UI.ym, ps = DB.payments.filter(function (p) { return p.sid == sid && pM(p) == m; }), v = !ps.every(function (p) { return p.rc; }); ps.forEach(function (p) { p.rc = v; }); mark('payments'); toast(v ? 'Qəbz göndərilib ✓' : 'Qəbz: göndərilməyib'); render(); }
 // ---------- STUDENTS ----------
