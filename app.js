@@ -47,8 +47,8 @@ function tile(ic,t,s,h,c){return '<a class="tile'+(c?' '+c:'')+'" href="'+h+'"><
 function lst(a){return '<div class="list">'+a.map(function(x){return '<a href="play.html?g='+x[1]+'">'+x[0]+'</a>'}).join('')+'</div>'}
 function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone}
 // ---------- countdown to the next mock exam (edit EXAM to change it; it hides itself after the exam starts) ----------
-var EXAM={name:'Mock Exam 3',at:'2026-12-19T10:00:00+04:00'};
-var CDT={en:{t:'Mock Exam 3',s:'19 December',d:'days',h:'hours',m:'min',x:'sec'},az:{t:'Sınaq imtahanı 3',s:'19 dekabr',d:'gün',h:'saat',m:'dəq',x:'san'},ru:{t:'Пробный экзамен 3',s:'19 декабря',d:'дней',h:'часов',m:'мин',x:'сек'}};
+var EXAM={name:'Mock Exam 3',at:'2027-01-30T10:00:00+04:00'};
+var CDT={en:{t:'Mock Exam 3',s:'30 January, 10:00',d:'days',h:'hours',m:'min',x:'sec'},az:{t:'Sınaq imtahanı 3',s:'30 yanvar, saat 10:00',d:'gün',h:'saat',m:'dəq',x:'san'},ru:{t:'Пробный экзамен 3',s:'30 января, 10:00',d:'дней',h:'часов',m:'мин',x:'сек'}};
 var cdTimer=null;
 function cdHtml(){var ms=new Date(EXAM.at)-Date.now();if(ms<=0)return '';var c=CDT[L]||CDT.en;
   return '<div class="cd"><div class="cdt">⏳ '+c.t+' <span>· '+c.s+'</span></div><div class="cdg">'+['d','h','m','x'].map(function(k){return '<div><b id="cd_'+k+'">0</b><small>'+c[k]+'</small></div>'}).join('')+'</div></div>'}
@@ -191,7 +191,7 @@ function checkNewBadges(t){var m=me();if(!m)return;
     document.body.appendChild(d);d.querySelector('button').onclick=function(){d.remove()};d.onclick=function(e){if(e.target==d)d.remove()};
     if(window.dmSnd)dmSnd('win');if(window.dmConfetti)dmConfetti()}).catch(function(){})}
 // ---------- Avatars (course mascot in outfits; some unlock with badges) ----------
-var AVN={classic:{az:'Məzun',en:'Graduate',ru:'Выпускник'},cool:{az:'Eynəkli',en:'Cool',ru:'В очках'},headset:{az:'Yayımçı',en:'Streamer',ru:'Стример'},winter:{az:'Qış',en:'Winter',ru:'Зима'},sport:{az:'İdmançı',en:'Athlete',ru:'Спортсмен'},artist:{az:'Rəssam',en:'Artist',ru:'Художник'},
+var AVN={santa:{az:'Şaxta baba',en:'Santa',ru:'Дед Мороз'},snowgirl:{az:'Qar qız',en:'Snow Maiden',ru:'Снегурочка'},reindeer:{az:'Maral',en:'Reindeer',ru:'Олень'},snowman:{az:'Qardan adam',en:'Snowman',ru:'Снеговик'},elf:{az:'Elf',en:'Elf',ru:'Эльф'},classic:{az:'Məzun',en:'Graduate',ru:'Выпускник'},cool:{az:'Eynəkli',en:'Cool',ru:'В очках'},headset:{az:'Yayımçı',en:'Streamer',ru:'Стример'},winter:{az:'Qış',en:'Winter',ru:'Зима'},sport:{az:'İdmançı',en:'Athlete',ru:'Спортсмен'},artist:{az:'Rəssam',en:'Artist',ru:'Художник'},
  astro:{az:'Kosmonavt',en:'Astronaut',ru:'Космонавт'},wizard:{az:'Sehrbaz',en:'Wizard',ru:'Волшебник'},detective:{az:'Detektiv',en:'Detective',ru:'Детектив'},hero:{az:'Super qəhrəman',en:'Superhero',ru:'Супергерой'},scientist:{az:'Alim',en:'Scientist',ru:'Учёный'},pirate:{az:'Pirat',en:'Pirate',ru:'Пират'},ninja:{az:'Ninja',en:'Ninja',ru:'Ниндзя'},viking:{az:'Vikinq',en:'Viking',ru:'Викинг'},gold:{az:'Qızıl məzun',en:'Gold graduate',ru:'Золотой выпускник'},king:{az:'Kral',en:'King',ru:'Король'}};
 function myAv(){try{return localStorage.getItem('dm_sav')||'classic'}catch(e){return 'classic'}}
 function av(k,sz){return window.dmAv?dmAv(k||'classic',sz):''}
@@ -240,3 +240,48 @@ function render(){
 $('back').onclick=function(){location.hash=/^#(dim|sat)calc$/.test(location.hash)?'#calc':/^#mx\//.test(location.hash)?'#mist':'#home'};$('lg').onclick=function(){location.hash='#home'};
 window.addEventListener('hashchange',render);render();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+
+// ---------- winter / New Year look (20 Dec – 15 Feb, then it switches itself off): fir garland with toys and lights under the header + falling snowflakes ----------
+(function(){
+  var n=new Date(),mo=n.getMonth()+1,da=n.getDate();
+  if(!((mo==12&&da>=20)||mo==1||(mo==2&&da<=15)))return;
+  var css='.dmg{position:absolute;left:0;right:0;top:100%;margin-top:-6px;height:50px;pointer-events:none}'+
+    '.dmg .lt{animation:dmb 1.8s infinite ease-in-out}'+
+    '@keyframes dmb{0%,100%{opacity:1}50%{opacity:.25}}'+
+    '#dmsnow{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  var hd=document.querySelector('header.top');
+  function rnd(k){var x=Math.sin(k*999.7)*43758.5453;return x-Math.floor(x)}
+  function garland(){
+    if(!hd)return;var old=hd.querySelector('.dmg');if(old)old.remove();
+    var W=hd.clientWidth||innerWidth,SP=Math.max(70,Math.min(110,W/4)),k=Math.ceil(W/SP),h='',lights='',toys='',q=0;
+    var G=['#14532d','#166534','#15803d','#22c55e','#1f7a3a'],TC=['#e11d48','#f59e0b','#2563eb','#db2777','#7c3aed'],LC=['#ff4d4d','#ffd23f','#4ade80','#60a5fa','#f472b6'];
+    function Y(x){var t=(x%SP)/SP;return 8+Math.sin(t*Math.PI)*9}
+    for(var x=-4;x<W+6;x+=2.6){var y=Y(x);
+      for(var j=0;j<6;j++){q++;var a=(rnd(q)*2-1)*2.6,L=8+rnd(q+.5)*7,c=G[Math.floor(rnd(q+.3)*G.length)];
+        h+='<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+Math.sin(a)*L).toFixed(1)+'" y2="'+(y+Math.cos(a)*L*.8).toFixed(1)+'" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/>';}}
+    for(var i=0;i<k;i++){var cx=i*SP+SP/2,cy=Y(cx)+6,c=TC[i%TC.length];
+      if(i%2==0)toys+='<line x1="'+cx+'" y1="'+(cy-4)+'" x2="'+cx+'" y2="'+(cy+6)+'" stroke="#a16207" stroke-width="1"/><circle cx="'+cx+'" cy="'+(cy+13)+'" r="7" fill="'+c+'"/><circle cx="'+(cx-2.5)+'" cy="'+(cy+10.5)+'" r="2" fill="#fff" opacity=".7"/><rect x="'+(cx-2.5)+'" y="'+(cy+4)+'" width="5" height="3" fill="#facc15"/>';
+      else toys+='<path d="M'+cx+' '+(cy+3)+' l2.4 5 5.4 .6 -4 3.7 1.1 5.3 -4.9 -2.7 -4.9 2.7 1.1 -5.3 -4 -3.7 5.4 -.6 Z" fill="#facc15" stroke="#ca8a04" stroke-width=".8"/>';
+      for(var m=1;m<=3;m++){var lx=i*SP+m*SP/4,ly=Y(lx)+3,lc=LC[(i*3+m)%LC.length];
+        lights+='<g class="lt" style="animation-delay:'+((i+m)%3*.6)+'s"><circle cx="'+lx+'" cy="'+(ly+3)+'" r="8" fill="'+lc+'" opacity=".35"/><ellipse cx="'+lx+'" cy="'+(ly+3)+'" rx="3.2" ry="4.2" fill="'+lc+'"/></g>';}}
+    var g=document.createElement('div');g.className='dmg';
+    g.innerHTML='<svg width="'+W+'" height="50" viewBox="0 0 '+W+' 50">'+h+lights+toys+'</svg>';hd.appendChild(g);
+  }
+  garland();var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(garland,200)});
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cv=document.createElement('canvas');cv.id='dmsnow';document.body.appendChild(cv);
+  var x=cv.getContext('2d'),W,H,D=Math.min(2,devicePixelRatio||1),F=[];
+  function rs(){W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0)}rs();addEventListener('resize',rs);
+  function flake(f){x.save();x.translate(f.x,f.y);x.rotate(f.a);x.globalAlpha=f.o;x.strokeStyle='#7aa7e6';x.lineWidth=f.r>7?1.6:1.2;x.lineCap='round';x.beginPath();
+    for(var i=0;i<6;i++){x.moveTo(0,0);x.lineTo(0,-f.r);x.moveTo(0,-f.r*.55);x.lineTo(-f.r*.28,-f.r*.78);x.moveTo(0,-f.r*.55);x.lineTo(f.r*.28,-f.r*.78);x.rotate(Math.PI/3)}
+    x.stroke();x.restore()}
+  function nf(top){return{x:Math.random()*W,y:top?-15-Math.random()*40:-Math.random()*H,r:4+Math.random()*6,s:.5+Math.random()*.8,d:Math.random()*6,a:Math.random()*6,v:(Math.random()-.5)*.02,o:.55+Math.random()*.4}}
+  var N=Math.min(38,Math.round(innerWidth/12));for(var j=0;j<N;j++)F.push(nf(0));
+  function fr(){
+    if(!document.hidden){x.clearRect(0,0,W,H);
+      F.forEach(function(f,i){f.y+=f.s;f.d+=.012;f.x+=Math.sin(f.d)*.45;f.a+=f.v;if(f.y>H+15)F[i]=nf(1);else flake(f)});}
+    requestAnimationFrame(fr);
+  }
+  fr();
+})();
