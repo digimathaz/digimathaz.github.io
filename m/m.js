@@ -136,6 +136,7 @@ function fillFrom(sid, m, from) {
 }
 function hasMonth(sid, m) { var l = DB.lessons[sid]; if (!l) return false; for (var d in l) if (d.slice(0, 7) == m) return true; return false; }
 function autoFill(m) {
+  return; // months are filled only with the "Cədvəldən doldur" button
   if (m < ym(new Date())) return;
   var ch = 0;
   act().forEach(function (s) { if (!hasMonth(s.id, m)) ch += fillFrom(s.id, m, m == ym(new Date()) ? today() : m + '-01'); });
@@ -145,8 +146,8 @@ function autoFill(m) {
 function rebuild(sids) {
   var t = today(), m = ym(new Date());
   sids.forEach(function (sid) {
-    var l = L(sid); for (var d in l) if (d >= t && l[d] == 'p') delete l[d];
-    fillFrom(sid, m, t); fillFrom(sid, addM(m, 1), t);
+    var l = L(sid), had = {}; for (var d in l) { had[d.slice(0, 7)] = 1; if (d >= t && l[d] == 'p') delete l[d]; }
+    [m, addM(m, 1)].forEach(function (mm) { if (had[mm]) fillFrom(sid, mm, t); });
   });
   mark('lessons');
 }
@@ -161,6 +162,7 @@ function payInfo(sid) {
   ds.forEach(function (d) {
     var o = l[d][1];
     if (o == '1') tag[d] = 1; else if (o == '0') tag[d] = 0;
+    else if (DB.settings.manualPaid) tag[d] = 0;
     else if (s && s.pkg == 'm') tag[d] = mpaid[d.slice(0, 7)] ? 1 : 0;
     else q.push(d);
   });
@@ -445,7 +447,7 @@ function pySet(v) {
   Array.prototype.forEach.call($('pyc').querySelectorAll('button'), function (b) { var on = b.getAttribute('data-v') == v; b.className = on ? 'on' : ''; if (on) f = 1; });
   $('pyn').value = f || v == 'm' ? '' : v; $('pymw').style.visibility = v == 'm' ? 'visible' : 'hidden';
   var s = S($('sheet').getAttribute('data-sid'));
-  $('pyh').textContent = v == 'm' ? 'Seçilən ayın bütün dərsləri PAID olacaq.' : 'Növbəti ' + v + ' dərs avtomatik PAID olacaq' + (price(s) ? ' (1 dərs = ' + money(price(s)) + ').' : '.');
+  $('pyh').textContent = 'Ödənilən dərsləri Dərslər bölməsində "Ödənilib" ilə qeyd edin.';
 }
 function pyPick(b) { pySet(b.getAttribute('data-v')); }
 function pyN() { var n = parseInt($('pyn').value, 10); if (n > 0) { PYC = String(n); Array.prototype.forEach.call($('pyc').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-v') == String(n) ? 'on' : ''; }); $('pymw').style.visibility = 'hidden'; $('pyh').textContent = 'Növbəti ' + n + ' dərs avtomatik PAID olacaq.'; } }
@@ -755,6 +757,19 @@ function doCreate() {
   api('mpass', [a, '']).then(function () { $('pw2').value = ''; doLogin(); }).catch(function (e) { $('lerr').textContent = e.message; });
 }
 function coverOf(s, amt) { var k = (+amt || 0) / s.fee; return k >= 0.6 ? Math.max(1, Math.round(k)) * s.n : Math.max(1, Math.round(s.n * k)); }
+function manualSwitch() {
+  if (DB.settings.manualPaid) return;
+  var cut = '2027-02-01';
+  DB.students.forEach(function (st) {
+    var l = DB.lessons[st.id]; if (!l) return;
+    var pi = payInfo(st.id);
+    Object.keys(l).forEach(function (d) {
+      if (d >= cut) { if (l[d] == 'p' || l[d] == 'x' || l[d][0] == 'p') delete l[d]; return; }
+      if (l[d] != 'x' && l[d][0] != 'c' && !l[d][1] && d >= (DB.settings.payFrom || '')) l[d] = l[d][0] + (pi.tag[d] === 0 ? '0' : '1'); // (lessons before the first recorded payment were already paid)
+    });
+  });
+  DB.settings.manualPaid = 1; mark('lessons'); mark('settings');
+}
 function migrate() {
   if (DB.settings.cov3) return;
   // ~full package payment (60%+ of the fee, discounts/leftovers happen) = whole packages; small part-payments = their share of lessons
@@ -766,7 +781,7 @@ function doLogin(pw) {
   if ($('lerr')) $('lerr').textContent = 'Yüklənir…';
   api('mget', [PW]).then(function (d) {
     try { if (rem) localStorage.setItem('dm_mpw', PW); } catch (e) {}
-    DB = d || {}; norm(); snap(); migrate(); grpInit(); shell();
+    DB = d || {}; norm(); snap(); migrate(); grpInit(); manualSwitch(); shell();
     var t = 'home'; try { t = localStorage.getItem('dm_mtab') || 'home'; } catch (e) {}
     go(TABS.some(function (x) { return x[0] == t; }) ? t : 'home'); syncLbl('✓');
   }).catch(function (e) {
