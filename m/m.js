@@ -8,7 +8,8 @@ var WD = ['', 'Bazar ertəsi', 'Çərşənbə axşamı', 'Çərşənbə', 'Cüm�
 var WDS = ['', 'B.e.', 'Ç.a.', 'Ç.', 'C.a.', 'C.', 'Ş.', 'B.'];
 var TABS = [['home', 'Əsas'], ['les', 'Dərslər'], ['pay', 'Ödənişlər'], ['stu', 'Şagirdlər'], ['sch', 'Cədvəl'], ['money', 'Gəlir-xərc'], ['rec', 'Qəbzlər']];
 var DB = null, PW = '', TAB = 'home', DIRTY = {}, SAVET = null, SAVING = false;
-var UI = { ym: ym(new Date()), sid: '', sk: 's', q: '' };
+var UI = { ym: ym(new Date()), sids: [], sk: 's', q: '' };
+try { UI.sids = JSON.parse(localStorage.getItem('dm_mfilt') || '[]'); } catch (e) {}
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -248,7 +249,7 @@ function bdBanner() {
 // re-drawing keeps the place you were working on (page and table scroll); only a new tab/month jumps to today
 function render() {
   var f = { home: vHome, les: vLes, pay: vPay, stu: vStu, sch: vSch, money: vMoney, rec: vRec }[TAB];
-  var key = TAB + '|' + UI.ym + '|' + UI.sid, same = key == LASTV, g0 = document.querySelector('.gw');
+  var key = TAB + '|' + UI.ym + '|' + (UI.sids || []).join(','), same = key == LASTV, g0 = document.querySelector('.gw');
   var wy = window.scrollY, gt = g0 ? g0.scrollTop : 0, gl = g0 ? g0.scrollLeft : 0;
   $('main').innerHTML = bdBanner() + f();
   if (TAB == 'rec') Array.prototype.forEach.call(document.querySelectorAll('.rcn'), function (t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
@@ -307,9 +308,8 @@ function vLes() {
   var m = UI.ym, t = today(), dn = daysIn(m);
   var list = DB.students.filter(function (s) { return (s.active && (slotsOf(s.id).length || hasMonth(s.id, m))) || (!s.active && hasMonth(s.id, m)); })
     .sort(ordFn());
-  if (UI.sid) list = list.filter(function (s) { return s.id == UI.sid; });
-  var h = monthNav('render') + '<div class="card"><div class="row"><select onchange="UI.sid=this.value;render()" style="max-width:320px"><option value="">Bütün şagirdlər</option>' +
-    act().map(function (s) { return '<option value="' + s.id + '"' + (UI.sid == s.id ? ' selected' : '') + '>' + esc(nm(s)) + '</option>'; }).join('') + '</select><span class="sp"></span>' +
+  var F = UI.sids || []; if (F.length) list = list.filter(function (s) { return F.indexOf(s.id) >= 0; });
+  var h = monthNav('render') + '<div class="card"><div class="row"><button class="btn' + (F.length ? ' o' : '') + '" onclick="filtDlg()">👥 ' + (F.length ? F.length + ' şagird seçilib' : 'Bütün şagirdlər') + ' ▾</button>' + (F.length ? '<button class="btn sm" onclick="UI.sids=[];saveF();render()">✕ Hamısını göstər</button>' : '') + '<span class="sp"></span>' +
     '<button class="btn sm' + (UI.selMode ? ' o' : '') + '" onclick="selMode()">' + (UI.selMode ? '✓ Seçim rejimi açıqdır' : '☑ Bir neçə gün seç') + '</button><button class="btn sm" onclick="refill()">↻ Cədvəldən doldur</button></div>' +
     '<div class="leg"><span><i style="background:var(--y)"></i>planlı</span><span><i style="background:var(--g)"></i>keçildi</span><span><i style="background:#cfd3dc"></i>ləğv</span>' +
     '<span><i style="background:#fff;border-bottom:3px solid #16803c"></i>ödənilib</span><span><i style="background:#fff;border-bottom:3px solid var(--r)"></i>ödənməyib</span></div></div>';
@@ -392,10 +392,26 @@ function selDo(a) {
   });
   mark('lessons'); UI.sel = {}; selBar(); toast(ks.length + ' gün yeniləndi'); render();
 }
+// filter: tick several students (or a whole group) to see only them
+function saveF() { try { localStorage.setItem('dm_mfilt', JSON.stringify(UI.sids || [])); } catch (e) {} }
+function filtDlg() {
+  var sel = UI.sids || [], gr = {}; DB.students.forEach(function (s) { if (s.active && s.grp) (gr[s.grp] = gr[s.grp] || []).push(s); });
+  sheet('<h3>👥 Kimləri göstərim?</h3>' +
+    (Object.keys(gr).length ? '<div class="muted">Qruplar:</div><div class="chips" style="margin:6px 0 10px">' + Object.keys(gr).map(function (k) { return '<button style="background:' + gcol(gr[k][0]) + '" onclick="filtGrp(\'' + k + '\')">' + esc(gr[k].map(function (s) { return s.first; }).join(', ')) + '</button>'; }).join('') + '</div>' : '') +
+    '<div class="row" style="margin-bottom:6px"><button class="btn sm" onclick="filtAll(1)">Hamısını seç</button><button class="btn sm" onclick="filtAll(0)">Heç birini</button></div>' +
+    '<div id="fl" style="max-height:50vh;overflow:auto;border:1px solid #eef0f5;border-radius:10px;padding:6px">' + act().map(function (s) {
+      return '<label style="display:flex;gap:10px;align-items:center;margin:2px 0;padding:6px;border-radius:8px;font-size:15px;color:var(--t);background:' + (s.grp ? gcol(s) : 'transparent') + '"><input type="checkbox" class="cb" style="width:20px;height:20px" value="' + s.id + '"' + (sel.indexOf(s.id) >= 0 ? ' checked' : '') + '> ' + esc(nm(s)) + '</label>';
+    }).join('') + '</div>' +
+    '<button class="btn p act" onclick="filtApply()">Göstər</button><button class="btn act" onclick="closeSheet()">Bağla</button>');
+}
+function filtBoxes() { return Array.prototype.slice.call(document.querySelectorAll('#fl input[type=checkbox]')); }
+function filtAll(v) { filtBoxes().forEach(function (b) { b.checked = !!v; }); }
+function filtGrp(k) { var ids = DB.students.filter(function (s) { return s.grp == k; }).map(function (s) { return s.id; }); filtBoxes().forEach(function (b) { b.checked = ids.indexOf(b.value) >= 0; }); }
+function filtApply() { var v = filtBoxes().filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); UI.sids = v.length == act().length ? [] : v; saveF(); closeSheet(); render(); }
 function refill() {
   var n = 0, m = UI.ym, from = m == ym(new Date()) ? today() : m + '-01';
   if (m < ym(new Date())) { toast('Keçmiş ay doldurulmur'); return; }
-  act().forEach(function (s) { if (!UI.sid || UI.sid == s.id) n += fillFrom(s.id, m, from); });
+  act().forEach(function (s) { if (!(UI.sids || []).length || UI.sids.indexOf(s.id) >= 0) n += fillFrom(s.id, m, from); });
   if (n) mark('lessons'); toast(n ? n + ' dərs əlavə olundu' : 'Yeni dərs yoxdur — hamısı artıq var'); render();
 }
 function lesAct(sid, d) {
