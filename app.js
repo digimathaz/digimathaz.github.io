@@ -47,8 +47,8 @@ function tile(ic,t,s,h,c){return '<a class="tile'+(c?' '+c:'')+'" href="'+h+'"><
 function lst(a){return '<div class="list">'+a.map(function(x){return '<a href="play.html?g='+x[1]+'">'+x[0]+'</a>'}).join('')+'</div>'}
 function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone}
 // ---------- countdown to the next mock exam (edit EXAM to change it; it hides itself after the exam starts) ----------
-var EXAM={name:'Mock Exam 3',at:'2027-01-30T10:00:00+04:00'};
-var CDT={en:{t:'Mock Exam 3',s:'30 January, 10:00',d:'days',h:'hours',m:'min',x:'sec'},az:{t:'Sınaq imtahanı 3',s:'30 yanvar, saat 10:00',d:'gün',h:'saat',m:'dəq',x:'san'},ru:{t:'Пробный экзамен 3',s:'30 января, 10:00',d:'дней',h:'часов',m:'мин',x:'сек'}};
+var EXAM={name:'Mock Exam 4',at:'2027-01-30T10:00:00+04:00'};
+var CDT={en:{t:'Mock Exam 4',s:'30 January, 10:00',d:'days',h:'hours',m:'min',x:'sec'},az:{t:'Sınaq imtahanı 4',s:'30 yanvar, saat 10:00',d:'gün',h:'saat',m:'dəq',x:'san'},ru:{t:'Пробный экзамен 4',s:'30 января, 10:00',d:'дней',h:'часов',m:'мин',x:'сек'}};
 var cdTimer=null;
 function cdHtml(){var ms=new Date(EXAM.at)-Date.now();if(ms<=0)return '';var c=CDT[L]||CDT.en;
   return '<div class="cd"><div class="cdt">⏳ '+c.t+' <span>· '+c.s+'</span></div><div class="cdg">'+['d','h','m','x'].map(function(k){return '<div><b id="cd_'+k+'">0</b><small>'+c[k]+'</small></div>'}).join('')+'</div></div>'}
