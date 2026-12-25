@@ -272,6 +272,54 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
     var g=document.createElement('div');g.className='dmg';
     g.innerHTML='<svg width="'+W+'" height="50" viewBox="0 0 '+W+' 50">'+h+lights+toys+'</svg>';hd.appendChild(g);
   }
+  // decorations on cards and buttons: snow on top, fir sprig, swinging toys, twinkling stars, gifts
+  var css2='.dmx{position:absolute;pointer-events:none}.dmsw{animation:dmsw 3s ease-in-out infinite}'+
+    '@keyframes dmsw{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}.dmtw{animation:dmtw 2.2s ease-in-out infinite}@keyframes dmtw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.2;transform:scale(.6)}}'+
+    '.tile .pic,.tile b,.tile small{position:relative;z-index:1}.qa4 a,.cd,.bdb,.me,.hero{position:relative;overflow:hidden}.qa4 a>:not(.dmx),.cd>:not(.dmx),.bdb>:not(.dmx),.me>:not(.dmx){position:relative;z-index:1}.bdb{padding-right:70px}';
+  var st2=document.createElement('style');st2.textContent=css2;document.head.appendChild(st2);
+  // fir sprig coming in from the top-right corner (0..64 x 0..40)
+  function sprig(seed,sc){var p='',q=seed*50,G=['#0f3d1f','#14532d','#166534','#15803d','#22a04b'];
+    function br(x0,y0,x1,y1,L0){for(var t=0;t<=1;t+=.03){var X=x0+(x1-x0)*t,Yy=y0+(y1-y0)*t+Math.sin(t*3)*2,L=L0*(.45+.55*Math.sin(Math.PI*Math.min(1,t*1.1+.1))),ang=Math.atan2(y1-y0,x1-x0);
+      for(var j=0;j<6;j++){q++;var sd=j%2?1:-1,a=ang+sd*(.55+rnd(q)*.6),l=L*(.7+rnd(q+.4)*.45);
+        p+='<line x1="'+X.toFixed(1)+'" y1="'+Yy.toFixed(1)+'" x2="'+(X+Math.cos(a)*l).toFixed(1)+'" y2="'+(Yy+Math.sin(a)*l).toFixed(1)+'" stroke="'+G[Math.floor(rnd(q+.8)*5)]+'" stroke-width="2.2" stroke-linecap="round"/>';}}}
+    br(66,-2,14,20,11);br(48,6,36,30,7);
+    return '<g transform="scale('+(sc||1)+')">'+p+'</g>'}
+  function shine(x,y,r){return '<ellipse cx="'+(x-r*.35)+'" cy="'+(y-r*.35)+'" rx="'+(r*.3)+'" ry="'+(r*.22)+'" fill="#fff" opacity=".75"/>'}
+  // hanging toys: ball, bell, candy cane, star, gingerbread-free simple shapes
+  function toy(kind,x,y,len,c,dl){var t='<g class="dmsw" style="transform-origin:'+x+'px '+y+'px;animation-delay:'+dl+'s"><line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(y+len)+'" stroke="#b08930" stroke-width="1"/>',b=y+len;
+    if(kind=='ball')t+='<rect x="'+(x-3)+'" y="'+b+'" width="6" height="4" rx="1" fill="#facc15"/><circle cx="'+x+'" cy="'+(b+11)+'" r="8" fill="'+c+'"/>'+shine(x,b+11,8)+'<path d="M'+(x-7)+' '+(b+13)+' Q'+x+' '+(b+17)+' '+(x+7)+' '+(b+13)+'" stroke="#fff" stroke-width="1.2" fill="none" opacity=".6"/>';
+    else if(kind=='bell')t+='<path d="M'+(x-8)+' '+(b+16)+' Q'+(x-7)+' '+(b+3)+' '+x+' '+(b+2)+' Q'+(x+7)+' '+(b+3)+' '+(x+8)+' '+(b+16)+' Z" fill="#f59e0b" stroke="#b45309" stroke-width="1"/><circle cx="'+x+'" cy="'+(b+17)+'" r="2.4" fill="#b45309"/><path d="M'+(x-5)+' '+(b+2)+' l5 4 5 -4" stroke="#dc2626" stroke-width="2.4" fill="none"/>'+shine(x,b+9,6);
+    else if(kind=='cane')t+='<path d="M'+(x+5)+' '+(b+24)+' V'+(b+6)+' Q'+(x+5)+' '+b+' '+x+' '+b+' Q'+(x-5)+' '+b+' '+(x-5)+' '+(b+5)+'" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M'+(x+5)+' '+(b+24)+' V'+(b+6)+' Q'+(x+5)+' '+b+' '+x+' '+b+' Q'+(x-5)+' '+b+' '+(x-5)+' '+(b+5)+'" stroke="#e11d48" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/>';
+    else if(kind=='star'){var p='';for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rr=i%2?4.5:10;p+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(b+10+Math.sin(a)*rr).toFixed(1)}t+='<path d="'+p+'Z" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>'}
+    return t+'</g>'}
+  function star5(x,y,r,c,dl){var p='';for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1)}return '<path class="dmtw" style="transform-origin:'+x+'px '+y+'px;animation-delay:'+dl+'s" d="'+p+'Z" fill="'+c+'"/>'}
+  function snowCap(w,top){var d='M0 0 H'+w+' V4 ';for(var x=w;x>0;x-=22)d+='Q'+(x-11)+' '+(9+(x%3))+' '+(x-22)+' 4 ';
+    return '<svg class="dmx" style="left:0;top:'+(top||0)+'px" width="'+w+'" height="16" viewBox="0 0 '+w+' 16">'+'<path d="'+d+'Z" fill="#fff" stroke="#dbe7f5" stroke-width="1"/>'+[.25,.55,.85].map(function(f,k){var x=Math.round(w*f);return '<path d="M'+(x-2)+' 7 L'+x+' '+(13+k%2*2)+' L'+(x+2)+' 7Z" fill="#dbeafe"/>'}).join('')+'</svg>'}
+  function gift(x,y,c,r){return '<g transform="translate('+x+' '+y+') rotate('+(r||0)+')"><rect x="-11" y="-8" width="22" height="18" rx="2" fill="'+c+'"/><rect x="-13" y="-12" width="26" height="6" rx="2" fill="'+c+'" stroke="#00000022"/><rect x="-2" y="-12" width="4" height="22" fill="#facc15"/><path d="M0 -12 Q-9 -22 -8 -13 Z M0 -12 Q9 -22 8 -13 Z" fill="#facc15" stroke="#ca8a04" stroke-width=".8"/></g>'}
+  var TB=['#e11d48','#2563eb','#f59e0b','#7c3aed','#db2777','#16a34a'],KINDS=['ball','bell','cane','star'];
+  function add(el,h){el.insertAdjacentHTML('beforeend',h)}
+  function deco(){
+    [].forEach.call(document.querySelectorAll('.tile:not(.dmd)'),function(el,i){el.classList.add('dmd');var w=el.clientWidth||170;
+      add(el,snowCap(w,4)+'<svg class="dmx" style="right:-2px;top:0" width="70" height="70" viewBox="0 0 70 70">'+sprig(i+1)+toy('ball',36,14,12,TB[i%TB.length],i%3*.7)+'</svg>'+
+        '<svg class="dmx" style="left:6px;bottom:6px" width="40" height="30">'+star5(8,20,5,'#facc15',i%3*.5)+star5(24,10,3.5,'#93c5fd',1+i%2*.5)+'</svg>')});
+    [].forEach.call(document.querySelectorAll('.qa4 a:not(.dmd)'),function(el,i){el.classList.add('dmd');var w=el.clientWidth||160;
+      add(el,snowCap(w,0)+'<svg class="dmx" style="right:4px;top:0" width="40" height="60">'+toy(KINDS[i%4],20,0,8,TB[(i+2)%TB.length],i*.6)+'</svg>'+
+        '<svg class="dmx" style="left:6px;bottom:4px" width="30" height="26">'+star5(10,14,5,i%2?'#93c5fd':'#facc15',i*.4)+'</svg>')});
+    [].forEach.call(document.querySelectorAll('.cd:not(.dmd)'),function(el){el.classList.add('dmd');var w=el.clientWidth||340;
+      add(el,snowCap(w,0)+'<svg class="dmx" style="left:0;top:0" width="'+w+'" height="60">'+toy('ball',18,0,10,'#e11d48',0)+toy('star',w-20,0,6,'',.8)+'</svg>')});
+    [].forEach.call(document.querySelectorAll('.bdb:not(.dmd)'),function(el){el.classList.add('dmd');
+      add(el,'<svg class="dmx" style="right:30px;bottom:0" width="60" height="44">'+gift(18,30,'#e11d48',-8)+gift(42,32,'#16a34a',6)+'</svg><svg class="dmx" style="left:0;top:0;width:100%;height:100%">'+star5('42%',10,3,'#facc15',0).replace(/transform-origin:[^;]*;/,'')+'</svg>')});
+    [].forEach.call(document.querySelectorAll('.me:not(.dmd)'),function(el){el.classList.add('dmd');var w=el.clientWidth||340,h='',q=7,G=['#0f3d1f','#14532d','#166534','#15803d','#22a04b'];
+      for(var x=-4;x<w+4;x+=2.4){var y=5+Math.sin(x/w*Math.PI*3)*2;for(var j=0;j<5;j++){q++;var a=(rnd(q)*2-1)*2.7,L=6+rnd(q+.5)*6;
+        h+='<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+Math.sin(a)*L).toFixed(1)+'" y2="'+(y+Math.cos(a)*L*.7).toFixed(1)+'" stroke="'+G[Math.floor(rnd(q+.3)*5)]+'" stroke-width="2" stroke-linecap="round"/>';}}
+      var n=Math.max(4,Math.round(w/70)),LC=['#ff4d4d','#ffd23f','#4ade80','#60a5fa','#f472b6'];
+      for(var k=0;k<n;k++){var tx=(k+.5)*w/n;if(k%2)h+='<g class="lt" style="animation-delay:'+(k%3*.6)+'s"><circle cx="'+tx+'" cy="9" r="6" fill="'+LC[k%5]+'" opacity=".35"/><ellipse cx="'+tx+'" cy="9" rx="2.6" ry="3.4" fill="'+LC[k%5]+'"/></g>';
+        else h+=toy(k%4==0?'ball':'bell',tx,6,4,TB[k%TB.length],k*.4).replace('r="8"','r="6.5"');}
+      el.style.paddingTop='30px';add(el,'<svg class="dmx" style="left:0;top:0" width="'+w+'" height="40">'+h+'</svg>')});
+    [].forEach.call(document.querySelectorAll('.hero:not(.dmd)'),function(el){el.classList.add('dmd');var w=el.clientWidth||340;
+      add(el,snowCap(w,0)+'<svg class="dmx" style="right:-2px;top:0" width="70" height="70" viewBox="0 0 70 70">'+sprig(9)+toy('bell',36,14,10,'',.3)+'</svg>')});
+  }
+  deco();var mm=document.getElementById('m');if(mm&&window.MutationObserver)new MutationObserver(function(){deco()}).observe(mm,{childList:true,subtree:true});
   garland();var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(garland,200)});
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var cv=document.createElement('canvas');cv.id='dmsnow';document.body.appendChild(cv);
