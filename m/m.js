@@ -292,7 +292,7 @@ function vHome() {
   h += '<div class="card"><h3>' + MON[+m.slice(5) - 1] + ' üçün ödəniş gözlənilir</h3>' + (bad.length ? bad.map(function (x) {
     var s = x.s;
     return '<div class="li"><div class="sp"><b>' + esc(nm(s)) + '</b><br><span class="pill o">' + (function (x) { return x.last ? paidTill(s, x.last) : 'ödəniş qeydi yoxdur'; })(payState(s, m)) + '</span> <span class="muted">' + money(s.fee) + (s.pkg == 'n' && s.n ? ' · ' + s.n + ' dərs' : ' · aylıq') + '</span></div>' +
-      payMsgBtn(s, m, 1) + '<button class="btn sm p" onclick="payDlg(\'' + s.id + '\')">＋ Ödəniş əlavə et</button></div>';
+      payMsgBtn(s, m, 1) + '<button class="btn sm p" onclick="payDlg(\'' + s.id + '\')">Ödənişi qeyd et</button></div>';
   }).join('') : '<div class="muted">Hamı ödəyib 👍</div>') + '</div>';
   var up = bdays(45);
   h += '<div class="card"><h3>🎂 Yaxın ad günləri</h3>' + (up.length ? up.map(function (x) { var d = pd(x.date); return '<div class="li"><span class="sp">' + esc(nm(x.s)) + ' <span class="muted">· ' + x.age + ' yaş</span></span><b>' + d.getDate() + ' ' + MONS[d.getMonth()] + (x.d == 0 ? ' · bu gün' : x.d == 1 ? ' · sabah' : ' · ' + x.d + ' gün sonra') + '</b></div>'; }).join('') : '<div class="muted">Yaxın 45 gündə ad günü yoxdur.</div>') + '</div>';
@@ -468,11 +468,14 @@ function payList(sid) {
 // WhatsApp reminder to the parent: "<Month> ayı üçün ödəniş vaxtıdır, məbləğ: X ₼"
 function payMsg(s, m) {
   var mon = MON[+m.slice(5) - 1];
+  if (s.kind == 't') return 'Salam, ' + s.first + ' xanım! ' + mon + ' ayı üçün kurs ödənişinin vaxtı çatıb. Ödəniş məbləği: ' + money(s.fee) + '. Təşəkkür edirik! DIGIMATH';
   return 'Salam' + (s.parent ? ', ' + s.parent : '') + '! ' + s.first + ' üçün ' + mon + ' ayının ödəniş vaxtı çatıb. Ödəniş məbləği: ' + money(s.fee) + (s.pkg == 'n' && s.n ? ' (' + s.n + ' dərs)' : '') + '. Təşəkkür edirik! DIGIMATH';
 }
+// no phone saved → WhatsApp opens with the text and you pick the contact yourself
 function payMsgBtn(s, m, ic) {
-  var u = s.fee ? wa(s.pphone || s.phone, payMsg(s, m)) : '';
-  return u ? '<a class="btn sm" style="background:#25D366;color:#fff" target="_blank" href="' + u + '" title="WhatsApp ödəniş xatırlatması">' + (ic ? '💬 Xatırlat' : '💬 Mesaj göndər') + '</a>' : '';
+  if (!s.fee) return '';
+  var u = wa(s.kind == 't' ? (s.phone || s.pphone) : (s.pphone || s.phone), payMsg(s, m)) || 'https://wa.me/?text=' + encodeURIComponent(payMsg(s, m));
+  return '<a class="btn sm" style="background:#25D366;color:#fff" target="_blank" href="' + u + '" title="WhatsApp ödəniş xatırlatması">' + (ic ? '💬 Xatırlat' : '💬 Mesaj göndər') + '</a>';
 }
 function toggleRc(pid) { DB.payments.forEach(function (p) { if (p.id == pid) p.rc = !p.rc; }); mark('payments'); render(); }
 function initials(s) { return ((s.first || '?')[0] + ((s.last || '')[0] || '')).toUpperCase(); }
@@ -497,7 +500,7 @@ function vPay() {
       var days = ps.map(function (p) { return +p.date.slice(8); }).join(', ') + ' ' + MONS[+ps.length && +ps[0].date.slice(5, 7) - 1 || 0];
       var stt = paid ? '<span class="pill g">✓ Ödəyib · ' + days + ' · ' + money(sum) + '</span>' : r.st.k == 'wait' ? '<span class="pill o">Gözlənilir · ' + (r.st.last ? paidTill(s, r.st.last) : 'ödəniş qeydi yoxdur') + '</span>' : r.st.k == 'no' ? '<span class="pill">Gözlənilmir · ' + paidTill(s, r.st.last) + '</span>' : '<span class="pill">—</span>';
       var right = paid ? '<button class="pic rcb' + (rc ? ' rcok' : '') + '" title="Qəbz göndərilib?" onclick="rcAll(\'' + s.id + '\')">' + (rc ? '✓ Qəbz' : '🧾 Qəbz') + '</button><button class="pic pl" title="Daha bir ödəniş" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">＋</button>'
-        : r.st.k == 'no' ? '' : (payMsgBtn(s, m, 1) + (s.active ? '<button class="btn sm p" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">＋ Ödəniş əlavə et</button>' : ''));
+        : r.st.k == 'no' ? '' : (payMsgBtn(s, m, 1) + (s.active ? '<button class="btn sm p" onclick="payDlg(\'' + s.id + '\',\'' + (m == ym(new Date()) ? today() : m + '-01') + '\')">Ödənişi qeyd et</button>' : ''));
       return '<div class="pcard' + (r.st.k == 'wait' ? ' wt' : '') + '"><div class="av" style="background:' + gcol(s) + '">' + esc(initials(s)) + '</div><div class="sp" style="cursor:pointer" onclick="payList(\'' + s.id + '\')"><b>' + esc(nm(s)) + '</b><small>' + (s.fee ? money(s.fee) + (s.pkg == 'n' && s.n ? ' · ' + s.n + ' dərs' : ' · aylıq') : '') + '</small>' + stt + '</div><div class="pact">' + right + '</div></div>';
     }).join('');
   });
